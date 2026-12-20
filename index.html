@@ -1639,6 +1639,11 @@ body {
 .acc-active-line.on { color: #fff6dc; background: rgba(255, 211, 92, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 211, 92, 0.32); }
 .stat-grid.extra-stats { margin-top: 7px; }
 .gear-pull-box { background: rgba(255, 255, 255, 0.06); border-radius: 20px; padding: 13px 13px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; margin: 10px 0; box-shadow: inset 0 0 0 1px rgba(143, 227, 136, 0.22); }
+/* v5.7 — 등급별 장비 뽑기권 버튼 · 가챠 결과 카드 등급 배지 */
+.mode-btn.gp-tier { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 13px; font-family: var(--body); font-size: 13px; font-weight: 900; }
+.mode-btn.gp-tier .gp-tier-name { font-size: 13px; font-weight: 900; }
+.mode-btn.gp-tier .gp-tier-n { font-size: 11px; font-weight: 800; color: #4a3a1a; }
+.gacha-result .gr-rarity { display: inline-block; font-size: 10.5px; font-weight: 900; padding: 2px 9px; border-radius: 999px; margin-top: 2px; box-shadow: 0 0 12px rgba(255, 255, 255, 0.18); }
 .gpb-head { font-size: 14.5px; font-weight: 800; color: #d9ffd6; }
 .gpb-head b { font-size: 12px; color: #8fe388; margin-left: 4px; }
 .gear-result { --gc: #8fe388; box-shadow: inset 0 0 0 1px rgba(143, 227, 136, 0.25); }
@@ -3340,7 +3345,7 @@ function freshState(run) {
     bag: [], equipped: [null, null, null, null, null], nextId: 1,
     gearBag: [], gearEq: { weapon: null, helmet: null, armor: null, necklace: null, earring: null }, nextGearId: 1,
     kills: 0, deaths: 0, totemsFound: 0, playMs: 0, taps: 0, retry: 0,
-    gold: 0, tickets: { totem: 0, elStd: 0, elEpic: 0, elLegend: 0, gear: 0 },
+    gold: 0, tickets: { totemStd: 0, totemEpic: 0, totemLegend: 0, gearStd: 0, gearEpic: 0, gearLegend: 0, elStd: 0, elEpic: 0, elLegend: 0 },
     gachaFree: 0, gachaBought: 0, gachaPulls: 0, gachaGranted: false,
     potions: { hp: 1, mp: 1, cure: 0 },   /* v5.2 — starter potions so players can try the potion quick-bar early */
     bossClears: [false, false], bossWins: 0,
@@ -3532,10 +3537,18 @@ function normalizeState(o) {
   /* --- v3 fields --- */
   s.gold = Math.max(0, Math.floor(Number(s.gold) || 0));
   var tk = (o.tickets && typeof o.tickets === 'object') ? o.tickets : {};
+  /* v5.7 — 등급별 뽑기권(totemStd·totemEpic·totemLegend / gearStd·gearEpic·gearLegend):
+     예전 단일 토템 뽑기권(totem)과 장비 획득권(gear)은 하나도 잃지 않게 일반·희귀 등급(totemStd · gearStd)으로 합쳐 이전한다. */
   s.tickets = {
-    totem: Math.max(0, tk.totem | 0), elStd: Math.max(0, tk.elStd | 0),
-    elEpic: Math.max(0, tk.elEpic | 0), elLegend: Math.max(0, tk.elLegend | 0),
-    gear: Math.max(0, tk.gear | 0)
+    totemStd: Math.max(0, (tk.totemStd | 0) + (tk.totem | 0)),
+    totemEpic: Math.max(0, tk.totemEpic | 0),
+    totemLegend: Math.max(0, tk.totemLegend | 0),
+    gearStd: Math.max(0, (tk.gearStd | 0) + (tk.gear | 0)),
+    gearEpic: Math.max(0, tk.gearEpic | 0),
+    gearLegend: Math.max(0, tk.gearLegend | 0),
+    elStd: Math.max(0, tk.elStd | 0),
+    elEpic: Math.max(0, tk.elEpic | 0),
+    elLegend: Math.max(0, tk.elLegend | 0)
   };
   s.gachaFree = Math.max(0, s.gachaFree | 0);
   s.gachaBought = Math.max(0, s.gachaBought | 0);
@@ -4137,7 +4150,6 @@ var SHOP_RAR_W = [[70, 25, 5, 0], [55, 32, 11, 2], [42, 35, 18, 5], [30, 36, 24,
 /* v5.4 — 상점 장비 진열대(3개) 등급 확률 by tier(0..3): 후반일수록 고등급 */
 var GEAR_SHOP_N = 3;
 var GEAR_SHOP_W = [[70, 28, 2, 0], [50, 38, 11, 1], [25, 42, 28, 5], [5, 30, 45, 20]];
-var GEAR_TICKET_RAR_W = [20, 40, 30, 10];   /* 장비 획득권: [일반, 희귀, 에픽, 전설] */
 
 /* Boss Hunt — 2 charges per run: slot 0 unlocks at 1st evo, slot 1 at 3rd evo.
    v5.6 — reward is GOLD ONLY (equipment is the 🗡️ 장비 던전's job; 장비 던전이 추가되면서 보스토벌은 금화 사냥으로 정리). */
@@ -4356,15 +4368,21 @@ var LS_PASSIVE_CAP = 1;       /* 그림자 포식 max heal per proc (HP) */
    potionPack gives 2 random battle potions (HP/MP/정화); any potion already at max (5) converts to +15 gold. */
 var GACHA_POTION_PACK_N = 2;
 var GACHA_POTION_OVERFLOW_GOLD = 15;
+/* v5.7 — 가챠 토템·장비 뽑기권도 속성 변경권처럼 3등급으로 분리 (일반·희귀 / 에픽 / 전설).
+   일반·희귀 뽑기권은 흔하게, 에픽 뽑기권은 놀라운 한 방, 전설 뽑기권은 1% 잭팟! (합계 = 100) */
 var GACHA_REWARDS = [
-  { key: 'goldPouch', label: '금화 주머니', w: 22 },
-  { key: 'totemTicket', label: '토템 뽑기권', w: 20 },
-  { key: 'potionPack', label: '전투 물약 꾸러미', w: 14 },
-  { key: 'gearTicket', label: '장비 획득권', w: 13 },
-  { key: 'elStd', label: '표준 속성 변경권', w: 10 },
-  { key: 'elEpic', label: '에픽 속성 변경권', w: 4 },
+  { key: 'goldPouch', label: '금화 주머니', w: 17 },
+  { key: 'potionPack', label: '전투 물약 꾸러미', w: 15 },
+  { key: 'totemStd', label: '일반·희귀 토템 뽑기권', w: 13 },
+  { key: 'totemEpic', label: '에픽 토템 뽑기권', w: 5 },
+  { key: 'totemLegend', label: '전설 토템 뽑기권', w: 2 },
+  { key: 'gearStd', label: '일반·희귀 장비 뽑기권', w: 13 },
+  { key: 'gearEpic', label: '에픽 장비 뽑기권', w: 5 },
+  { key: 'gearLegend', label: '전설 장비 뽑기권', w: 2 },
+  { key: 'elStd', label: '표준 속성 변경권', w: 7 },
+  { key: 'elEpic', label: '에픽 속성 변경권', w: 3 },
   { key: 'elLegend', label: '전설 속성 변경권', w: 1 },
-  { key: 'miss', label: '꽝', w: 16 }
+  { key: 'miss', label: '꽝', w: 17 }
 ];
 var TICKET_SELL = { elStd: 40, elEpic: 100, elLegend: 240 };
 /* Element change ticket grades: [표준, 에픽, 레전더리] odds — exact numbers are never shown in the UI.
@@ -4376,7 +4394,39 @@ var ELEMENT_TICKET = {
   elEpic: { key: 'elEpic', label: '에픽 속성 변경권', short: '에픽', color: '#c48bff', w: [55, 39, 6], desc: '에픽·레전더리 확률이 높은 속성 변경권' },
   elLegend: { key: 'elLegend', label: '전설 속성 변경권', short: '전설', color: '#ffd35c', w: [0, 75, 25], desc: '에픽 이상 확정 · 레전더리 높은 확률 속성 변경권' }
 };
-var TOTEM_TICKET_RAR_W = [22, 42, 26, 10];
+/* v5.7 — 등급별 토템·장비 뽑기권: 속성 변경권(elStd/elEpic/elLegend)과 같은 3등급 체계.
+   w = [일반, 고급/희귀, 에픽(영웅), 전설] 등급 확률.
+     totemStd    일반·희귀 토템 뽑기권 — 일반 60% · 고급 40%
+     totemEpic   에픽 토템 뽑기권 — 에픽 이상 확정 (에픽 85% · 전설 15%)
+     totemLegend 전설 토템 뽑기권 — 전설 100% 확정
+     gearStd     일반·희귀 장비 뽑기권 — 일반 60% · 희귀 40%
+     gearEpic    에픽 장비 뽑기권 — 에픽 이상 확정 (에픽 85% · 전설 15%)
+     gearLegend  전설 장비 뽑기권 — 전설 100% 확정 */
+var TOTEM_TICKET_ORDER = ['totemStd', 'totemEpic', 'totemLegend'];
+var GEAR_TICKET_ORDER = ['gearStd', 'gearEpic', 'gearLegend'];
+var TOTEM_TICKET = {
+  totemStd:    { key: 'totemStd',    tier: 0, tierLabel: '일반·희귀', label: '일반·희귀 토템 뽑기권', short: '일반·희귀', color: '#9fb0d8', ico: '🌟', w: [60, 40, 0, 0],   odds: '일반 60% · 고급 40%',   desc: '일반 60% · 고급 40% 확률로 세트 토템 1개를 뽑아요!' },
+  totemEpic:   { key: 'totemEpic',   tier: 1, tierLabel: '에픽',      label: '에픽 토템 뽑기권',      short: '에픽',      color: '#c48bff', ico: '💫', w: [0, 0, 85, 15],   odds: '에픽 85% · 전설 15%',   desc: '에픽 이상 확정! 세트 토템 1개를 뽑아요 (에픽 85% · 전설 15%).' },
+  totemLegend: { key: 'totemLegend', tier: 2, tierLabel: '전설',      label: '전설 토템 뽑기권',      short: '전설',      color: '#ffd35c', ico: '👑', w: [0, 0, 0, 100],   odds: '전설 100%',            desc: '전설 세트 토템 1개 확정!' }
+};
+var GEAR_TICKET = {
+  gearStd:    { key: 'gearStd',    tier: 0, tierLabel: '일반·희귀', label: '일반·희귀 장비 뽑기권', short: '일반·희귀', color: '#9fb0d8', ico: '🎁', w: [60, 40, 0, 0],   odds: '일반 60% · 희귀 40%',   desc: '일반 60% · 희귀 40% 확률로 장비 1개를 뽑아요!' },
+  gearEpic:   { key: 'gearEpic',   tier: 1, tierLabel: '에픽',      label: '에픽 장비 뽑기권',      short: '에픽',      color: '#c48bff', ico: '💫', w: [0, 0, 85, 15],   odds: '에픽 85% · 전설 15%',   desc: '에픽 이상 확정! 장비 1개를 뽑아요 (에픽 85% · 전설 15%).' },
+  gearLegend: { key: 'gearLegend', tier: 2, tierLabel: '전설',      label: '전설 장비 뽑기권',      short: '전설',      color: '#ffd35c', ico: '👑', w: [0, 0, 0, 100],   odds: '전설 100%',            desc: '전설 장비 1개 확정!' }
+};
+function ticketDef(key) { return TOTEM_TICKET[key] || GEAR_TICKET[key] || ELEMENT_TICKET[key] || null; }
+function normTotemTicketKey(key) {
+  if (!key || key === 'totem' || key === 'std' || key === 'totemStd') return 'totemStd';
+  if (key === 'epic' || key === 'totemEpic') return 'totemEpic';
+  if (key === 'legend' || key === 'totemLegend') return 'totemLegend';
+  return null;
+}
+function normGearTicketKey(key) {
+  if (!key || key === 'gear' || key === 'std' || key === 'gearStd') return 'gearStd';
+  if (key === 'epic' || key === 'gearEpic') return 'gearEpic';
+  if (key === 'legend' || key === 'gearLegend') return 'gearLegend';
+  return null;
+}
 function gachaCost() {
   return Math.min(GACHA_COST_CAP, GACHA_COST_BASE + GACHA_COST_STEP * ((S && S.gachaBought) || 0));
 }
@@ -4416,9 +4466,12 @@ function gachaPull() {
   }
   var reward = rollGachaReward();
   var res = { ok: true, reward: reward, paid: paid };
-  if (reward === 'totemTicket') { S.tickets.totem = (S.tickets.totem || 0) + 1; res.label = '토템 뽑기권'; }
-  else if (reward === 'gearTicket') { S.tickets.gear = (S.tickets.gear || 0) + 1; res.label = '장비 획득권'; }
-  else if (reward === 'elStd' || reward === 'elEpic' || reward === 'elLegend') { S.tickets[reward] = (S.tickets[reward] || 0) + 1; res.label = ELEMENT_TICKET[reward].label; }
+  var rdef = ticketDef(reward);
+  if (rdef) {
+    /* v5.7 — 등급별 토템·장비 뽑기권 + 속성 변경권 모두 S.tickets[키]로 들어간다 */
+    S.tickets[reward] = (S.tickets[reward] || 0) + 1;
+    res.label = rdef.label;
+  }
   else if (reward === 'goldPouch') { var amt = GACHA_GOLD_MIN + Math.floor(Math.random() * (GACHA_GOLD_MAX - GACHA_GOLD_MIN + 1)); S.gold = (S.gold || 0) + amt; res.gold = amt; res.label = '금화 주머니 (+' + amt + ' 금화)'; }
   else if (reward === 'potionPack') { var pk = grantPotionPack(); res.items = pk.items; res.overflow = pk.overflow; res.overflowGold = pk.overflowGold; res.label = pk.label; }
   else { res.label = '꽝'; }
@@ -4472,12 +4525,13 @@ function makeTotemOfRarity(rarity, chapter, withSet) {
   if (subDef > 0) tot.subDef = subDef;
   return tot;
 }
-function useTotemTicket() {
-  if (!S || !S.tickets || !(S.tickets.totem > 0)) return null;
+function useTotemTicket(ticketKey) {
+  var key = normTotemTicketKey(ticketKey || 'totemStd');
+  if (!key || !S || !S.tickets || !(S.tickets[key] > 0)) return null;
   if (typeof totemUnlocked === 'function' && !totemUnlocked()) return null;   /* v5.5 — totems unlock at Tier 2 */
-  S.tickets.totem -= 1;
+  S.tickets[key] -= 1;
   var chapter = clamp(((S.tier | 0) + 1) * 2 - 1, 2, 7);   /* v5.5 — tier 3 ticket rolls at Ch.7 scale */
-  var rarity = TOTEM_RAR_ORDER[weightedIndex(TOTEM_TICKET_RAR_W)];
+  var rarity = TOTEM_RAR_ORDER[weightedIndex(TOTEM_TICKET[key].w)];
   var t = makeTotemOfRarity(rarity, chapter, true);
   S.totemsFound += 1;
   S.bag.push(t);
@@ -4486,13 +4540,15 @@ function useTotemTicket() {
   sortBagInPlace();
   return t;
 }
-/* v5.4 — 장비 획득권: 무작위 장비 1개를 뽑아 장비 가방에 넣는다 (자동 장착 ON이면 최강 조합으로 교체) */
-function useGearTicket() {
-  if (!S || !S.tickets || !(S.tickets.gear > 0)) return null;
-  S.tickets.gear -= 1;
-  var rarity = GEAR_RAR_ORDER[weightedIndex(GEAR_TICKET_RAR_W)];
-  var key = rollGearKeyByRarity(rarity);
-  var inst = makeGearInst(key);
+/* v5.4 — 장비 뽑기권: 무작위 장비 1개를 뽑아 장비 가방에 넣는다 (자동 장착 ON이면 최강 조합으로 교체)
+   v5.7 — 등급별 장비 뽑기권(gearStd · gearEpic · gearLegend)을 받는다 (인자 없으면 gearStd) */
+function useGearTicket(ticketKey) {
+  var key = normGearTicketKey(ticketKey || 'gearStd');
+  if (!key || !S || !S.tickets || !(S.tickets[key] > 0)) return null;
+  S.tickets[key] -= 1;
+  var rarity = GEAR_RAR_ORDER[weightedIndex(GEAR_TICKET[key].w)];
+  var gkey = rollGearKeyByRarity(rarity);
+  var inst = makeGearInst(gkey);
   if (!inst) return null;
   S.gearBag.push(inst);
   autoEquipGearIfOn();
@@ -5025,7 +5081,7 @@ G.__SR_CORE__ = {
   makeGearInst: makeGearInst, findGear: findGear, equippedGearList: equippedGearList, gearBagSorted: gearBagSorted,
   autoEquipGearBest: autoEquipGearBest, autoEquipGearIfOn: autoEquipGearIfOn, equipGear: equipGear, unequipGear: unequipGear, sellGear: sellGear,
   grantGearKey: grantGearKey, rollGearKeyByRarity: rollGearKeyByRarity, rollGearDrop: rollGearDrop, rollStageGearDrop: rollStageGearDrop, GEAR_DROP_CHANCE: GEAR_DROP_CHANCE, GEAR_DROP_W: GEAR_DROP_W,
-  GEAR_SHOP_N: GEAR_SHOP_N, GEAR_SHOP_W: GEAR_SHOP_W, GEAR_TICKET_RAR_W: GEAR_TICKET_RAR_W, genShopGearStock: genShopGearStock, buyShopGear: buyShopGear, useGearTicket: useGearTicket,
+  GEAR_SHOP_N: GEAR_SHOP_N, GEAR_SHOP_W: GEAR_SHOP_W, GEAR_TICKET: GEAR_TICKET, GEAR_TICKET_ORDER: GEAR_TICKET_ORDER, genShopGearStock: genShopGearStock, buyShopGear: buyShopGear, useGearTicket: useGearTicket,
   BASE_MP: BASE_MP, MP_PER_TIER: MP_PER_TIER, MP_REGEN_TIME: MP_REGEN_TIME, MP_AUTO_GAIN: MP_AUTO_GAIN, MP_TAP_GAIN: MP_TAP_GAIN, MP_CLEAR_GAIN: MP_CLEAR_GAIN, STAGE_REST_HEAL: STAGE_REST_HEAL, STAGE_REST_MP_PCT: STAGE_REST_MP_PCT, STAGE_REST_SKILL_PCT: STAGE_REST_SKILL_PCT, STAGE_REST_ATK_PCT: STAGE_REST_ATK_PCT,
   TAP_CD: TAP_CD, TAP_CD_MIN: TAP_CD_MIN, tapCooldownFor: tapCooldownFor, REST_GUARD_MS: REST_GUARD_MS, CROSS_GUARD_MS: CROSS_GUARD_MS, TIER_RATE_LINE: TIER_RATE_LINE, goldRewardFor: goldRewardFor, ELITE_ATK_MULT: ELITE_ATK_MULT, tapCooldownFor: tapCooldownFor,
   SET_CHANCE_MOB: SET_CHANCE_MOB, SET_CHANCE_BOSS: SET_CHANCE_BOSS, autoEquipIfOn: autoEquipIfOn, setAutoEquip: setAutoEquip, setCombatSfx: setCombatSfx, SETTINGS: SETTINGS,
@@ -5034,7 +5090,7 @@ G.__SR_CORE__ = {
   GACHA_REWARDS: GACHA_REWARDS, GACHA_FREE_ON_UNLOCK: GACHA_FREE_ON_UNLOCK,
   GACHA_COST_BASE: GACHA_COST_BASE, GACHA_COST_STEP: GACHA_COST_STEP, GACHA_COST_CAP: GACHA_COST_CAP, GACHA_GOLD_MIN: GACHA_GOLD_MIN, GACHA_GOLD_MAX: GACHA_GOLD_MAX,
   LS_HEAL_CAP_NORMAL: LS_HEAL_CAP_NORMAL, LS_HEAL_CAP_SKILL: LS_HEAL_CAP_SKILL, LS_PASSIVE_CD: LS_PASSIVE_CD, LS_PASSIVE_CAP: LS_PASSIVE_CAP,
-  TICKET_SELL: TICKET_SELL, ELEMENT_TICKET: ELEMENT_TICKET, TOTEM_TICKET_RAR_W: TOTEM_TICKET_RAR_W,
+  TICKET_SELL: TICKET_SELL, ELEMENT_TICKET: ELEMENT_TICKET, TOTEM_TICKET: TOTEM_TICKET, TOTEM_TICKET_ORDER: TOTEM_TICKET_ORDER, ticketDef: ticketDef,
   POTION_ORDER: POTION_ORDER, POTIONS: POTIONS, POTION_CD: POTION_CD, POTION_STAGE_CAP: POTION_STAGE_CAP, buyPotion: buyPotion,
   DEBUFFS: DEBUFFS, DEBUFF_ORDER: DEBUFF_ORDER, DEBUFF_TELEGRAPH: DEBUFF_TELEGRAPH, DEBUFF_CLEANSE_TIP: DEBUFF_CLEANSE_TIP, debuffPillText: debuffPillText, debuffEffectText: debuffEffectText, debuffCfgFor: debuffCfgFor, DEBUFF_THEME_BY_SPRITE: DEBUFF_THEME_BY_SPRITE,
   GACHA_POTION_PACK_N: GACHA_POTION_PACK_N, GACHA_POTION_OVERFLOW_GOLD: GACHA_POTION_OVERFLOW_GOLD, grantPotionPack: grantPotionPack,
@@ -5233,6 +5289,8 @@ var B = {
   buffs: [], waves: [],
   /* v5.6 — 🗡️ 장비 던전: { slot, wave, total } while inside the dungeon, null otherwise */
   dung: null,
+  /* v5.7 bugfix — true when the dungeon was entered while 정령과의 대화(#restOverlay) was open */
+  savedRest: false,
   spirit: { lunge: 0, hurt: 0, happy: 0 }
 };
 /* v4.1 — evolution spoiler guard. When a stage clear (or a crossroads XP reward) queues an
@@ -6084,6 +6142,11 @@ function startDungeonWave(slot, wave) {
   if (!w) return false;
   ensureLayout();
   clearHoldVisual();
+  /* v5.7 bugfix — #restOverlay(정령과의 대화)가 열린 채로 던전에 들어오면 던전 화면 위에 겹쳐 터치를 막았다:
+     웨이브를 시작할 때 항상 대화 패널을 닫고, 스킬바·물약바의 rest-suppressed도 푼다. */
+  if (el.restOverlay && !el.restOverlay.hidden) {
+    if (typeof closeStageRest === 'function') closeStageRest(); else el.restOverlay.hidden = true;
+  }
   if (el.skillBar) { el.skillBar.style.display = ''; el.skillBar.classList.remove('rest-suppressed'); }
   if (el.potionBar) { el.potionBar.style.display = ''; el.potionBar.classList.remove('rest-suppressed'); }
   if (typeof leaveVictoryStageUI === 'function') leaveVictoryStageUI();
@@ -6111,6 +6174,7 @@ function startDungeonWave(slot, wave) {
   renderSkillBar(); renderPotionBar(); updateHud(); updateEnemyBar(true);
   if (el.enemyBar) el.enemyBar.hidden = false;
   if (el.tapHint) el.tapHint.style.opacity = B.hintHidden ? '0' : '1';
+  recomputePaused();   /* v5.7 — 던전 웨이브가 항상 터치 가능하도록 paused=false 보장 */
   return true;
 }
 function dungeonStart(slot) {
@@ -6120,6 +6184,13 @@ function dungeonStart(slot) {
   S.hp = st.maxHp; S.mp = st.maxMp;
   saveState();
   if (el.challengeSheet) el.challengeSheet.hidden = true;
+  /* v5.7 bugfix — 정령과의 대화(#restOverlay)가 열린 채로 도전 → 장비 던전에 입장하면 패널이 던전 위에
+     겹쳐 터치를 막았다. 대화가 열려 있었다면 B.savedRest에 기억해 두고 지금 닫은 뒤, 던전에서 돌아올 때
+     다시 이어서 연다. (던전 패배 → 1-1부터 다시 도전 시에는 이미 저장된 B.savedRest를 덮어쓰지 않는다.) */
+  if (el.restOverlay && !el.restOverlay.hidden) {
+    B.savedRest = true;
+    if (typeof closeStageRest === 'function') closeStageRest(); else el.restOverlay.hidden = true;
+  }
   recomputePaused();
   return startDungeonWave(slot, 0);
 }
@@ -6170,6 +6241,8 @@ function killDungeonEnemy() {
 function finishDungeon(win) {
   var d = B.dung; if (!d) return -1;
   var slot = d.slot;
+  var wasRest = !!B.savedRest;
+  B.savedRest = false;
   B.dung = null;
   setDungeonExitVisible(false);
   if (el.deathOverlay) el.deathOverlay.hidden = true;
@@ -6182,6 +6255,8 @@ function finishDungeon(win) {
   if (S.node >= NODE_END || S.finished) { if (typeof enterVictoryStage === 'function') enterVictoryStage(); }
   else startNode(S.node);
   updateHud(); renderSkillBar(); renderPotionBar(); recomputePaused();
+  /* v5.7 bugfix — 대화 패널이 열린 채로 던전에 들어왔었다면, 돌아오면 대화 패널을 다시 열어 준다 (겹침 없이) */
+  if (wasRest && view === 'game' && S.started && !S.finished && S.node < NODE_END && typeof openStageRest === 'function') openStageRest();
   if (view === 'game' && S.started) openSheet('challengeSheet', 'dung');
   return slot;
 }
@@ -11597,7 +11672,8 @@ var H = {
   buffs: [],
   spirit: { lunge: 0, hurt: 0, happy: 0 },
   shakeT: 0, shakeDur: 0.2, shakeMag: 0,
-  layout: null
+  layout: null,
+  savedRest: false   /* v5.7 bugfix — true when the hunt was entered while 정령과의 대화(#restOverlay) was open */
 };
 var huntForfeitArmed = false;
 var huntHudCache = '';
@@ -11737,6 +11813,12 @@ function huntStart(slot) {
   /* the entry charge is only spent on victory (see huntEnd) */
   saveState();
   if (el.challengeSheet) el.challengeSheet.hidden = true;
+  /* v5.7 bugfix — 정령과의 대화(#restOverlay)가 열린 채로 보스토벌을 시작하면 대화 패널이 paused를 붙들고
+     남아 사냥이 멈췄다. 열려 있었다면 H.savedRest에 기억해 두고 지금 닫은 뒤, 보스토벌을 닫을 때 다시 연다. */
+  if (el.restOverlay && !el.restOverlay.hidden) {
+    H.savedRest = true;
+    if (typeof closeStageRest === 'function') closeStageRest(); else el.restOverlay.hidden = true;
+  }
   if (el.huntOverlay) el.huntOverlay.hidden = false;
   if (el.huntResult) { el.huntResult.hidden = true; el.huntResult.innerHTML = ''; }
   if (el.huntForfeit) { el.huntForfeit.classList.remove('armed'); el.huntForfeit.textContent = '✕'; el.huntForfeit.setAttribute('aria-label', '사냥 포기'); }
@@ -12064,11 +12146,14 @@ function showHuntResult() {
 function closeHuntOverlay() {
   if (el.huntOverlay) el.huntOverlay.hidden = true;
   H.active = false; H.ended = true; H.resultShown = false; H.weak = null;
+  var wasRest = !!H.savedRest; H.savedRest = false;
   var st = huntStats();
   S.hp = st.maxHp; S.mp = st.maxMp; clampHp();
   saveState();
   updateHud(); renderSkillBar();
   recomputePaused();
+  /* v5.7 bugfix — 대화 패널이 열린 채로 보스토벌에 들어왔었다면, 돌아오면 대화 패널을 다시 열어 준다 */
+  if (wasRest && view === 'game' && S.started && !S.finished && S.node < NODE_END && typeof openStageRest === 'function') openStageRest();
   if (view === 'game' && S.started) openSheet('challengeSheet', 'boss');
 }
 
@@ -12739,7 +12824,7 @@ function gearSheetHTML() {
     }
   }
   h += '</div>';
-  h += '<div class="note-line">장비는 <b>스테이지 랜덤 드랍(Lv.1부터) · 🗡️ 장비 던전 · 토템발굴 · 상점 · 가챠(장비 획득권)</b>에서 얻어요. 정령의 외형은 바뀌지 않고 능력치만 강해져요!</div>';
+  h += '<div class="note-line">장비는 <b>스테이지 랜덤 드랍(Lv.1부터) · 🗡️ 장비 던전 · 토템발굴 · 상점 · 가챠(장비 뽑기권)</b>에서 얻어요. 정령의 외형은 바뀌지 않고 능력치만 강해져요!</div>';
   h += '<div class="sec-title"><span>장신구 2세트 시너지</span><span>목걸이 + 귀걸이 같은 시리즈</span></div>';
   h += gearSetRowsHTML(geq);
   h += '<div class="sec-title"><span>장비 가방</span><span>' + S.gearBag.length + '개</span></div>';
@@ -12861,6 +12946,7 @@ function onTotemAction(ev) {
 var chalView = 'menu';
 var gachaLast = null;
 var gearLast = null;
+var gearLastTicket = '';   /* v5.7 — 마지막 장비 뽑기에 사용한 뽑기권 키 (gearStd/gearEpic/gearLegend) */
 var dungLast = null;   /* v5.6 — 마지막 장비 던전 돌파 보상 { slot, win, gold, gearUid } */
 var excavDropArmed = false;
 var chalHelp = null;
@@ -12916,25 +13002,32 @@ var CHALLENGE_HELP = {
     how: [
       '2차 진화(Lv.10)를 달성하면 가챠가 열리고 <b>무료 뽑기 3회</b>가 주어져요.',
       '무료 뽑기를 다 쓰면 <b>금화</b>로 뽑을 수 있어요. 뽑을 때마다 금화 소모가 30개씩 오르고(60 → 90 → …) 최대 240개까지만 오르면 더 비싸지지 않아요.',
-      '보상은 토템 뽑기권, <b>장비 획득권</b>, 전투 물약 꾸러미, 표준·에픽·전설 속성 변경권, 금화 주머니(' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화), 꽝 중 하나! 「확률표」 버튼에서 각 아이템이 나올 확률을 볼 수 있어요.'
+      '보상은 등급별 <b>토템 뽑기권</b>·<b>장비 뽑기권</b>(일반·희귀 / 에픽 / 전설), 전투 물약 꾸러미, 표준·에픽·전설 속성 변경권, 금화 주머니(' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화), 꽝 중 하나! 「확률표」 버튼에서 각 아이템이 나올 확률을 볼 수 있어요.'
     ],
     rules: [
-      '<b>토템 뽑기권</b>: 상점 → 보관함에서 사용하면 세트 토템 1개를 랜덤으로 뽑아요.',
-      '<b>장비 획득권</b>: 상점 → 보관함이나 가챠의 「장비 뽑기」에서 사용하면 무기·투구·갑옷·목걸이·귀걸이 중 랜덤 장비 1개를 뽑아요!',
+      '<b>토템 뽑기권</b>: 상점 → 보관함에서 사용하면 세트 토템 1개를 뽑아요. 등급별로 보장 등급이 달라요 — <b>일반·희귀</b>(일반 60% · 고급 40%) · <b>에픽</b>(에픽 이상 확정 · 에픽 85% · 전설 15%) · <b>전설</b>(전설 100% 확정)!',
+      '<b>장비 뽑기권</b>: 상점 → 보관함이나 가챠의 「장비 뽑기」에서 사용하면 무기·투구·갑옷·목걸이·귀걸이 중 장비 1개를 뽑아요! <b>일반·희귀</b>(일반 60% · 희귀 40%) · <b>에픽</b>(에픽 이상 확정 · 에픽 85% · 전설 15%) · <b>전설</b>(전설 100% 확정)!',
       '<b>전투 물약 꾸러미</b>: HP·MP·정화 물약 중 랜덤 2개를 즉시 획득! 이미 최대(5개)인 물약은 초과 1개당 +' + GACHA_POTION_OVERFLOW_GOLD + '금화로 바뀌어요. 물약은 상점에서도 살 수 있어요.',
       '<b>속성 변경권</b>: 현재 속성을 제외한 다른 속성으로 다시 뽑아요(같은 진화 단계). 등급이 높을수록 희귀 속성 기대가 커요 — <b>전설</b>은 에픽 이상 확정! 마음에 들지 않으면 상점에서 금화로 팔 수 있어요 — 표준 40 · 에픽 100 · 전설 240 금화!',
       '<b>금화 주머니</b>: ' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화가 랜덤으로 들어 있어요! 뽑기 기회를 한 번 사용해요. <b>꽝</b>: 아쉽지만 아무 보상도 없어요.'
     ],
-    rewards: '뽑은 티켓은 상점 → 보관함에서 사용하거나 팔 수 있어요. 장비 획득권으로 뽑은 장비는 장비 탭에서 장착·판매할 수 있어요!'
+    rewards: '뽑은 티켓은 상점 → 보관함에서 사용할 수 있어요 (속성 변경권은 금화로 팔 수도 있어요). 장비 뽑기권으로 뽑은 장비는 장비 탭에서 장착·판매할 수 있어요!'
   }
 };
+function gachaTicketMeta(def, kindTag, whereTxt) {
+  return { ico: def.ico, color: def.color, tag: kindTag, badge: def.tierLabel, sub: whereTxt + ' ' + def.desc };
+}
 var GACHA_META = {
-  totemTicket: { ico: '🌟', color: '#8fd8ff', tag: '뽑기권', sub: '상점 → 보관함에서 사용하면 무작위 토템 1개를 뽑아요!' },
-  gearTicket: { ico: '🎁', color: '#8fe388', tag: '뽑기권', sub: '상점 → 보관함이나 가챠의 「장비 뽑기」에서 사용하면 무작위 장비 1개를 뽑아요!' },
+  totemStd: gachaTicketMeta(TOTEM_TICKET.totemStd, '토템 뽑기권', '상점 → 보관함에서 사용하면'),
+  totemEpic: gachaTicketMeta(TOTEM_TICKET.totemEpic, '토템 뽑기권', '상점 → 보관함에서 사용하면'),
+  totemLegend: gachaTicketMeta(TOTEM_TICKET.totemLegend, '토템 뽑기권', '상점 → 보관함에서 사용하면'),
+  gearStd: gachaTicketMeta(GEAR_TICKET.gearStd, '장비 뽑기권', '상점 → 보관함이나 가챠의 「장비 뽑기」에서 사용하면'),
+  gearEpic: gachaTicketMeta(GEAR_TICKET.gearEpic, '장비 뽑기권', '상점 → 보관함이나 가챠의 「장비 뽑기」에서 사용하면'),
+  gearLegend: gachaTicketMeta(GEAR_TICKET.gearLegend, '장비 뽑기권', '상점 → 보관함이나 가챠의 「장비 뽑기」에서 사용하면'),
   potionPack: { ico: potionPackIconHtml(), color: '#8ff0b6', tag: '물약', sub: 'HP·MP·정화 물약 중 랜덤 2개가 들어 있어요! 이미 최대(5개)인 물약은 초과 1개당 +' + GACHA_POTION_OVERFLOW_GOLD + '금화로 바뀌어요. 전투 중 물약 퀵바에서 바로 사용!' },
-  elStd: { ico: '🎨', color: '#9fb0d8', tag: '티켓', sub: '현재 속성을 제외한 무작위 속성으로 바뀌는 속성 변경권이에요. 상점 보관함에서 사용하거나 금화로 팔 수 있어요.' },
-  elEpic: { ico: '✨', color: '#c48bff', tag: '티켓', sub: '에픽·레전더리 확률이 높은 속성 변경권이에요 (표준 속성도 나와요). 현재 속성과는 다른 속성으로 바뀌어요.' },
-  elLegend: { ico: '👑', color: '#ffd35c', tag: '티켓', sub: '에픽 이상 확정! 레전더리 확률이 높은 속성 변경권이에요. 현재 속성과는 다른 속성으로 바뀌어요.' },
+  elStd: { ico: '🎨', color: '#9fb0d8', tag: '티켓', badge: '표준', sub: '현재 속성을 제외한 무작위 속성으로 바뀌는 속성 변경권이에요. 상점 보관함에서 사용하거나 금화로 팔 수 있어요.' },
+  elEpic: { ico: '✨', color: '#c48bff', tag: '티켓', badge: '에픽', sub: '에픽·레전더리 확률이 높은 속성 변경권이에요 (표준 속성도 나와요). 현재 속성과는 다른 속성으로 바뀌어요.' },
+  elLegend: { ico: '👑', color: '#ffd35c', tag: '티켓', badge: '전설', sub: '에픽 이상 확정! 레전더리 확률이 높은 속성 변경권이에요. 현재 속성과는 다른 속성으로 바뀌어요.' },
   goldPouch: { ico: '💰', color: '#ffd67a', tag: '금화', sub: '주머니를 열면 ' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화가 들어 있어요! 금화는 상점과 금화 뽑기에 쓸 수 있어요.' },
   miss: { ico: '💨', color: '#aab1da', tag: '꽝', sub: '아쉽지만 다음 기회에! 한 번 더 도전해 보세요.' }
 };
@@ -12989,7 +13082,7 @@ function renderGachaOdds() {
       '<span class="odds-pct">' + pctTxt + '%</span></div>';
   }
   h += '</div>';
-  h += '<div class="note-line">· <b>금화 주머니</b>는 ' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화가 랜덤으로 들어 있어요.<br>· <b>전투 물약 꾸러미</b>는 HP·MP·정화 물약 중 랜덤 2개를 주고, 이미 최대(5개)인 물약은 초과 1개당 +' + GACHA_POTION_OVERFLOW_GOLD + '금화로 바뀌어요.<br>· <b>장비 획득권</b>은 가챠의 「장비 뽑기」나 상점 → 보관함에서 사용하면 무작위 장비 1개를 뽑아요.<br>· <b>속성 변경권</b>은 등급이 높을수록 희귀 속성이 나올 확률이 높아요 (등급별 확률은 비공개).<br>· 토템 뽑기권·장비 획득권·속성 변경권은 상점 → 보관함에서 사용하거나 팔 수 있어요.</div>';
+  h += '<div class="note-line">· <b>금화 주머니</b>는 ' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화가 랜덤으로 들어 있어요.<br>· <b>전투 물약 꾸러미</b>는 HP·MP·정화 물약 중 랜덤 2개를 주고, 이미 최대(5개)인 물약은 초과 1개당 +' + GACHA_POTION_OVERFLOW_GOLD + '금화로 바뀌어요.<br>· <b>토템 뽑기권</b>은 일반·희귀(일반 60% · 고급 40%) · 에픽(에픽 85% · 전설 15%) · 전설(전설 100%) 3등급이고, 상점 → 보관함에서 사용하면 세트 토템 1개를 뽑아요.<br>· <b>장비 뽑기권</b>은 일반·희귀(일반 60% · 희귀 40%) · 에픽(에픽 85% · 전설 15%) · 전설(전설 100%) 3등급이고, 가챠의 「장비 뽑기」나 상점 → 보관함에서 사용하면 장비 1개를 뽑아요.<br>· <b>속성 변경권</b>은 등급이 높을수록 희귀 속성이 나올 확률이 높아요 (등급별 확률은 비공개).<br>· 토템·장비 뽑기권은 상점 → 보관함에서 사용할 수 있고, 속성 변경권은 사용하거나 금화로 팔 수 있어요.</div>';
   h += '</div>';
   return h;
 }
@@ -13234,9 +13327,11 @@ function renderGachaResult(res) {
   }
   return '<div class="gacha-result"><div class="gr-ico">' + meta.ico + '</div>' +
     '<div class="gr-tag">' + esc(meta.tag) + (res.paid ? ' · 금화 -' + res.paid : '') + '</div>' +
+    (meta.badge ? '<div class="gr-rarity" style="color:#1c1506;background:' + meta.color + '">' + esc(meta.badge) + '</div>' : '') +
     '<div class="gr-name" style="color:' + meta.color + '">' + nameHtml + '</div>' +
     '<div class="gr-sub">' + meta.sub + '</div></div>';
-}function renderChallengeGacha() {
+}
+function renderChallengeGacha() {
   var h = '<div class="chal-tools"><button class="chal-back" data-cact="back">← 도전 목록</button>' +
     '<span class="chal-tools-r"><button class="chal-tool odds" data-cact="odds">🎲 확률표</button><button class="chal-tool" data-cact="help:gacha">? 도움말</button></span></div>';
   if (S.tier < 2) {
@@ -13246,20 +13341,28 @@ function renderGachaResult(res) {
   var cost = gachaCost();
   var canFree = (S.gachaFree || 0) > 0;
   var canGold = (S.gold || 0) >= cost;
-  var gearTk = (S.tickets && (S.tickets.gear | 0)) || 0;
+  var tks = S.tickets || {};
+  var gearTk = 0, gi;
+  for (gi = 0; gi < GEAR_TICKET_ORDER.length; gi++) gearTk += (tks[GEAR_TICKET_ORDER[gi]] | 0) || 0;
   h += '<div class="gacha-box">' +
     '<div class="gacha-free">무료 뽑기 ' + (S.gachaFree || 0) + '회 남음</div>' +
-    '<div class="mode-desc">토템 뽑기권, 장비 획득권, 전투 물약 꾸러미, 표준·에픽·전설 속성 변경권, 금화 주머니(' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화), 꽝 중 하나가 나와요.<br>무료 뽑기를 다 쓰면 금화로 뽑을 수 있어요 (뽑을 때마다 금화 소모 증가, 최대 ' + GACHA_COST_CAP + '금화).</div>' +
+    '<div class="mode-desc">등급별 토템·장비 뽑기권(일반·희귀 / 에픽 / 전설), 전투 물약 꾸러미, 표준·에픽·전설 속성 변경권, 금화 주머니(' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화), 꽝 중 하나가 나와요.<br>무료 뽑기를 다 쓰면 금화로 뽑을 수 있어요 (뽑을 때마다 금화 소모 증가, 최대 ' + GACHA_COST_CAP + '금화).</div>' +
     '<button class="mode-btn" data-cact="pull"' + ((canFree || canGold) ? '' : ' disabled') + '>' + (canFree ? '무료로 뽑기 (' + S.gachaFree + '회 남음)' : '금화 ' + cost + '으로 뽑기') + '</button>' +
     (canFree ? '' : '<div class="note-line" style="margin:0">보유 금화 ' + (S.gold || 0) + ' / 필요 ' + cost + (canGold ? '' : ' — 금화가 부족해요!') + '</div>') +
     '</div>';
   if (gachaLast) h += renderGachaResult(gachaLast);
-  /* v5.4 — 장비 뽑기: 장비 획득권을 사용해 무작위 장비 1개를 뽑는 액션/결과 카드 */
-  h += '<div class="gear-pull-box"><div class="gpb-head">🎁 장비 뽑기 <b>보유 획득권 ' + gearTk + '장</b></div>' +
-    '<div class="mode-desc">장비 획득권 1장으로 무기 · 투구 · 갑옷 · 목걸이 · 귀걸이 중 <b>무작위 장비 1개</b>를 뽑아요! (일반·희귀·에픽·전설)</div>' +
-    '<button class="mode-btn gear-pull-btn" data-cact="gearPull"' + (gearTk > 0 ? '' : ' disabled') + '>' + (gearTk > 0 ? '장비 뽑기 (' + gearTk + '장 사용)' : '장비 획득권이 없어요') + '</button></div>';
+  /* v5.7 — 장비 뽑기: 등급별 장비 뽑기권(일반·희귀 / 에픽 / 전설)을 각각 사용해 장비 1개를 뽑는 액션/결과 카드 */
+  h += '<div class="gear-pull-box"><div class="gpb-head">🎁 장비 뽑기 <b>보유 ' + gearTk + '장</b></div>' +
+    '<div class="mode-desc">등급별 장비 뽑기권 1장으로 무기 · 투구 · 갑옷 · 목걸이 · 귀걸이 중 <b>장비 1개</b>를 뽑아요!<br>등급이 높을수록 더 좋은 등급이 보장돼요 — 자세한 확률은 「🎲 확률표」에서 확인하세요!</div>';
+  for (gi = 0; gi < GEAR_TICKET_ORDER.length; gi++) {
+    var gk = GEAR_TICKET_ORDER[gi], gcfg = GEAR_TICKET[gk], gn = (tks[gk] | 0) || 0;
+    h += '<button class="mode-btn gear-pull-btn gp-tier" data-cact="gearPull:' + gk + '"' + (gn > 0 ? '' : ' disabled') + '>' +
+      '<span class="gp-tier-name" style="color:' + gcfg.color + '">' + esc(gcfg.label) + '</span>' +
+      '<span class="gp-tier-n">' + (gn > 0 ? '보유 ' + gn + '장 · 뽑기' : '없음') + '</span></button>';
+  }
+  h += '</div>';
   if (gearLast) h += renderGearPickResult(gearLast);
-  h += '<div class="note-line">뽑은 티켓은 <b>상점 → 보관함</b>에서 사용하거나 금화로 팔 수 있어요.</div>';
+  h += '<div class="note-line">뽑은 티켓은 <b>상점 → 보관함</b>에서 사용할 수 있어요 (속성 변경권은 금화로 팔 수도 있어요).</div>';
   h += '<button class="mode-btn soft" data-cact="toShop">상점 보관함 열기</button>';
   return h;
 }
@@ -13269,8 +13372,10 @@ function renderGearPickResult(inst) {
   var rr = GEAR_RAR[d.rarity], sd = d.set ? GEAR_SETS[d.set] : null;
   var found = findGear(inst.uid);
   var eqNow = !!(found && found.where === 'eq');
+  var tkCfg = gearLastTicket ? GEAR_TICKET[gearLastTicket] : null;
   return '<div class="gacha-result gear-result" data-gpick="1" style="--gc:' + rr.color + '"><div class="gr-ico gear-ico-lg"><span class="gear-ico" style="color:' + rr.color + '">' + iconGearSlot(d.slot) + '</span></div>' +
-    '<div class="gr-tag">장비 뽑기 · ' + esc(gearSlotName(d.slot)) + '</div>' +
+    '<div class="gr-tag">장비 뽑기' + (tkCfg ? ' · ' + esc(tkCfg.label) : '') + ' · ' + esc(gearSlotName(d.slot)) + '</div>' +
+    '<div class="gr-rarity" style="color:#1c1506;background:' + rr.color + '">' + esc(rr.label) + '</div>' +
     '<div class="gr-name" style="color:' + rr.color + '">' + esc(d.name) + '</div>' +
     '<div class="gr-sub">' + esc(gearStatText(d)) + (sd ? ' · ' + sd.icon + ' ' + esc(sd.name) + ' (' + esc(sd.two) + ')' : ' · 무세트') + '<br>' + rr.label + ' 등급 · ' + (eqNow ? '⚡ 바로 장착했어요!' : '🎒 장비 가방에 보관했어요') + '</div></div>';
 }
@@ -13281,16 +13386,18 @@ function doGachaPull() {
     return;
   }
   gachaLast = res;
-  gearLast = null;
-  sfx(res.reward === 'miss' ? 'mpfail' : res.reward === 'goldPouch' ? 'level' : res.reward === 'elLegend' ? 'ultra' : 'drop');
+  gearLast = null; gearLastTicket = '';
+  var rdef2 = ticketDef(res.reward);
+  sfx(res.reward === 'miss' ? 'mpfail' : res.reward === 'goldPouch' ? 'level' : ((res.reward === 'elLegend' || (rdef2 && rdef2.tier === 2)) ? 'ultra' : 'drop'));
   saveState();
   updateHud();
   renderChallengeSheet();
 }
-function doGearPull() {
-  var inst = useGearTicket();
+function doGearPull(ticketKey) {
+  var tkey = ticketKey || 'gearStd';
+  var inst = useGearTicket(tkey);
   if (!inst) { sfx('mpfail'); return; }
-  gearLast = inst; gachaLast = null;
+  gearLast = inst; gearLastTicket = tkey; gachaLast = null;
   var d = GEAR_DEFS[inst.key];
   sfx(d && d.rarity === 'legend' ? 'ultra' : 'drop');
   saveState();
@@ -13347,7 +13454,10 @@ function onChallengeAction(ev) {
   }
   if (act === 'excavClose') { S.excav = null; saveState(); sfx('click'); renderChallengeSheet(); return; }
   if (act === 'pull') { doGachaPull(); return; }
-  if (act === 'gearPull') { doGearPull(); return; }
+  if (act.indexOf('gearPull') === 0) {
+    var gkey = act.indexOf('gearPull:') === 0 ? act.slice(9) : 'gearStd';
+    doGearPull(gkey); return;
+  }
   if (act === 'toShop') { closeSheet('challengeSheet'); openSheet('shopSheet'); return; }
 }
 
@@ -13438,14 +13548,21 @@ function renderShopSheet() {
       '</div>';
   }
   h += '<div class="sec-title"><span>보관함 · 티켓 사용</span><span>보유 티켓</span></div>';
-  var tk = S.tickets || {};
-  h += ticketRowHTML('totem', '🌟', '토템 뽑기권', tk.totem || 0, '사용하면 무작위 세트 토템 1개를 뽑아요!', 0, false, totemOpen ? false : 'totem');
-  h += ticketRowHTML('gear', '🎁', '장비 획득권', tk.gear || 0, '사용하면 무작위 장비 1개를 뽑아요! (가챠 「장비 뽑기」에서도 사용 가능)', 0);
+  var tk = S.tickets || {}, ti;
+  /* v5.7 — 등급별 토템·장비 뽑기권 (일반·희귀 / 에픽 / 전설): 등급마다 보장 등급과 이름이 달라요 */
+  for (ti = 0; ti < TOTEM_TICKET_ORDER.length; ti++) {
+    var ttk = TOTEM_TICKET_ORDER[ti], tcfg = TOTEM_TICKET[ttk];
+    h += ticketRowHTML(ttk, tcfg.ico, '<span style="color:' + tcfg.color + '">' + esc(tcfg.label) + '</span>', tk[ttk] || 0, tcfg.desc, 0, false, totemOpen ? false : 'totem');
+  }
+  for (ti = 0; ti < GEAR_TICKET_ORDER.length; ti++) {
+    var gtk = GEAR_TICKET_ORDER[ti], gcfg = GEAR_TICKET[gtk];
+    h += ticketRowHTML(gtk, gcfg.ico, '<span style="color:' + gcfg.color + '">' + esc(gcfg.label) + '</span>', tk[gtk] || 0, gcfg.desc + ' (가챠 「장비 뽑기」에서도 사용 가능)', 0);
+  }
   var _endLock = endStageLocked();
   h += ticketRowHTML('elStd', '🎨', '표준 속성 변경권', tk.elStd || 0, ELEMENT_TICKET.elStd.desc, TICKET_SELL.elStd, elTicketArmed === 'elStd', _endLock);
   h += ticketRowHTML('elEpic', '✨', '에픽 속성 변경권', tk.elEpic || 0, ELEMENT_TICKET.elEpic.desc, TICKET_SELL.elEpic, elTicketArmed === 'elEpic', _endLock);
   h += ticketRowHTML('elLegend', '👑', '전설 속성 변경권', tk.elLegend || 0, ELEMENT_TICKET.elLegend.desc, TICKET_SELL.elLegend, elTicketArmed === 'elLegend', _endLock);
-  h += '<div class="note-line">속성 변경권은 현재 속성을 제외한 다른 속성으로 바뀌어요 (같은 진화 단계 · 세트·스킬 구성도 새 속성에 맞게 바뀌어요). 전설 속성 변경권은 에픽 이상 확정! 마음에 들지 않으면 금화로 팔 수 있어요.</div>';
+  h += '<div class="note-line">토템·장비 뽑기권은 등급이 높을수록 좋은 등급이 확정돼요 — 일반·희귀(60/40%) · 에픽(에픽 이상 확정 · 85/15%) · 전설(100% 확정). 속성 변경권은 현재 속성을 제외한 다른 속성으로 바뀌어요 (같은 진화 단계 · 세트·스킬 구성도 새 속성에 맞게 바뀌어요). 전설 속성 변경권은 에픽 이상 확정! 마음에 들지 않으면 금화로 팔 수 있어요.</div>';
   h += '<div class="sec-title"><span>가방 토템 정리</span><span>' + S.bag.length + '개</span></div>';
   if (!totemOpen) {
     h += '<div class="empty-box totem-locked">🔒 2차 진화(Lv.10) 달성 후 이용할 수 있어요</div>';
@@ -13471,11 +13588,12 @@ function renderShopSheet() {
    Shows the pulled totem right on top of the shop: rarity badge, full name, set + 2-set effect,
    stat, and whether it was auto-equipped or stored in the bag. */
 var ticketPickTimer = null;
-function showTicketPick(t, equipped) {
+function showTicketPick(t, equipped, ticketKey) {
   if (!el.ticketPick || !el.ticketPickBody || !t) return;
   var rr = TOTEM_RAR[t.rarity] || { color: '#efc766', label: '토템' };
   var set = t.set ? TOTEM_SETS[t.set] : null;
-  if (el.ticketPickHead) el.ticketPickHead.textContent = '🌟 토템 뽑기권 사용 결과';
+  var tcfg = ticketKey && TOTEM_TICKET[ticketKey];
+  if (el.ticketPickHead) el.ticketPickHead.textContent = '🌟 ' + (tcfg ? tcfg.label : '토템 뽑기권') + ' 사용 결과';
   el.ticketPickBody.innerHTML =
     '<div class="tp-rar" style="color:#1c1506;background:' + rr.color + '">' + esc(rr.label) + '</div>' +
     '<div class="tp-ico" style="color:' + rr.color + '">' + iconTotemType(t.type) + '</div>' +
@@ -13488,12 +13606,13 @@ function showTicketPick(t, equipped) {
   ticketPickTimer = setTimeout(hideTicketPick, 4200);
 }
 /* v5.4 — 장비 획득권 사용 결과 카드 (토템 결과 카드와 같은 팝업을 재사용) */
-function showGearPick(inst, equipped) {
+function showGearPick(inst, equipped, ticketKey) {
   if (!el.ticketPick || !el.ticketPickBody || !inst) return;
   var d = GEAR_DEFS[inst.key];
   if (!d) return;
   var rr = GEAR_RAR[d.rarity], set = d.set ? GEAR_SETS[d.set] : null;
-  if (el.ticketPickHead) el.ticketPickHead.textContent = '🎁 장비 획득권 사용 결과';
+  var gcfg = ticketKey && GEAR_TICKET[ticketKey];
+  if (el.ticketPickHead) el.ticketPickHead.textContent = '🎁 ' + (gcfg ? gcfg.label : '장비 획득권') + ' 사용 결과';
   el.ticketPickBody.innerHTML =
     '<div class="tp-rar" style="color:#1c1506;background:' + rr.color + '">' + esc(rr.label) + '</div>' +
     '<div class="tp-ico gear-ico" style="color:' + rr.color + '">' + iconGearSlot(d.slot) + '</div>' +
@@ -13558,23 +13677,27 @@ function onShopAction(ev) {
       shopFlash = '금화가 부족해요! (필요: ' + gres.price + '금화)';
       sfx('mpfail');
     }
-  } else if (act === 'use:gear') {
-    var ginst = useGearTicket();
+  } else if (act.indexOf('use:gear') === 0) {
+    var gKey = act.slice(4);
+    var ginst = useGearTicket(gKey);
     if (ginst) {
       var gd2 = GEAR_DEFS[ginst.key], grr2 = GEAR_RAR[gd2.rarity];
       var found2 = findGear(ginst.uid), eqNow2 = !!(found2 && found2.where === 'eq');
-      shopFlash = '장비 획득권 사용! <b style="color:' + grr2.color + '">' + esc(gd2.name) + '</b> (' + esc(gearSlotName(gd2.slot)) + ' · ' + esc(gearStatText(gd2)) + ') 획득' + (eqNow2 ? ' — 자동 장착까지 완료!' : ' — 장비 가방에 보관했어요!');
-      showGearPick(ginst, eqNow2);
+      var gcfg2 = GEAR_TICKET[gKey] || { label: '장비 뽑기권' };
+      shopFlash = gcfg2.label + ' 사용! <b style="color:' + grr2.color + '">' + esc(gd2.name) + '</b> (' + esc(gearSlotName(gd2.slot)) + ' · ' + esc(gearStatText(gd2)) + ') 획득' + (eqNow2 ? ' — 자동 장착까지 완료!' : ' — 장비 가방에 보관했어요!');
+      showGearPick(ginst, eqNow2, gKey);
       sfx('drop');
     }
-  } else if (act === 'use:totem') {
+  } else if (act.indexOf('use:totem') === 0) {
+    var tKey = act.slice(4);
     if (typeof totemUnlocked === 'function' && !totemUnlocked()) { shopFlash = '🔒 2차 진화(Lv.10) 달성 후 토템 뽑기권을 사용할 수 있어요.'; sfx('mpfail'); renderShopSheet(); return; }
-    var t = useTotemTicket();
+    var t = useTotemTicket(tKey);
     if (t) {
       var tr = TOTEM_RAR[t.rarity], totEq = false;
       for (var qq = 0; qq < MAX_TOTEM_SLOTS; qq++) if (S.equipped[qq] && S.equipped[qq].id === t.id) totEq = true;
-      shopFlash = '토템 뽑기권 사용! <b style="color:' + tr.color + '">' + esc(totemName(t)) + '</b> (' + esc(totemStat(t)) + ') 획득' + (totEq ? ' — 자동 장착까지 완료!' : ' — 가방에 보관했어요!');
-      showTicketPick(t, totEq);
+      var tcfg2 = TOTEM_TICKET[tKey] || { label: '토템 뽑기권' };
+      shopFlash = tcfg2.label + ' 사용! <b style="color:' + tr.color + '">' + esc(totemName(t)) + '</b> (' + esc(totemStat(t)) + ') 획득' + (totEq ? ' — 자동 장착까지 완료!' : ' — 가방에 보관했어요!');
+      showTicketPick(t, totEq, tKey);
       sfx('drop');
     }
   } else if (act.indexOf('use:el') === 0) {
@@ -14048,7 +14171,7 @@ function resetBattleState() {
   heartCache = ''; mpCache = ''; ehpCache = ''; B.hintHidden = false;
   B.info = null; B.enemy = null; B.phase = 'idle'; B.evoQueue = []; B.holdVisual = null; B.t = 0; B.cds = [0, 0, 0, 0]; B.buffs = []; B.waves = []; buffCache = '';
   B.debuffs = {}; B.enemyWeak = null; B.potCd = 0; B.potUsed = 0;
-  B.lsPool = 0; B.passiveLsCd = 0; B.dung = null; dungExitArmed = false;
+  B.lsPool = 0; B.passiveLsCd = 0; B.dung = null; B.savedRest = false; dungExitArmed = false;
   if (el.dungExit) el.dungExit.hidden = true;
   if (el.deathQuitBtn) el.deathQuitBtn.hidden = true;
   FX.parts.length = 0; FX.texts.length = 0; FX.shots.length = 0; FX.rings.length = 0; FX.lines.length = 0; FX.slashes.length = 0;
@@ -15083,7 +15206,7 @@ function hideAllOverlays() {
   if (el.huntOverlay) el.huntOverlay.hidden = true;
   if (el.dungExit) { el.dungExit.hidden = true; el.dungExit.classList.remove('armed'); }
   if (typeof resetDeathOverlayText === 'function') resetDeathOverlayText();
-  B.dung = null; dungExitArmed = false;
+  B.dung = null; B.savedRest = false; dungExitArmed = false;
   if (el.cutOverlay) el.cutOverlay.hidden = true;
   if (el.crossOverlay) el.crossOverlay.hidden = true;
   if (el.restOverlay) el.restOverlay.hidden = true;
@@ -15095,7 +15218,7 @@ function hideAllOverlays() {
   if (typeof intro !== 'undefined') { intro.active = false; intro.cb = null; }
   if (el.evoPreludeOverlay) cancelEvoPrelude();
   if (typeof cut !== 'undefined') { cut.active = false; }
-  H.active = false; H.ended = true; H.weak = null;
+  H.active = false; H.ended = true; H.weak = null; H.savedRest = false;
   currentEvo = null; birthCb = null;
   leaveVictoryStageUI();
   recomputePaused();
