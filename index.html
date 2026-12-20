@@ -1823,6 +1823,36 @@ body {
 .cross-choice.blocked .cc-ico { filter: grayscale(0.7); }
 .cc-warn { display: block; margin-top: 3px; font-size: 11px; font-weight: 800; color: #ffb0bd; line-height: 1.3; }
 .cr-defeat { font-size: 12.5px; font-weight: 700; color: #ffb0bd; line-height: 1.45; background: rgba(255, 93, 122, 0.12); border-radius: 10px; padding: 7px 9px; box-shadow: inset 0 0 0 1px rgba(255, 93, 122, 0.35); }
+
+/* v5.0 — 직업군(Class) 뱃지 · 안내 · 설명 팝오버 */
+.job-badge { position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 4px 11px; border: 0; border-radius: 999px; background: var(--jcbg, rgba(255, 255, 255, 0.10)); box-shadow: inset 0 0 0 1.5px var(--jcb, rgba(255, 255, 255, 0.3)); color: var(--jc, #fff); font-family: Pretendard, system-ui, sans-serif; font-size: 12.5px; font-weight: 800; line-height: 1; letter-spacing: 0.01em; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; vertical-align: middle; }
+.job-badge::after { content: ''; position: absolute; inset: -7px -5px; }
+.job-badge:active { transform: scale(0.94); filter: brightness(1.15); }
+.job-badge .jb-ico { font-size: 13px; line-height: 1; }
+.job-badge.job-hidden { box-shadow: inset 0 0 0 1.5px var(--jcb), 0 0 12px var(--jcbg); }
+.job-badge.sm { min-height: 26px; padding: 3px 9px; font-size: 11.5px; }
+.status-job { margin-top: 5px; }
+.evo-job { margin-top: 6px; display: flex; justify-content: center; min-height: 0; }
+.evo-job:empty { display: none; }
+.dex-job { margin-top: 4px; display: flex; }
+.job-guide { display: flex; flex-direction: column; gap: 5px; }
+.job-row { display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px; border-radius: 13px; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px var(--jcb, rgba(255, 255, 255, 0.12)); }
+.job-row.job-hidden { background: linear-gradient(180deg, var(--jcbg), rgba(255, 255, 255, 0.04)); }
+.job-row .jr-ico { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; background: var(--jcbg, rgba(255, 255, 255, 0.08)); box-shadow: inset 0 0 0 1.5px var(--jcb, rgba(255, 255, 255, 0.25)); }
+.job-row .jr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.job-row .jr-pill { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; color: var(--jc, #fff); background: var(--jcbg, rgba(255, 255, 255, 0.08)); border-radius: 999px; padding: 3px 9px; line-height: 1.1; }
+.job-row .jr-pill small { font-size: 9.5px; font-weight: 800; color: #1a1430; background: var(--jc, #ffe08a); border-radius: 999px; padding: 1px 5px; }
+.job-row .jr-desc { font-size: 12px; color: var(--quiet); line-height: 1.45; }
+.job-pop { position: fixed; left: 0; right: 0; bottom: 0; z-index: 120; display: flex; justify-content: center; padding: 0 14px calc(18px + env(safe-area-inset-bottom)); pointer-events: none; }
+.job-pop[hidden] { display: none; }
+.job-pop-card { pointer-events: auto; display: flex; align-items: flex-start; gap: 10px; width: 100%; max-width: 420px; padding: 12px 12px 12px 13px; border-radius: 18px; background: linear-gradient(180deg, rgba(12, 34, 26, 0.98), rgba(6, 20, 14, 0.985)); box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), inset 0 0 0 1.5px var(--jcb, rgba(239, 199, 102, 0.55)), inset 0 0 18px var(--jcbg, rgba(255, 255, 255, 0.05)); }
+.job-pop.go { animation: jobPopIn 0.18s ease-out both; }
+@keyframes jobPopIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.job-pop-ico { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; background: var(--jcbg, rgba(255, 255, 255, 0.08)); box-shadow: inset 0 0 0 1.5px var(--jcb, rgba(255, 255, 255, 0.3)); }
+.job-pop-main { flex: 1; min-width: 0; }
+.job-pop-name { font-size: 14px; font-weight: 800; color: var(--jc, #ffe08a); line-height: 1.25; }
+.job-pop-desc { font-size: 12.5px; color: #d6e2d8; line-height: 1.5; margin-top: 2px; }
+.job-pop-close { flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.08); color: #cfd8d0; font-size: 13px; font-weight: 800; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -2043,6 +2073,7 @@ body {
       <div id="evoOwner" class="evo-owner"></div>
       <h2 id="evoName" class="evo-name">물방울 정령</h2>
       <div id="evoRarity" class="evo-rarity">표준 등급</div>
+      <div id="evoJob" class="evo-job"></div>
       <div id="evoRateReveal" class="evo-rate" hidden>1차 진화 등급 확률 · <span class="tr tr-std">표준 70%</span> · <span class="tr tr-rare">에픽 27%</span> · <span class="tr tr-ultra">레전더리 3%</span></div>
       <div class="evo-box"><div class="evo-box-t">패시브</div><div id="evoPassive" class="evo-box-b"></div></div>
       <div class="evo-box"><div class="evo-box-t">새로운 스킬</div><div id="evoSkill" class="evo-box-b"></div></div>
@@ -2186,6 +2217,16 @@ body {
 </div>
 
 <!-- =============================== MENU SHEET ========================= -->
+<div id="jobPop" class="job-pop" hidden role="dialog" aria-live="polite" aria-label="직업군 설명">
+  <div class="job-pop-card">
+    <span class="job-pop-ico" id="jobPopIco" aria-hidden="true"></span>
+    <div class="job-pop-main">
+      <div class="job-pop-name" id="jobPopName"></div>
+      <div class="job-pop-desc" id="jobPopDesc"></div>
+    </div>
+    <button type="button" class="job-pop-close" id="jobPopClose" aria-label="닫기">✕</button>
+  </div>
+</div>
 <div id="menuSheet" class="sheet" hidden>
   <div class="sheet-backdrop" data-close="menuSheet"></div>
   <div class="sheet-panel">
@@ -2268,6 +2309,7 @@ var TIER_RATE_LINE = '표준 70% · 에픽 27% · 레전더리 3%';
 var ELEMENTS = {
   none: {
     key: 'none', name: '무속성', rarity: 'none', weight: 0,
+    role: null,
     colors: { a: '#ffffff', b: '#cfd6ff', c: '#7e89e6', glow: '#a9b4ff', accent: '#eef1ff' },
     tierNames: ['동그란 정령', '동그란 정령', '동그란 정령', '동그란 정령'],
     passive: { name: '순수한 동글함', desc: '아직 속성이 잠들어 있어요. Lv.5가 되면 첫 번째 속성이 무작위로 깨어나요.' },
@@ -2277,6 +2319,7 @@ var ELEMENTS = {
   },
   water: {
     key: 'water', name: '물', rarity: 'standard', weight: 12,
+    role: 'def',
     colors: { a: '#d9f7ff', b: '#4aa9ff', c: '#1a49c9', glow: '#63ccff', accent: '#a9ecff' },
     tierNames: ['', '물방울 정령', '파도 정령', '대해 정령'],
     passive: { name: '잔잔한 물결', desc: '받는 피해 12% 감소', dmgTaken: 0.88 },
@@ -2288,6 +2331,7 @@ var ELEMENTS = {
   },
   fire: {
     key: 'fire', name: '불', rarity: 'standard', weight: 12,
+    role: 'atk',
     colors: { a: '#fff1c2', b: '#ff8a3d', c: '#c22a1e', glow: '#ff9a4d', accent: '#ffd38a' },
     tierNames: ['', '불꽃 정령', '화염 정령', '업화 정령'],
     passive: { name: '타오르는 의지', desc: '공격력 12% 증가', atkPct: 0.12 },
@@ -2299,6 +2343,7 @@ var ELEMENTS = {
   },
   wind: {
     key: 'wind', name: '바람', rarity: 'standard', weight: 11,
+    role: 'atk',
     colors: { a: '#e2fff1', b: '#4fe0b0', c: '#177f74', glow: '#7cf5d0', accent: '#b9ffe6' },
     tierNames: ['', '산들 정령', '돌풍 정령', '폭풍 정령'],
     passive: { name: '산들바람', desc: '공격속도 20% 증가', asPct: 0.20 },
@@ -2310,6 +2355,7 @@ var ELEMENTS = {
   },
   electric: {
     key: 'electric', name: '전기', rarity: 'standard', weight: 11,
+    role: 'atk',
     colors: { a: '#fffbd0', b: '#ffd93d', c: '#b07a00', glow: '#ffe45c', accent: '#fff3a0' },
     tierNames: ['', '번개 정령', '뇌전 정령', '천둥 정령'],
     passive: { name: '전류 감지', desc: '치명타 확률 15% 증가', crit: 0.15 },
@@ -2321,17 +2367,19 @@ var ELEMENTS = {
   },
   grass: {
     key: 'grass', name: '풀', rarity: 'standard', weight: 12,
+    role: 'surv',
     colors: { a: '#eaffc2', b: '#6fd44a', c: '#1f7a34', glow: '#8ff06a', accent: '#d4ffb0' },
     tierNames: ['', '새싹 정령', '덩굴 정령', '세계수 정령'],
-    passive: { name: '싹트는 생명', desc: '받는 피해 10% 감소 · 스테이지 클리어 시 하트 2칸 회복', dmgTaken: 0.90, stageHeal: 20 },
+    passive: { name: '싹트는 생명', desc: '받는 피해 10% 감소 · 스테이지 클리어 시 하트 1칸 회복', dmgTaken: 0.90, stageHeal: 10 },
     skills: [
       { name: '덩굴 채찍', mp: 26, cd: 4.5, mult: 4.0, hits: 3, fx: 'slash', desc: '덩굴 3연타로 총 400% 피해' },
-      { name: '생명의 숨결', mp: 28, cd: 14, dur: 8, buff: { lifesteal: 0.12 }, heal: 10, fx: 'buff', desc: '[버프] 8초간 피해의 12% 흡혈 · 하트 1개 회복' },
-      { name: '세계수의 분노', mp: 68, cd: 13, mult: 9.2, hits: 4, heal: 10, fx: 'storm', desc: '거대한 나무 4연격으로 920% 피해 · 하트 1개 회복' }
+      { name: '생명의 숨결', mp: 28, cd: 14, dur: 5, buff: { lifesteal: 0.015 }, heal: 5, fx: 'buff', desc: '[버프] 5초간 피해의 1.5% 흡혈 · 하트 반 칸 회복' },
+      { name: '세계수의 분노', mp: 68, cd: 13, mult: 9.2, hits: 4, heal: 6, fx: 'storm', desc: '거대한 나무 4연격으로 920% 피해 · 하트 0.6칸 회복' }
     ]
   },
   rock: {
     key: 'rock', name: '바위', rarity: 'standard', weight: 12,
+    role: 'def',
     colors: { a: '#f1e2c4', b: '#b98a52', c: '#5a3a1c', glow: '#d9a96a', accent: '#ffe2b0' },
     tierNames: ['', '모래 정령', '바위 정령', '대지 정령'],
     passive: { name: '단단한 껍질', desc: '받는 피해 18% 감소', dmgTaken: 0.82 },
@@ -2343,6 +2391,7 @@ var ELEMENTS = {
   },
   ice: {
     key: 'ice', name: '얼음', rarity: 'rare', weight: 4.5,
+    role: 'ctrl',
     colors: { a: '#f0feff', b: '#8fe0ff', c: '#2a7fc9', glow: '#a9ecff', accent: '#e0fbff' },
     tierNames: ['', '서리 정령', '얼음 정령', '절대영도 정령'],
     passive: { name: '서리의 갑옷', desc: '받는 피해 18% 감소', dmgTaken: 0.82 },
@@ -2354,6 +2403,7 @@ var ELEMENTS = {
   },
   poison: {
     key: 'poison', name: '독', rarity: 'rare', weight: 4,
+    role: 'ctrl',
     colors: { a: '#e8ffd8', b: '#a0e83c', c: '#4b1f72', glow: '#b6ff5c', accent: '#e2ffb0' },
     tierNames: ['', '독방울 정령', '맹독 정령', '역병 정령'],
     passive: { name: '스며드는 독', desc: '스킬 적중 시 3초간 초당 공격력의 50% 추가 독 피해', poisonDps: 0.50, poisonDur: 3 },
@@ -2365,6 +2415,7 @@ var ELEMENTS = {
   },
   steel: {
     key: 'steel', name: '강철', rarity: 'rare', weight: 4,
+    role: 'def',
     colors: { a: '#f4f7ff', b: '#9fb2c9', c: '#3d4a66', glow: '#cfe0f5', accent: '#ffffff' },
     tierNames: ['', '쇳조각 정령', '강철 정령', '기신 정령'],
     passive: { name: '강철의 의지', desc: '방어력 20 증가 · 받는 피해 15% 감소', defBonus: 20, dmgTaken: 0.85 },
@@ -2376,6 +2427,7 @@ var ELEMENTS = {
   },
   psychic: {
     key: 'psychic', name: '에스퍼', rarity: 'rare', weight: 4,
+    role: 'ctrl',
     colors: { a: '#ffe3ff', b: '#e45ce8', c: '#6a1a8a', glow: '#ff7cf0', accent: '#ffb8ff' },
     tierNames: ['', '염력 정령', '초능력 정령', '초월정신 정령'],
     passive: { name: '초감각', desc: 'MP 재생 40% 증가 · 스킬 쿨타임 15% 감소', mpRegenPct: 0.40, cdr: 0.15 },
@@ -2387,6 +2439,7 @@ var ELEMENTS = {
   },
   light: {
     key: 'light', name: '빛', rarity: 'rare', weight: 3.5,
+    role: 'surv',
     colors: { a: '#fffbe6', b: '#ffdf7a', c: '#d7971f', glow: '#ffe89a', accent: '#fff5c4' },
     tierNames: ['', '빛살 정령', '광휘 정령', '성광 정령'],
     passive: { name: '성스러운 빛', desc: '공격력 10% 증가 · 스킬 쿨타임 20% 감소', atkPct: 0.10, cdr: 0.20 },
@@ -2398,17 +2451,19 @@ var ELEMENTS = {
   },
   dark: {
     key: 'dark', name: '어둠', rarity: 'rare', weight: 3.5,
+    role: 'surv',
     colors: { a: '#d9c2ff', b: '#7a3fd6', c: '#2a0f5c', glow: '#9a5cff', accent: '#c9a3ff' },
     tierNames: ['', '그늘 정령', '암흑 정령', '심연 정령'],
-    passive: { name: '그림자 포식', desc: '가하는 모든 피해의 0.6%를 흡혈', lifesteal: 0.006 },
+    passive: { name: '그림자 포식', desc: '가하는 모든 피해의 0.2%를 흡혈', lifesteal: 0.002 },
     skills: [
-      { name: '암흑 구체', mp: 24, cd: 4.2, mult: 4.4, lifesteal: 0.08, fx: 'orb', desc: '암흑 구체로 440% 피해 · 피해량의 8% 흡혈' },
-      { name: '그림자 갈증', mp: 28, cd: 14, dur: 8, buff: { lifesteal: 0.10 }, fx: 'buff', desc: '[버프] 8초간 가하는 피해의 10% 흡혈' },
-      { name: '심연 강림', mp: 84, cd: 12, mult: 11.0, lifesteal: 0.15, fx: 'abyss', desc: '심연의 힘으로 1100% 피해 · 피해량의 15% 흡혈' }
+      { name: '암흑 구체', mp: 24, cd: 4.2, mult: 4.4, lifesteal: 0.015, fx: 'orb', desc: '암흑 구체로 440% 피해 · 피해량의 1.5% 흡혈' },
+      { name: '그림자 갈증', mp: 28, cd: 14, dur: 5, buff: { lifesteal: 0.02 }, fx: 'buff', desc: '[버프] 5초간 가하는 피해의 2% 흡혈' },
+      { name: '심연 강림', mp: 84, cd: 12, mult: 11.0, lifesteal: 0.025, fx: 'abyss', desc: '심연의 힘으로 1100% 피해 · 피해량의 2.5% 흡혈' }
     ]
   },
   dragon: {
     key: 'dragon', name: '드래곤', rarity: 'rare', weight: 3.5,
+    role: 'atk',
     colors: { a: '#ffe6c9', b: '#e0523c', c: '#4a1230', glow: '#ff7a4a', accent: '#ffc27a' },
     tierNames: ['', '비룡 정령', '용인 정령', '성룡 정령'],
     passive: { name: '용의 위엄', desc: '공격력 10% 증가 · 받은 피해 12% 감소', atkPct: 0.10, dmgTaken: 0.88 },
@@ -2420,6 +2475,7 @@ var ELEMENTS = {
   },
   chaos: {
     key: 'chaos', name: '혼돈', rarity: 'ultra', weight: 1,
+    role: 'rift',
     colors: { a: '#ffe0ff', b: '#e84ce8', c: '#3a0d5c', glow: '#ff5ce8', accent: '#5cf2ff' },
     tierNames: ['', '혼돈 정령', '균열 정령', '종말 정령'],
     passive: { name: '혼돈 그 자체', desc: '공격력 6% 증가 · 치명타 확률 10% 증가 · 스킬 쿨타임 12% 감소', atkPct: 0.06, crit: 0.10, cdr: 0.12 },
@@ -2431,6 +2487,7 @@ var ELEMENTS = {
   },
   spacetime: {
     key: 'spacetime', name: '시공', rarity: 'ultra', weight: 1,
+    role: 'trans',
     colors: { a: '#d7d0ff', b: '#5b4bff', c: '#120a4a', glow: '#7b6bff', accent: '#5ce1ff' },
     tierNames: ['', '시공 정령', '차원 정령', '초월 정령'],
     passive: { name: '시간 가속', desc: '공격속도 22% 증가 · 스킬 쿨타임 8% 감소', asPct: 0.22, cdr: 0.08 },
@@ -2442,6 +2499,7 @@ var ELEMENTS = {
   },
   starlight: {
     key: 'starlight', name: '별빛', rarity: 'ultra', weight: 1,
+    role: 'star',
     colors: { a: '#fff7d6', b: '#ffcf5c', c: '#2a2b7a', glow: '#ffe27a', accent: '#9fc4ff' },
     tierNames: ['', '별빛 정령', '성운 정령', '초신성 정령'],
     passive: { name: '별의 총애', desc: '공격력 6% 증가 · 치명타 확률 5% 증가 · 치명타 피해 1.75배', atkPct: 0.06, crit: 0.05, critMult: 1.75 },
@@ -2453,6 +2511,34 @@ var ELEMENTS = {
   }
 };
 var ELEMENT_POOL = ELEMENT_ORDER.map(function (k) { return ELEMENTS[k]; });
+
+/* v5.0 — spirit job classes (직업군): 4 base classes + 3 hidden legendary-only classes.
+   Each element carries `role` (part of ELEMENTS); hidden classes unlock only once the
+   player owns or has discovered their legendary element (no spoilers before that). */
+var JOB_CLASSES = {
+  atk: { key: 'atk', name: '공격형', icon: '🔥', color: '#ff7a5c', hidden: false, els: ['fire', 'wind', 'electric', 'dragon'], desc: '강력한 화력·연타·치명타로 적을 빠르게 몰아붙이는 타입' },
+  def: { key: 'def', name: '방어형', icon: '🛡️', color: '#6cb4ff', hidden: false, els: ['rock', 'steel', 'water'], desc: '받는 피해 감소와 방어력으로 안정적으로 버티며 밀고 나가는 타입' },
+  surv: { key: 'surv', name: '생존형', icon: '🩸', color: '#63e28a', hidden: false, els: ['grass', 'dark', 'light'], desc: '하트 회복과 흡혈로 전투 중 체력을 유지하며 끈질기게 싸우는 타입' },
+  ctrl: { key: 'ctrl', name: '제어형', icon: '❄️', color: '#b48bff', hidden: false, els: ['ice', 'poison', 'psychic'], desc: '적 공격 지연·중독·MP 순환으로 전투 흐름을 쥐는 타입' },
+  rift: { key: 'rift', name: '균열형', icon: '🌀', color: '#ff5ce8', hidden: true, el: 'chaos', desc: '[전설 히든] 공격·치명·쿨감이 뒤섞여 쉴 새 없이 폭주하는 타입' },
+  trans: { key: 'trans', name: '초월형', icon: '⏳', color: '#7b6bff', hidden: true, el: 'spacetime', desc: '[전설 히든] 극한의 공속과 MP 가속으로 시간을 비트는 타입' },
+  star: { key: 'star', name: '성좌형', icon: '🌟', color: '#ffe27a', hidden: true, el: 'starlight', desc: '[전설 히든] 1.75배 치명타 피해로 일격에 승부를 가르는 타입' }
+};
+var JOB_CLASS_ORDER = ['atk', 'def', 'surv', 'ctrl', 'rift', 'trans', 'star'];
+function jobClassOf(elKey) {
+  var E = ELEMENTS[elKey];
+  return (E && E.role && JOB_CLASSES[E.role]) || null;
+}
+function isHiddenJobUnlocked(jobKey) {
+  var job = JOB_CLASSES[jobKey];
+  if (!job) return false;
+  if (!job.hidden) return true;
+  if (!S || !job.el) return false;
+  if (S.element === job.el) return true;
+  if (seenMaskOf(job.el) > 0) return true;
+  if (S.dex && S.dex[job.el]) return true;
+  return false;
+}
 
 /* --------------------------------------------------------------- themes */
 var THEMES = {
@@ -3368,14 +3454,18 @@ var GACHA_FREE_ON_UNLOCK = 3;
 var GACHA_COST_BASE = 60;
 var GACHA_COST_STEP = 30;
 var GACHA_COST_CAP = 240;
-var GACHA_AGAIN_GOLD = 15;   /* v3.7: 한번더 also pays a small gold bonus */
+var GACHA_GOLD_MIN = 30;
+var GACHA_GOLD_MAX = 80;
+/* v5.0 — per-hit lifesteal heal caps (used by part3_runtime damageEnemy, mirrored in dev/sim.py) */
+var LS_HEAL_CAP_NORMAL = 3;   /* auto attack / tap hit */
+var LS_HEAL_CAP_SKILL = 8;    /* direct skill hit (암흑 구체 · 심연 강림 등) */
 var GACHA_REWARDS = [
-  { key: 'totemTicket', label: '토템 뽑기권', w: 28 },
-  { key: 'elStd', label: '표준 속성 변경권', w: 22 },
-  { key: 'elEpic', label: '에픽 속성 변경권', w: 10 },
-  { key: 'elLegend', label: '전설 속성 변경권', w: 3 },
-  { key: 'again', label: '한번더 (+15 금화)', w: 12 },
-  { key: 'miss', label: '꽝', w: 25 }
+  { key: 'totemTicket', label: '토템 뽑기권', w: 25 },
+  { key: 'goldPouch', label: '금화 주머니', w: 28 },
+  { key: 'elStd', label: '표준 속성 변경권', w: 12 },
+  { key: 'elEpic', label: '에픽 속성 변경권', w: 4 },
+  { key: 'elLegend', label: '전설 속성 변경권', w: 1 },
+  { key: 'miss', label: '꽝', w: 30 }
 ];
 var TICKET_SELL = { elStd: 40, elEpic: 100, elLegend: 240 };
 /* Element change ticket grades: [표준, 에픽, 레전더리] odds — exact numbers are never shown in the UI.
@@ -3427,7 +3517,7 @@ function gachaPull() {
   var res = { ok: true, reward: reward, paid: paid };
   if (reward === 'totemTicket') { S.tickets.totem = (S.tickets.totem || 0) + 1; res.label = '토템 뽑기권'; }
   else if (reward === 'elStd' || reward === 'elEpic' || reward === 'elLegend') { S.tickets[reward] = (S.tickets[reward] || 0) + 1; res.label = ELEMENT_TICKET[reward].label; }
-  else if (reward === 'again') { S.gachaFree = (S.gachaFree || 0) + 1; S.gold = (S.gold || 0) + GACHA_AGAIN_GOLD; res.gold = GACHA_AGAIN_GOLD; res.label = '한번더 (+' + GACHA_AGAIN_GOLD + ' 금화)'; }
+  else if (reward === 'goldPouch') { var amt = GACHA_GOLD_MIN + Math.floor(Math.random() * (GACHA_GOLD_MAX - GACHA_GOLD_MIN + 1)); S.gold = (S.gold || 0) + amt; res.gold = amt; res.label = '금화 주머니 (+' + amt + ' 금화)'; }
   else { res.label = '꽝'; }
   S.gachaPulls = (S.gachaPulls || 0) + 1;
   return res;
@@ -3858,7 +3948,7 @@ function applyStageRestChoice(ci) {
 
 G.__SR_CORE__ = {
   seenMaskOf: seenMaskOf, seenMaskTopTier: seenMaskTopTier,
-  ELEMENTS: ELEMENTS, ELEMENT_ORDER: ELEMENT_ORDER, ELEMENT_POOL: ELEMENT_POOL, CHAPTERS: CHAPTERS, FINAL: FINAL,
+  ELEMENTS: ELEMENTS, ELEMENT_ORDER: ELEMENT_ORDER, ELEMENT_POOL: ELEMENT_POOL, JOB_CLASSES: JOB_CLASSES, JOB_CLASS_ORDER: JOB_CLASS_ORDER, jobClassOf: jobClassOf, isHiddenJobUnlocked: isHiddenJobUnlocked, CHAPTERS: CHAPTERS, FINAL: FINAL,
   THEMES: THEMES, EVO_LEVELS: EVO_LEVELS, TIER_MULT: TIER_MULT, RARITY_LABEL: RARITY_LABEL, TOTEM_TYPES: TOTEM_TYPES, TOTEM_RAR: TOTEM_RAR,
   TOTEM_SETS: TOTEM_SETS, TOTEM_SET_ORDER: TOTEM_SET_ORDER, MAX_TOTEM_SLOTS: MAX_TOTEM_SLOTS, DROP_CHANCE: DROP_CHANCE,
   BASE_MP: BASE_MP, MP_PER_TIER: MP_PER_TIER, MP_REGEN_TIME: MP_REGEN_TIME, MP_AUTO_GAIN: MP_AUTO_GAIN, MP_TAP_GAIN: MP_TAP_GAIN, MP_CLEAR_GAIN: MP_CLEAR_GAIN, STAGE_REST_HEAL: STAGE_REST_HEAL, STAGE_REST_MP_PCT: STAGE_REST_MP_PCT, STAGE_REST_SKILL_PCT: STAGE_REST_SKILL_PCT, STAGE_REST_ATK_PCT: STAGE_REST_ATK_PCT,
@@ -3866,7 +3956,8 @@ G.__SR_CORE__ = {
   SET_CHANCE_MOB: SET_CHANCE_MOB, SET_CHANCE_BOSS: SET_CHANCE_BOSS, autoEquipIfOn: autoEquipIfOn, setAutoEquip: setAutoEquip, setCombatSfx: setCombatSfx, SETTINGS: SETTINGS,
   TOTEM_PRICE: TOTEM_PRICE, SET_PRICE_MULT: SET_PRICE_MULT, SHOP_REFRESH_COST: SHOP_REFRESH_COST, SHOP_RAR_W: SHOP_RAR_W,
   BOSS_HUNT: BOSS_HUNT, EXCAV_CFG: EXCAV_CFG, GACHA_REWARDS: GACHA_REWARDS, GACHA_FREE_ON_UNLOCK: GACHA_FREE_ON_UNLOCK,
-  GACHA_COST_BASE: GACHA_COST_BASE, GACHA_COST_STEP: GACHA_COST_STEP, GACHA_COST_CAP: GACHA_COST_CAP, GACHA_AGAIN_GOLD: GACHA_AGAIN_GOLD,
+  GACHA_COST_BASE: GACHA_COST_BASE, GACHA_COST_STEP: GACHA_COST_STEP, GACHA_COST_CAP: GACHA_COST_CAP, GACHA_GOLD_MIN: GACHA_GOLD_MIN, GACHA_GOLD_MAX: GACHA_GOLD_MAX,
+  LS_HEAL_CAP_NORMAL: LS_HEAL_CAP_NORMAL, LS_HEAL_CAP_SKILL: LS_HEAL_CAP_SKILL,
   TICKET_SELL: TICKET_SELL, ELEMENT_TICKET: ELEMENT_TICKET, TOTEM_TICKET_RAR_W: TOTEM_TICKET_RAR_W,
   nodeInfo: nodeInfo, xpNeed: xpNeed, computeStats: computeStats, STAGES_PER_CHAPTER: STAGES_PER_CHAPTER, FINAL_NODE: FINAL_NODE, NODE_END: NODE_END,
   CROSS_EVENTS: CROSS_EVENTS, SPIRIT_VOICE: SPIRIT_VOICE, spiritVoice: spiritVoice, spiritLine: spiritLine, spiritEvoLine: spiritEvoLine, applyCrossChoice: applyCrossChoice, buffIsDebuff: buffIsDebuff, buffSummary: buffSummary, BUFF_MOD_LABEL: BUFF_MOD_LABEL, STAGE_REST: STAGE_REST, applyStageRestChoice: applyStageRestChoice, chapterStartNode: chapterStartNode, makeTotem: makeTotem, makeTotemOfRarity: makeTotemOfRarity, rollElement: rollElement,
@@ -4869,6 +4960,7 @@ function skillFx(sk, i, st) {
   }
 }
 
+/* v5.0 — LS_HEAL_CAP_NORMAL / LS_HEAL_CAP_SKILL are defined in part2_core.js (exported via __SR_CORE__) */
 function healPlayer(amount, pickup, silent) {
   var st = battleStats();
   var before = S.hp;
@@ -4891,9 +4983,15 @@ function damageEnemy(dmg, crit, kind, ls) {
   e.hitFlash = 1; e.knock = 1;
   var totalLs = (ls !== undefined && ls !== null) ? ls : st.lifesteal;
   if (totalLs > 0) {
-    var before = S.hp;
-    S.hp = Math.min(st.maxHp, S.hp + final * totalLs);
-    if (S.hp - before > 3) addText(L.sp.x + rand(-8, 8), L.sp.y - L.sp.r - 6, '+' + Math.round(S.hp - before), '#8ff0b6', 12);
+    /* v5.0 lifesteal nerf: per-hit heal is capped (normal/tap/auto = +3, direct skill = +8) so rapid
+       tapping during a lifesteal buff can never reset HP to full on a single big hit. */
+    var lsCap = (kind === 'skill') ? LS_HEAL_CAP_SKILL : LS_HEAL_CAP_NORMAL;
+    var lsGain = Math.min(lsCap, final * totalLs);
+    if (lsGain > 0) {
+      var before = S.hp;
+      S.hp = Math.min(st.maxHp, S.hp + lsGain);
+      if (S.hp - before > 3) addText(L.sp.x + rand(-8, 8), L.sp.y - L.sp.r - 6, '+' + Math.round(S.hp - before), '#8ff0b6', 12);
+    }
   }
   var C = (ELEMENTS[S.element] || ELEMENTS.none).colors;
   var px = e.x + rand(-e.r * 0.35, e.r * 0.35), py = e.y - e.r * 0.15 + rand(-e.r * 0.3, e.r * 0.3);
@@ -9334,9 +9432,33 @@ function buildShareCard(skipBg) {
   ctx.font = '800 27px Pretendard, system-ui, sans-serif';
   ctx.fillStyle = C.accent;
   ctx.fillText(S.tier >= 1 ? (spiritForm() + ' · ' + E.name + ' 속성 · ' + S.tier + '차 진화') : '무속성 동그란 정령', W / 2, 692);
-  ctx.font = '700 21px Pretendard, system-ui, sans-serif';
-  ctx.fillStyle = '#aab1da';
-  ctx.fillText('Lv.' + S.level + '  ·  ' + (S.tier >= 1 ? RARITY_LABEL[E.rarity] + ' 등급' : '이제 막 태어난 정령'), W / 2, 728);
+  /* v5.0 — job class pill next to the level / rarity line (ending share card) */
+  var job = jobClassOf(S.element);
+  var lvTxt = 'Lv.' + S.level + '  ·  ' + (S.tier >= 1 ? RARITY_LABEL[E.rarity] + ' 등급' : '이제 막 태어난 정령');
+  if (job) {
+    var jobTxt = job.icon + ' ' + job.name;
+    ctx.font = '800 20px Pretendard, system-ui, sans-serif';
+    var jw = ctx.measureText(jobTxt).width + 30;
+    ctx.font = '700 21px Pretendard, system-ui, sans-serif';
+    var lw = ctx.measureText(lvTxt).width;
+    var rowW = jw + 14 + lw, rx = (W - rowW) / 2;
+    ctx.fillStyle = rgba(job.color, 0.20);
+    roundRectPath(ctx, rx, 713, jw, 30, 15); ctx.fill();
+    ctx.strokeStyle = rgba(job.color, 0.85); ctx.lineWidth = 2;
+    roundRectPath(ctx, rx, 713, jw, 30, 15); ctx.stroke();
+    ctx.textAlign = 'left';
+    ctx.font = '800 20px Pretendard, system-ui, sans-serif';
+    ctx.fillStyle = job.color;
+    ctx.fillText(jobTxt, rx + 15, 729);
+    ctx.font = '700 21px Pretendard, system-ui, sans-serif';
+    ctx.fillStyle = '#aab1da';
+    ctx.fillText(lvTxt, rx + jw + 14, 729);
+    ctx.textAlign = 'center';
+  } else {
+    ctx.font = '700 21px Pretendard, system-ui, sans-serif';
+    ctx.fillStyle = '#aab1da';
+    ctx.fillText(lvTxt, W / 2, 728);
+  }
 
   ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(70, 752); ctx.lineTo(W - 70, 752); ctx.stroke();
@@ -9422,7 +9544,8 @@ function shareText() {
   var mm = Math.floor(S.playMs / 60000), ss = Math.floor((S.playMs % 60000) / 1000);
   var lines = [];
   lines.push('👑 정령의 숲 — 엔딩 달성!');
-  lines.push(displayName() + ' · ' + spiritForm() + (S.tier >= 1 ? ' (' + E.name + ' 속성 · ' + S.tier + '차 진화 · ' + RARITY_LABEL[E.rarity] + ')' : ' · ' + RARITY_LABEL.none + RARITY_LABEL.standard) + ' Lv.' + S.level);
+  var job = jobClassOf(S.element);
+  lines.push(displayName() + ' · ' + spiritForm() + (S.tier >= 1 ? ' (' + E.name + ' 속성 · ' + S.tier + '차 진화 · ' + RARITY_LABEL[E.rarity] + (job ? ' · ' + job.name : '') + ')' : ' · ' + RARITY_LABEL.none + RARITY_LABEL.standard) + ' Lv.' + S.level);
   lines.push('처치 ' + S.kills + '마리 · 기절 ' + S.deaths + '번 · 모은 토템 ' + S.totemsFound + '개 · ' + mm + '분 ' + ss + '초');
   var eq = equippedTotems();
   if (eq.length) {
@@ -10856,12 +10979,12 @@ var CHALLENGE_HELP = {
     how: [
       '2차 진화(Lv.10)를 달성하면 가챠가 열리고 <b>무료 뽑기 3회</b>가 주어져요.',
       '무료 뽑기를 다 쓰면 <b>금화</b>로 뽑을 수 있어요. 뽑을 때마다 금화 소모가 30개씩 오르고(60 → 90 → …) 최대 240개까지만 오르면 더 비싸지지 않아요.',
-      '보상은 토템 뽑기권, 표준·에픽·전설 속성 변경권, 한번더(+' + GACHA_AGAIN_GOLD + ' 금화), 꽝 중 하나! 「확률표」 버튼에서 각 아이템이 나올 확률을 볼 수 있어요.'
+      '보상은 토템 뽑기권, 표준·에픽·전설 속성 변경권, 금화 주머니(' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화), 꽝 중 하나! 「확률표」 버튼에서 각 아이템이 나올 확률을 볼 수 있어요.'
     ],
     rules: [
       '<b>토템 뽑기권</b>: 상점 → 보관함에서 사용하면 세트 토템 1개를 랜덤으로 뽑아요.',
       '<b>속성 변경권</b>: 현재 속성을 제외한 다른 속성으로 다시 뽑아요(같은 진화 단계). 등급이 높을수록 희귀 속성 기대가 커요 — <b>전설</b>은 에픽 이상 확정! 마음에 들지 않으면 상점에서 금화로 팔 수 있어요 — 표준 40 · 에픽 100 · 전설 240 금화!',
-      '<b>한번더</b>: 뽑기 기회 1회가 바로 추가되고 금화 +' + GACHA_AGAIN_GOLD + '도 받아요! <b>꽝</b>: 아쉽지만 아무 보상도 없어요.'
+      '<b>금화 주머니</b>: ' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화가 랜덤으로 들어 있어요! 뽑기 기회를 한 번 사용해요. <b>꽝</b>: 아쉽지만 아무 보상도 없어요.'
     ],
     rewards: '뽑은 티켓은 상점 → 보관함에서 사용하거나 팔 수 있어요. 속성 변경권은 판매 가격이 등급마다 달라요!'
   }
@@ -10871,7 +10994,7 @@ var GACHA_META = {
   elStd: { ico: '🎨', color: '#9fb0d8', tag: '티켓', sub: '현재 속성을 제외한 무작위 속성으로 바뀌는 속성 변경권이에요. 상점 보관함에서 사용하거나 금화로 팔 수 있어요.' },
   elEpic: { ico: '✨', color: '#c48bff', tag: '티켓', sub: '에픽·레전더리 확률이 높은 속성 변경권이에요 (표준 속성도 나와요). 현재 속성과는 다른 속성으로 바뀌어요.' },
   elLegend: { ico: '👑', color: '#ffd35c', tag: '티켓', sub: '에픽 이상 확정! 레전더리 확률이 높은 속성 변경권이에요. 현재 속성과는 다른 속성으로 바뀌어요.' },
-  again: { ico: '🔁', color: '#8ff0b6', tag: '한번더', sub: '뽑기 기회가 하나 더 생기고 금화 +' + GACHA_AGAIN_GOLD + '도 함께 들어와요! 바로 한 번 더 뽑아 보세요.' },
+  goldPouch: { ico: '💰', color: '#ffd67a', tag: '금화', sub: '주머니를 열면 ' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화가 들어 있어요! 금화는 상점과 금화 뽑기에 쓸 수 있어요.' },
   miss: { ico: '💨', color: '#aab1da', tag: '꽝', sub: '아쉽지만 다음 기회에! 한 번 더 도전해 보세요.' }
 };
 
@@ -10917,13 +11040,14 @@ function renderGachaOdds() {
     var r = GACHA_REWARDS[i], meta = GACHA_META[r.key] || GACHA_META.miss;
     var pct = r.w / tot * 100;
     var pctTxt = (Math.round(pct * 10) / 10 % 1 === 0) ? String(Math.round(pct)) : pct.toFixed(1);
+    var rowName = r.key === 'goldPouch' ? r.label + ' (' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화)' : r.label;
     h += '<div class="odds-row" style="--oc:' + meta.color + '"><span class="odds-ico2">' + meta.ico + '</span>' +
-      '<span class="odds-name">' + esc(r.label) + '</span>' +
+      '<span class="odds-name">' + esc(rowName) + '</span>' +
       '<span class="odds-bar"><span class="odds-fill" style="width:' + Math.max(3, pct).toFixed(1) + '%"></span></span>' +
       '<span class="odds-pct">' + pctTxt + '%</span></div>';
   }
   h += '</div>';
-  h += '<div class="note-line">· <b>한번더</b>는 뽑기 기회 1회가 추가되고 금화 +' + GACHA_AGAIN_GOLD + '도 함께 들어와, 무료 뽑기 횟수를 쓰지 않고 한 번 더 뽑을 수 있어요.<br>· <b>속성 변경권</b>은 등급이 높을수록 희귀 속성이 나올 확률이 높아요 (등급별 확률은 비공개).<br>· 토템 뽑기권·속성 변경권은 상점 → 보관함에서 사용하거나 팔 수 있어요.</div>';
+  h += '<div class="note-line">· <b>금화 주머니</b>는 ' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화가 랜덤으로 들어 있어요.<br>· <b>속성 변경권</b>은 등급이 높을수록 희귀 속성이 나올 확률이 높아요 (등급별 확률은 비공개).<br>· 토템 뽑기권·속성 변경권은 상점 → 보관함에서 사용하거나 팔 수 있어요.</div>';
   h += '</div>';
   return h;
 }
@@ -10953,7 +11077,7 @@ function renderChallengeMenu() {
   h += '<button class="chal-btn gacha' + (gachaLocked ? ' locked' : '') + '" data-cact="view:gacha">' +
     '<span class="chal-ico">' + iconGachaNav() + '</span>' +
     '<span class="chal-main"><span class="chal-title">가챠</span>' +
-    '<span class="chal-sub">' + (gachaLocked ? '2차 진화(Lv.10)에 해금 · 무료 3회와 금화 뽑기!' : '토템 뽑기권 · 속성 변경권 · 한번더 · 꽝!') + '</span></span>' +
+    '<span class="chal-sub">' + (gachaLocked ? '2차 진화(Lv.10)에 해금 · 무료 3회와 금화 뽑기!' : '토템 뽑기권 · 속성 변경권 · 금화 주머니 · 꽝!') + '</span></span>' +
     '<span class="chal-badge' + (gachaLocked ? ' off' : '') + '">' + (gachaLocked ? '잠김' : '무료 ' + (S.gachaFree || 0) + '회') + '</span>' +
     '<span class="chal-help" data-cact="help:gacha" role="button" aria-label="가챠 도움말">?</span></button>';
   h += '</div>';
@@ -11088,7 +11212,7 @@ function renderChallengeGacha() {
   var canGold = (S.gold || 0) >= cost;
   h += '<div class="gacha-box">' +
     '<div class="gacha-free">무료 뽑기 ' + (S.gachaFree || 0) + '회 남음</div>' +
-    '<div class="mode-desc">토템 뽑기권, 표준·에픽·전설 속성 변경권, 한번더, 꽝 중 하나가 나와요.<br>무료 뽑기를 다 쓰면 금화로 뽑을 수 있어요 (뽑을 때마다 금화 소모 증가, 최대 ' + GACHA_COST_CAP + '금화).</div>' +
+    '<div class="mode-desc">토템 뽑기권, 표준·에픽·전설 속성 변경권, 금화 주머니(' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화), 꽝 중 하나가 나와요.<br>무료 뽑기를 다 쓰면 금화로 뽑을 수 있어요 (뽑을 때마다 금화 소모 증가, 최대 ' + GACHA_COST_CAP + '금화).</div>' +
     '<button class="mode-btn" data-cact="pull"' + ((canFree || canGold) ? '' : ' disabled') + '>' + (canFree ? '무료로 뽑기 (' + S.gachaFree + '회 남음)' : '금화 ' + cost + '으로 뽑기') + '</button>' +
     (canFree ? '' : '<div class="note-line" style="margin:0">보유 금화 ' + (S.gold || 0) + ' / 필요 ' + cost + (canGold ? '' : ' — 금화가 부족해요!') + '</div>') +
     '</div>';
@@ -11104,7 +11228,7 @@ function doGachaPull() {
     return;
   }
   gachaLast = res;
-  sfx(res.reward === 'miss' ? 'mpfail' : res.reward === 'again' ? 'level' : res.reward === 'elLegend' ? 'ultra' : 'drop');
+  sfx(res.reward === 'miss' ? 'mpfail' : res.reward === 'goldPouch' ? 'level' : res.reward === 'elLegend' ? 'ultra' : 'drop');
   saveState();
   updateHud();
   renderChallengeSheet();
@@ -11336,6 +11460,44 @@ function skillRowHTML(elKey, sk, unlocked, tagText) {
     '<div class="sk-desc">' + esc(sk.desc) + '</div></div></div>';
 }
 
+/* v5.0 — 직업군(Class) 뱃지 · 안내 · 설명 팝오버 */
+function jobBadgeHTML(elKey, extraCls) {
+  var job = jobClassOf(elKey);
+  if (!job) return '';
+  return '<button type="button" class="job-badge' + (job.hidden ? ' job-hidden' : '') + (extraCls ? ' ' + extraCls : '') + '" data-job="' + job.key + '" style="--jc:' + job.color + ';--jcbg:' + rgba(job.color, 0.16) + ';--jcb:' + rgba(job.color, 0.62) + '" aria-label="' + esc(job.name) + ' 직업군 설명 보기"><span class="jb-ico" aria-hidden="true">' + job.icon + '</span><span class="jb-name">' + esc(job.name) + '</span></button>';
+}
+function jobGuideHTML() {
+  var h = '<div class="job-guide">', hiddenShown = 0, i;
+  for (i = 0; i < JOB_CLASS_ORDER.length; i++) {
+    var k = JOB_CLASS_ORDER[i], job = JOB_CLASSES[k];
+    if (!job) continue;
+    if (job.hidden && !isHiddenJobUnlocked(k)) continue;
+    if (job.hidden) hiddenShown++;
+    h += '<div class="job-row' + (job.hidden ? ' job-hidden' : '') + '" data-jobrow="' + job.key + '" style="--jc:' + job.color + ';--jcbg:' + rgba(job.color, 0.14) + ';--jcb:' + rgba(job.color, 0.5) + '">' +
+      '<span class="jr-ico" aria-hidden="true">' + job.icon + '</span>' +
+      '<span class="jr-main"><span class="jr-pill">' + esc(job.name) + (job.hidden ? ' <small>히든</small>' : '') + '</span>' +
+      '<span class="jr-desc">' + esc(job.desc) + '</span></span></div>';
+  }
+  h += '</div>';
+  h += '<div class="note-line">' + (hiddenShown ? '히든 직업군 ' + hiddenShown + '종이 해금되어 함께 보여요. ' : '') + '속성마다 정해진 직업군이 있고, 뱃지를 누르면 설명을 볼 수 있어요. 아직 만나지 못한 히든 직업군은 이곳에 나타나지 않아요.</div>';
+  return h;
+}
+function showJobPop(jobKey) {
+  var job = JOB_CLASSES[jobKey];
+  if (!job || !el.jobPop) return;
+  if (job.hidden && !isHiddenJobUnlocked(jobKey)) return;
+  el.jobPop.style.setProperty('--jc', job.color);
+  el.jobPop.style.setProperty('--jcbg', rgba(job.color, 0.15));
+  el.jobPop.style.setProperty('--jcb', rgba(job.color, 0.68));
+  if (el.jobPopIco) el.jobPopIco.textContent = job.icon;
+  if (el.jobPopName) el.jobPopName.textContent = job.name + (job.hidden ? ' · 히든 직업군' : ' 직업군');
+  if (el.jobPopDesc) el.jobPopDesc.textContent = job.desc;
+  el.jobPop.hidden = false;
+  el.jobPop.classList.remove('go'); void el.jobPop.offsetWidth; el.jobPop.classList.add('go');
+  sfx('click');
+}
+function hideJobPop() { if (el.jobPop && !el.jobPop.hidden) el.jobPop.hidden = true; }
+
 function renderStatusSheet() {
   if (!S) return;
   var E = ELEMENTS[S.element] || ELEMENTS.none;
@@ -11347,6 +11509,7 @@ function renderStatusSheet() {
     '<div class="status-name">' + esc(displayName()) + '</div>' +
     '<div class="status-form" style="color:' + E.colors.accent + '">' + esc(spiritForm()) + '</div>' +
     '<div class="status-sub">' + (S.tier === 0 ? '0차 · 무속성' : S.tier + '차 진화 · ' + E.name + ' 속성 · ' + RARITY_LABEL[E.rarity]) + ' · Lv.' + S.level + '</div>' +
+    (S.tier === 0 ? '' : '<div class="status-job">' + jobBadgeHTML(S.element, 'sm') + '</div>') +
     '</div></div>';
   var reduction = Math.round((1 - (80 / (80 + st.def)) * st.dmgTaken) * 100);
   var tiles = [
@@ -11366,6 +11529,8 @@ function renderStatusSheet() {
   h += '</div>';
   h += '<div class="sec-title">속성 패시브</div>';
   h += '<div class="passive-box" style="--el:' + E.colors.accent + '"><div class="pn">' + esc(P.name || '') + (S.tier === 0 ? '' : ' · ' + E.name + ' 속성') + '</div><div class="pd">' + esc(P.desc || '') + '</div></div>';
+  h += '<div class="sec-title"><span>직업군 안내</span><span>속성별 직업군</span></div>';
+  h += jobGuideHTML();
   h += '<div class="sec-title">스킬</div>';
   if (S.tier === 0) {
     h += skillRowHTML('none', ELEMENTS.none.skills[0], true, '기본 스킬');
@@ -11465,6 +11630,7 @@ function renderInfoSheet() {
         '<div class="dex-head"><div class="dex-thumb" style="background:radial-gradient(circle at 50% 54%,' + rgba(C.glow, 0.38) + ' 0%,rgba(0,0,0,0) 72%)"><img src="sprites/' + d.key + '_' + Math.max(1, Math.min(3, maxTier)) + '.png" alt="" draggable="false"></div>' +
         '<div class="dex-headmain"><div class="dex-name">' + E.name + ' 속성' + (cleared ? '<span class="dex-crown">👑 엔딩 클리어</span>' : '') + '</div>' +
         '<div class="dex-sub">' + RARITY_LABEL[E.rarity] + ' 등급 · ' + (foundN >= 3 ? '3차까지 발견' : foundN + '/3 형태 발견') + '</div>' +
+        '<div class="dex-job">' + jobBadgeHTML(d.key, 'sm') + '</div>' +
         (cleared && drec.name ? '<div class="dex-ending-name">👑 마지막 엔딩: \'' + esc(drec.name) + '\'</div>' : '') +
         '</div></div>';
       h += '<div class="dex-forms">';
@@ -12018,6 +12184,7 @@ function revealEvo(evo) {
   el.evoName.textContent = evo.name;
   el.evoRarity.textContent = RARITY_LABEL[evo.rarity] + ' 등급';
   el.evoRarity.className = 'evo-rarity ' + evo.rarity;
+  if (el.evoJob) el.evoJob.innerHTML = jobBadgeHTML(evo.element);
   el.evoOwner.textContent = isTicket
     ? "'" + displayName() + "'의 속성 각성 · " + (evo.prevName || '?') + ' → ' + E.name
     : "'" + displayName() + "'의 " + evo.tier + "차 진화";
@@ -12475,7 +12642,7 @@ function renderEnding() {
   var timeStr = mm + '분 ' + (ss < 10 ? '0' : '') + ss + '초';
   var eq = equippedTotems();
   var html = '';
-  html += '<div class="stat-card wide"><div class="stat-k">최종 진화</div><div class="stat-v">' + esc(displayName()) + ' <span style="font-size:13px;font-family:Pretendard,system-ui,sans-serif;color:' + E.colors.accent + '">' + (S.tier >= 1 ? esc(spiritForm()) + ' · ' + S.tier + '차 · ' + E.name + ' 속성 · ' + RARITY_LABEL[E.rarity] : '0차') + '</span></div></div>';
+  html += '<div class="stat-card wide"><div class="stat-k">최종 진화</div><div class="stat-v">' + esc(displayName()) + ' <span style="font-size:13px;font-family:Pretendard,system-ui,sans-serif;color:' + E.colors.accent + '">' + (S.tier >= 1 ? esc(spiritForm()) + ' · ' + S.tier + '차 · ' + E.name + ' 속성 · ' + RARITY_LABEL[E.rarity] : '0차') + '</span>' + (S.tier >= 1 ? ' ' + jobBadgeHTML(S.element, 'sm') : '') + '</div></div>';
   html += '<div class="stat-card"><div class="stat-k">레벨</div><div class="stat-v">Lv.' + S.level + '</div></div>';
   html += '<div class="stat-card"><div class="stat-k">처치한 몬스터</div><div class="stat-v">' + S.kills + '마리</div></div>';
   html += '<div class="stat-card"><div class="stat-k">모은 토템</div><div class="stat-v">' + S.totemsFound + '개</div></div>';
@@ -12806,7 +12973,7 @@ function cacheEl() {
     'enemyBar', 'enemyName', 'enemyTag', 'ehpWrap', 'ehpFill', 'ehpText', 'banner', 'bannerMain', 'bannerSub', 'dropToast', 'tapHint', 'readyPrompt', 'buffRow', 'crossOverlay', 'crossProg', 'crossArt', 'crossTitle', 'crossText', 'crossVoice', 'crossChoices', 'restOverlay', 'restProg', 'restArt', 'restTitle', 'restText', 'restVoice', 'restChoices', 'cutOverlay', 'cutCanvas', 'cutCrown', 'cutName', 'cutMsg', 'cutSkip', 'cutNext', 'speechBar', 'speechName', 'speechText', 'evoLine',
     'skillBar', 'btnStatus', 'icoStatus', 'btnTotems', 'icoTotem', 'bagCount', 'btnInfo', 'icoInfo',
     'birthOverlay', 'birthCanvas', 'birthUi', 'nameInput', 'btnRandomName', 'btnNameConfirm',
-    'evolveOverlay', 'evoStep', 'evoSpin', 'evoKicker', 'evoRoulette', 'evoRouletteWrap', 'evoRouletteTier', 'evoMystery', 'evoReveal', 'evoUltra', 'evoCanvas', 'evoOwner', 'evoRarity', 'evoName', 'evoPassive', 'evoSkill', 'evoNote', 'evoBtn', 'deathOverlay', 'btnEnding', 'victoryMsg',
+    'evolveOverlay', 'evoStep', 'evoSpin', 'evoKicker', 'evoRoulette', 'evoRouletteWrap', 'evoRouletteTier', 'evoMystery', 'evoReveal', 'evoUltra', 'evoCanvas', 'evoOwner', 'evoRarity', 'evoJob', 'evoName', 'evoPassive', 'evoSkill', 'evoNote', 'evoBtn', 'jobPop', 'jobPopIco', 'jobPopName', 'jobPopDesc', 'jobPopClose', 'deathOverlay', 'btnEnding', 'victoryMsg',
     'deathBtn', 'deathBuff', 'endingOverlay', 'endingStory', 'endingStats', 'endingNewBtn', 'sharePreview', 'endingShareLink', 'endingCopyBtn', 'shareTextBox',
     'statusSheet', 'statusBody', 'totemSheet', 'totemBody', 'infoSheet', 'infoBody', 'menuSheet', 'menuBody',
     'goldChip', 'btnChallenge', 'icoChallenge', 'btnShop', 'icoShop', 'challengeSheet', 'challengeHead', 'challengeBody', 'shopSheet', 'shopBody',
@@ -12853,6 +13020,18 @@ function bindEvents() {
   });
   el.deathBtn.addEventListener('click', revivePlayer);
   el.evoBtn.addEventListener('click', continueFromEvo);
+  /* v5.0 — tap any .job-badge to open the class info popover; tap elsewhere to close it */
+  document.addEventListener('click', function (ev) {
+    var badge = ev.target && ev.target.closest ? ev.target.closest('.job-badge') : null;
+    if (badge) {
+      ev.preventDefault(); ev.stopPropagation();
+      showJobPop(badge.getAttribute('data-job'));
+      return;
+    }
+    if (el.jobPop && !el.jobPop.hidden && !(ev.target && ev.target.closest && ev.target.closest('.job-pop-card'))) hideJobPop();
+  }, true);
+  if (el.jobPopClose) el.jobPopClose.addEventListener('click', function (ev) { ev.stopPropagation(); hideJobPop(); sfx('click'); });
+  if (el.jobPop) el.jobPop.addEventListener('click', function (ev) { if (ev.target === el.jobPop) hideJobPop(); });
   el.endingNewBtn.addEventListener('click', startNewRun);
   el.endingCopyBtn.addEventListener('click', toggleShareText);
   el.endingShareLink.addEventListener('click', function () { sfx('click'); });
@@ -13080,6 +13259,7 @@ G.__SR_UI__ = {
   renderShopSheet: renderShopSheet, onShopAction: onShopAction,
   setChalView: function (v) { chalView = v; chalHelp = null; renderChallengeSheet(); }, getChalView: function () { return chalView; }, getChalHelp: function () { return chalHelp; },
   getGachaLast: function () { return gachaLast; }, getShopFlash: function () { return shopFlash; }, getDexTab: function () { return dexTab; }, setDexTab: function (t) { dexTab = t; },
+  jobBadgeHTML: jobBadgeHTML, jobGuideHTML: jobGuideHTML, showJobPop: showJobPop, hideJobPop: hideJobPop,
   startEndingCutscene: startEndingCutscene, updateCutscene: updateCutscene, finishEndingCutscene: finishEndingCutscene, skipEndingCutscene: skipEndingCutscene,
   endStageLocked: endStageLocked, getElTicketArmed: function () { return elTicketArmed; }, showTicketPick: showTicketPick, hideTicketPick: hideTicketPick,
   openCrossroads: openCrossroads, renderCrossroads: renderCrossroads, onCrossAction: onCrossAction,
