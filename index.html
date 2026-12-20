@@ -2413,6 +2413,241 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
   margin: 0; font-size: 0; line-height: 0; color: transparent; text-shadow: none;
 }
 @media (prefers-reduced-motion: reduce) { #bootLoading .boot-orb, #bootLoading .boot-orb::after { animation: none; } }
+
+/* ==========================================================================
+   v5.9.2 — ✦ ORNATE DETAIL PASS (IMG_0195): botanical filigree corners, crest,
+   hex-crest nav, double-gold sheets & cards, gold-rimmed icons/buttons/pills
+   ========================================================================== */
+/* --- 1. main frame: rich gold-leaf filigree corners + starlight gems --- */
+.hud-frame .hf-corner { width: 74px; height: 74px; opacity: 1; filter: drop-shadow(0 0 8px rgba(226, 186, 98, 0.45)); }
+.hud-frame .hf-corner.tl { left: 0; top: calc(0px + env(safe-area-inset-top)); }
+.hud-frame .hf-corner.tr { right: 0; top: calc(0px + env(safe-area-inset-top)); transform: scaleX(-1); }
+.hud-frame .hf-corner.bl { left: 0; bottom: calc(2px + env(safe-area-inset-bottom)); transform: scaleY(-1); opacity: 0.92; }
+.hud-frame .hf-corner.br { right: 0; bottom: calc(2px + env(safe-area-inset-bottom)); transform: scale(-1, -1); opacity: 0.92; }
+.hud-frame .hf-crest { position: absolute; left: 50%; top: calc(1px + env(safe-area-inset-top)); width: 98px; height: 34px; margin-left: -49px; z-index: 1;
+  filter: drop-shadow(0 0 8px rgba(226, 186, 98, 0.6)); opacity: 0.96; }
+.hud-frame .hf-bfly { position: absolute; width: 18px; height: 15px; opacity: 0.85; filter: drop-shadow(0 0 5px rgba(255, 220, 130, 0.6)); }
+.hud-frame .hf-bfly.b1 { left: 3px; top: 34%; transform: rotate(-14deg); }
+.hud-frame .hf-bfly.b2 { right: 3px; top: 27%; transform: rotate(16deg) scale(0.9); }
+.hud-frame .hf-bfly.b3 { left: 4px; bottom: 21%; transform: rotate(12deg) scale(0.85); }
+.hud-frame .hf-bfly.b4 { right: 4px; bottom: 15%; transform: rotate(-18deg) scale(0.8); }
+#chapterLabel { color: #fff6dc; text-shadow: 0 0 12px rgba(226, 186, 98, 0.35), 0 1px 2px rgba(0, 0, 0, 0.5); }
+#stageLabel { color: #ffe7a6; background: rgba(8, 24, 17, 0.6); box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.55), inset 0 1px 0 rgba(255, 240, 190, 0.2); }
+.icon-btn { color: #e9d49a; }
+
+/* --- 2. battle stage: double antique-gold bevel frame --- */
+.stage-wrap {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(226, 186, 98, 0.78),
+    inset 0 0 0 4px rgba(7, 20, 14, 0.72),
+    inset 0 0 0 5px rgba(226, 186, 98, 0.32),
+    0 0 0 2px rgba(7, 20, 14, 0.96),
+    0 0 0 4px rgba(226, 186, 98, 0.55),
+    0 0 0 6px rgba(7, 20, 14, 0.92),
+    0 0 0 7px rgba(226, 186, 98, 0.22),
+    0 8px 18px rgba(0, 0, 0, 0.55);
+}
+.stage-wrap::after {
+  box-shadow: inset 0 0 0 1.5px rgba(226, 186, 98, 0.66), inset 0 0 0 4px rgba(7, 20, 14, 0.44), inset 0 10px 24px rgba(4, 16, 11, 0.42), inset 0 -10px 24px rgba(4, 16, 11, 0.36);
+}
+.stage-orn .so-corner { width: 58px; height: 58px; opacity: 1; filter: drop-shadow(0 0 6px rgba(226, 186, 98, 0.5)); }
+.stage-orn .so-corner.tl { left: 2px; top: 2px; }
+.stage-orn .so-corner.tr { right: 2px; top: 2px; transform: scaleX(-1); }
+.stage-orn .so-corner.bl { left: 2px; bottom: 2px; transform: scaleY(-1); }
+.stage-orn .so-corner.br { right: 2px; bottom: 2px; transform: scale(-1, -1); }
+.enemy-tag.boss { background: rgba(120, 26, 40, 0.92); box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.55); }
+
+/* --- 3. skill orbs: metallic double gold ring + inner elemental glow --- */
+.skill, .skill.sk-lv1 {
+  box-shadow:
+    0 0 0 2px rgba(255, 232, 160, 0.95), 0 0 0 4px rgba(18, 14, 4, 0.9), 0 0 0 5.5px rgba(226, 186, 98, 0.88),
+    0 0 0 7.5px rgba(7, 20, 14, 0.94), 0 0 18px rgba(255, 226, 150, 0.26), 0 6px 14px rgba(0, 0, 0, 0.45),
+    inset 0 2px 0 rgba(255, 255, 255, 0.42), inset 0 -8px 14px rgba(0, 0, 0, 0.42), inset 0 0 0 2px rgba(255, 236, 170, 0.34);
+}
+.skill.sk-lv2 {
+  box-shadow:
+    0 0 0 2px rgba(255, 236, 170, 1), 0 0 0 4px rgba(18, 14, 4, 0.9), 0 0 0 6px rgba(255, 226, 140, 0.95),
+    0 0 0 8px rgba(7, 20, 14, 0.94), 0 0 20px rgba(255, 236, 170, 0.3), 0 6px 16px rgba(0, 0, 0, 0.45),
+    inset 0 2px 0 rgba(255, 255, 255, 0.46), inset 0 -8px 14px rgba(0, 0, 0, 0.42), inset 0 0 0 2px rgba(255, 236, 170, 0.42);
+}
+.skill.sk-lv3 {
+  box-shadow:
+    0 0 0 2.5px rgba(255, 232, 156, 1), 0 0 0 4.5px rgba(18, 14, 4, 0.9), 0 0 0 6.5px rgba(255, 226, 140, 1),
+    0 0 0 8.5px rgba(7, 20, 14, 0.94), 0 0 24px rgba(255, 228, 144, 0.48), 0 6px 18px rgba(0, 0, 0, 0.45),
+    inset 0 2px 0 rgba(255, 255, 255, 0.48), inset 0 -8px 14px rgba(0, 0, 0, 0.42), inset 0 0 0 2px rgba(255, 240, 190, 0.5);
+}
+.skill.locked {
+  box-shadow: 0 0 0 1.5px rgba(226, 186, 98, 0.55), 0 0 0 4px rgba(7, 20, 14, 0.92), 0 0 0 5.5px rgba(226, 186, 98, 0.22), 0 6px 14px rgba(0, 0, 0, 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.1), inset 0 -6px 12px rgba(0, 0, 0, 0.38);
+}
+
+/* --- 4. potion pills: beveled dark emerald + gold rim --- */
+.potion-btn { background: linear-gradient(180deg, rgba(24, 62, 45, 0.94) 0%, rgba(8, 24, 17, 0.96) 100%) !important;
+  box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.5), inset 0 1px 0 rgba(255, 240, 190, 0.22), 0 2px 0 rgba(4, 12, 8, 0.9), 0 4px 10px rgba(0, 0, 0, 0.38) !important; }
+.potion-btn .pt-count { background: linear-gradient(180deg, #ffeeb4, #e0b357) !important; color: #231a05 !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+.potion-cap b { color: #ffe7a6; }
+
+/* --- 5. ready prompt: ornate gold-winged pill --- */
+.ready-prompt {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2030%2022'%20fill%3D'none'%3E%3Cpath%20d%3D'M28%2012C20%204%209%203%202%208%209%2010%2018%2012%2028%2012Z'%20fill%3D'%23f0cf7a'%2F%3E%3Cpath%20d%3D'M25%2015C19%2012%2012%2012%206%2015%2013%2017%2019%2017%2025%2015Z'%20fill%3D'%23e2ba62'%2F%3E%3Cpath%20d%3D'M22%2018C18%2017%2013%2017%209%2019%2014%2020%2018%2020%2022%2018Z'%20fill%3D'%23c99a3e'%2F%3E%3Ccircle%20cx%3D'2'%20cy%3D'8'%20r%3D'1.5'%20fill%3D'%23fff3c4'%2F%3E%3C%2Fsvg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2030%2022'%20fill%3D'none'%3E%3Cg%20transform%3D'translate(30%2C0)%20scale(-1%2C1)'%3E%3Cpath%20d%3D'M28%2012C20%204%209%203%202%208%209%2010%2018%2012%2028%2012Z'%20fill%3D'%23f0cf7a'%2F%3E%3Cpath%20d%3D'M25%2015C19%2012%2012%2012%206%2015%2013%2017%2019%2017%2025%2015Z'%20fill%3D'%23e2ba62'%2F%3E%3Cpath%20d%3D'M22%2018C18%2017%2013%2017%209%2019%2014%2020%2018%2020%2022%2018Z'%20fill%3D'%23c99a3e'%2F%3E%3Ccircle%20cx%3D'2'%20cy%3D'8'%20r%3D'1.5'%20fill%3D'%23fff3c4'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"), linear-gradient(180deg, rgba(16, 46, 33, 0.95), rgba(6, 20, 14, 0.97));
+  background-position: left 8px center, right 8px center, center;
+  background-size: 26px 20px, 26px 20px, 100% 100%;
+  background-repeat: no-repeat;
+  padding: 11px 40px !important;
+}
+
+/* --- 6. bottom nav: hexagonal gold-crest arcade panels --- */
+.bottom-nav { gap: 2px; padding: 2px 4px calc(8px + env(safe-area-inset-bottom)); }
+.nav-btn {
+  position: relative; z-index: 0; isolation: isolate;
+  background: transparent !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important;
+  min-height: 52px; padding: 4px 2px 4px !important; gap: 1px; color: #ffe9b0 !important;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.5));
+  transition: transform 0.1s ease-out, filter 0.12s ease-out;
+}
+.nav-btn::before, .nav-btn::after {
+  content: ''; position: absolute; pointer-events: none;
+  clip-path: polygon(17% 0, 83% 0, 100% 50%, 83% 100%, 17% 100%, 0 50%);
+}
+.nav-btn::before { inset: 0; z-index: -2; background: linear-gradient(180deg, #fff0bd 0%, #d8a94c 34%, #8c6424 68%, #f0cf7a 100%); }
+.nav-btn::after { inset: 2px; z-index: -1; background: linear-gradient(180deg, rgba(30, 76, 55, 0.97) 0%, rgba(12, 36, 26, 0.98) 55%, rgba(7, 22, 16, 0.99) 100%); }
+.nav-btn > * { position: relative; z-index: 1; }
+.nav-btn svg { color: #ffd97a; filter: drop-shadow(0 0 5px rgba(226, 186, 98, 0.5)); }
+.nav-btn:active { transform: translateY(1px) scale(0.97); filter: drop-shadow(0 0 10px rgba(255, 214, 110, 0.62)) brightness(1.14); }
+.nav-btn .count { background: linear-gradient(180deg, #ffeeb4, #e0b357) !important; color: #231a05 !important; box-shadow: 0 0 8px rgba(226, 186, 98, 0.55); top: 3px; right: 4px; z-index: 2; }
+
+/* --- 7. sheets: double antique-gold border + botanical corner ornaments --- */
+.sheet-panel {
+  background:
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2076%2076'%20fill%3D'none'%3E%3Cg%20transform%3D'translate(0%2C0)'%3E%3Cpath%20d%3D'M3%2032C3%2014%2015%203%2033%203'%20stroke%3D'%23e2ba62'%20stroke-width%3D'1.7'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M7%2044C9%2024%2023%209%2044%207'%20stroke%3D'%23b8892f'%20stroke-width%3D'1'%20opacity%3D'.75'%2F%3E%3Cpath%20d%3D'M15%2021C19%2010%2032%207%2039%2013%2032%2020%2022%2022%2015%2021Z'%20fill%3D'%23f0cf7a'%2F%3E%3Cpath%20d%3D'M21%2039C14%2031%2016%2018%2025%2013%2029%2024%2027%2033%2021%2039Z'%20fill%3D'%23f0cf7a'%2F%3E%3Cpath%20d%3D'M35%2016C41%207%2054%207%2059%2016%2050%2021%2041%2020%2035%2016Z'%20fill%3D'%23e2ba62'%20opacity%3D'.92'%2F%3E%3Cpath%20d%3D'M14%2046C8%2041%206%2030%2012%2024%2019%2030%2019%2039%2014%2046Z'%20fill%3D'%23e2ba62'%20opacity%3D'.92'%2F%3E%3Cpath%20d%3D'M48%2022C55%2026%2057%2035%2050%2042%2046%2035%2045%2028%2048%2022Z'%20fill%3D'%238fd08c'%20opacity%3D'.72'%2F%3E%3Cpath%20d%3D'M22%2048C26%2055%2035%2057%2042%2050%2035%2046%2028%2046%2022%2048Z'%20fill%3D'%238fd08c'%20opacity%3D'.72'%2F%3E%3Cpath%20d%3D'M28%2028L34%2021L40%2028L34%2038Z'%20fill%3D'%23fff3c4'%20stroke%3D'%23c99a3e'%20stroke-width%3D'1'%2F%3E%3Cpath%20d%3D'M28%2028L34%2021L34%2038Z'%20fill%3D'%23ffffff'%20opacity%3D'.6'%2F%3E%3Ccircle%20cx%3D'5'%20cy%3D'5'%20r%3D'1.8'%20fill%3D'%23ffe9a8'%2F%3E%3Ccircle%20cx%3D'46'%20cy%3D'35'%20r%3D'1.4'%20fill%3D'%23ffe9a8'%2F%3E%3Ccircle%20cx%3D'28'%20cy%3D'55'%20r%3D'1.3'%20fill%3D'%23fff3c4'%2F%3E%3Ccircle%20cx%3D'60'%20cy%3D'45'%20r%3D'1.3'%20fill%3D'%23ffe9a8'%20opacity%3D'.85'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") left top / 58px 58px no-repeat,
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2076%2076'%20fill%3D'none'%3E%3Cg%20transform%3D'translate(0%2C76)%20scale(1%2C-1)'%3E%3Cpath%20d%3D'M3%2032C3%2014%2015%203%2033%203'%20stroke%3D'%23e2ba62'%20stroke-width%3D'1.7'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M7%2044C9%2024%2023%209%2044%207'%20stroke%3D'%23b8892f'%20stroke-width%3D'1'%20opacity%3D'.75'%2F%3E%3Cpath%20d%3D'M15%2021C19%2010%2032%207%2039%2013%2032%2020%2022%2022%2015%2021Z'%20fill%3D'%23f0cf7a'%2F%3E%3Cpath%20d%3D'M21%2039C14%2031%2016%2018%2025%2013%2029%2024%2027%2033%2021%2039Z'%20fill%3D'%23f0cf7a'%2F%3E%3Cpath%20d%3D'M35%2016C41%207%2054%207%2059%2016%2050%2021%2041%2020%2035%2016Z'%20fill%3D'%23e2ba62'%20opacity%3D'.92'%2F%3E%3Cpath%20d%3D'M14%2046C8%2041%206%2030%2012%2024%2019%2030%2019%2039%2014%2046Z'%20fill%3D'%23e2ba62'%20opacity%3D'.92'%2F%3E%3Cpath%20d%3D'M48%2022C55%2026%2057%2035%2050%2042%2046%2035%2045%2028%2048%2022Z'%20fill%3D'%238fd08c'%20opacity%3D'.72'%2F%3E%3Cpath%20d%3D'M22%2048C26%2055%2035%2057%2042%2050%2035%2046%2028%2046%2022%2048Z'%20fill%3D'%238fd08c'%20opacity%3D'.72'%2F%3E%3Cpath%20d%3D'M28%2028L34%2021L40%2028L34%2038Z'%20fill%3D'%23fff3c4'%20stroke%3D'%23c99a3e'%20stroke-width%3D'1'%2F%3E%3Cpath%20d%3D'M28%2028L34%2021L34%2038Z'%20fill%3D'%23ffffff'%20opacity%3D'.6'%2F%3E%3Ccircle%20cx%3D'5'%20cy%3D'5'%20r%3D'1.8'%20fill%3D'%23ffe9a8'%2F%3E%3Ccircle%20cx%3D'46'%20cy%3D'35'%20r%3D'1.4'%20fill%3D'%23ffe9a8'%2F%3E%3Ccircle%20cx%3D'28'%20cy%3D'55'%20r%3D'1.3'%20fill%3D'%23fff3c4'%2F%3E%3Ccircle%20cx%3D'60'%20cy%3D'45'%20r%3D'1.3'%20fill%3D'%23ffe9a8'%20opacity%3D'.85'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") left bottom / 44px 44px no-repeat,
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2076%2076'%20fill%3D'none'%3E%3Cg%20transform%3D'translate(76%2C76)%20scale(-1%2C-1)'%3E%3Cpath%20d%3D'M3%2032C3%2014%2015%203%2033%203'%20stroke%3D'%23e2ba62'%20stroke-width%3D'1.7'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M7%2044C9%2024%2023%209%2044%207'%20stroke%3D'%23b8892f'%20stroke-width%3D'1'%20opacity%3D'.75'%2F%3E%3Cpath%20d%3D'M15%2021C19%2010%2032%207%2039%2013%2032%2020%2022%2022%2015%2021Z'%20fill%3D'%23f0cf7a'%2F%3E%3Cpath%20d%3D'M21%2039C14%2031%2016%2018%2025%2013%2029%2024%2027%2033%2021%2039Z'%20fill%3D'%23f0cf7a'%2F%3E%3Cpath%20d%3D'M35%2016C41%207%2054%207%2059%2016%2050%2021%2041%2020%2035%2016Z'%20fill%3D'%23e2ba62'%20opacity%3D'.92'%2F%3E%3Cpath%20d%3D'M14%2046C8%2041%206%2030%2012%2024%2019%2030%2019%2039%2014%2046Z'%20fill%3D'%23e2ba62'%20opacity%3D'.92'%2F%3E%3Cpath%20d%3D'M48%2022C55%2026%2057%2035%2050%2042%2046%2035%2045%2028%2048%2022Z'%20fill%3D'%238fd08c'%20opacity%3D'.72'%2F%3E%3Cpath%20d%3D'M22%2048C26%2055%2035%2057%2042%2050%2035%2046%2028%2046%2022%2048Z'%20fill%3D'%238fd08c'%20opacity%3D'.72'%2F%3E%3Cpath%20d%3D'M28%2028L34%2021L40%2028L34%2038Z'%20fill%3D'%23fff3c4'%20stroke%3D'%23c99a3e'%20stroke-width%3D'1'%2F%3E%3Cpath%20d%3D'M28%2028L34%2021L34%2038Z'%20fill%3D'%23ffffff'%20opacity%3D'.6'%2F%3E%3Ccircle%20cx%3D'5'%20cy%3D'5'%20r%3D'1.8'%20fill%3D'%23ffe9a8'%2F%3E%3Ccircle%20cx%3D'46'%20cy%3D'35'%20r%3D'1.4'%20fill%3D'%23ffe9a8'%2F%3E%3Ccircle%20cx%3D'28'%20cy%3D'55'%20r%3D'1.3'%20fill%3D'%23fff3c4'%2F%3E%3Ccircle%20cx%3D'60'%20cy%3D'45'%20r%3D'1.3'%20fill%3D'%23ffe9a8'%20opacity%3D'.85'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") right bottom / 44px 44px no-repeat,
+    radial-gradient(120% 58% at 50% 0%, rgba(52, 124, 88, 0.5) 0%, rgba(10, 26, 19, 0) 62%),
+    linear-gradient(180deg, #0e261c 0%, #0a1a13 40%, #07140e 100%);
+  border-top: 0;
+  border-radius: 24px 24px 0 0;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(226, 186, 98, 0.82),
+    inset 0 0 0 4px rgba(7, 20, 14, 0.82),
+    inset 0 0 0 5px rgba(226, 186, 98, 0.32),
+    inset 0 2px 0 rgba(255, 240, 190, 0.3),
+    0 -12px 44px rgba(0, 0, 0, 0.64),
+    0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+.sheet-head {
+  justify-content: center; margin: 0 10px 6px; padding: 16px 58px 11px;
+  border-bottom: 1px solid rgba(226, 186, 98, 0.32);
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20124%2012'%20fill%3D'none'%3E%3Cpath%20d%3D'M2%206H48M76%206H122'%20stroke%3D'%23e2ba62'%20stroke-width%3D'1.2'%20stroke-linecap%3D'round'%20opacity%3D'.7'%2F%3E%3Cpath%20d%3D'M62%201L67%206L62%2011L57%206Z'%20fill%3D'%23fff3c4'%20stroke%3D'%23c99a3e'%20stroke-width%3D'1'%2F%3E%3Cpath%20d%3D'M40%206C42%202%2047%201%2050%204%2046%207%2043%207%2040%206Z'%20fill%3D'%23f0cf7a'%2F%3E%3Cpath%20d%3D'M84%206C82%202%2077%201%2074%204%2078%207%2081%207%2084%206Z'%20fill%3D'%23f0cf7a'%2F%3E%3C%2Fsvg%3E") center calc(100% - 4px) / 118px 11px no-repeat;
+}
+.sheet-head h2 { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
+.sheet-head h2::before, .sheet-head h2::after {
+  content: ''; width: 28px; height: 13px; flex: none; opacity: 0.95;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2040%2018'%20fill%3D'none'%3E%3Cpath%20d%3D'M2%2014C12%2013%2024%2011%2038%208'%20stroke%3D'%23e2ba62'%20stroke-width%3D'1.5'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M8%2013C10%206%2018%203%2023%206%2019%2011%2013%2013%208%2013Z'%20fill%3D'%23f0cf7a'%2F%3E%3Cpath%20d%3D'M20%2010C24%204%2032%203%2036%207%2031%2011%2025%2012%2020%2010Z'%20fill%3D'%23e2ba62'%2F%3E%3Cpath%20d%3D'M14%2014C18%2017%2025%2017%2029%2014%2024%2012%2018%2012%2014%2014Z'%20fill%3D'%238fd08c'%20opacity%3D'.8'%2F%3E%3Ccircle%20cx%3D'37'%20cy%3D'5'%20r%3D'1.6'%20fill%3D'%23fff3c4'%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+}
+.sheet-head h2::after { transform: scaleX(-1); }
+.sheet-head::after {
+  left: 50%; bottom: -4px; width: 8px; height: 8px; margin-left: -4px;
+  background: linear-gradient(135deg, #fff6cf, #e3b956);
+  box-shadow: 0 0 10px rgba(226, 186, 98, 0.9);
+}
+.sheet-close { position: absolute; right: 4px; top: 6px; color: #eddaa4; z-index: 3; }
+.gacha-sheet .sheet-head { padding-right: 58px; }
+
+/* --- 8. unified emerald-glass + double gold hairline cards / rows --- */
+.sheet-panel .ticket-row, .sheet-panel .shop-item, .sheet-panel .mode-card, .sheet-panel .stat-tile,
+.sheet-panel .slot-card, .sheet-panel .help-card, .sheet-panel .odds-card, .sheet-panel .todex-set,
+.sheet-panel .totem-row, .sheet-panel .gear-row, .sheet-panel .set-row, .sheet-panel .dex-card:not(.mystery),
+.sheet-panel .potion-row, .sheet-panel .stat-card, .sheet-panel .bag-sum-card, .sheet-panel .bag-potion-card,
+.sheet-panel .bag-ticket-row, .sheet-panel .passive-box, .sheet-panel .skill-row, .sheet-panel .evo-line,
+.sheet-panel .menu-row, .sheet-panel .status-hero, .sheet-panel .gacha-result, .sheet-panel .gacha-pane-head,
+.sheet-panel .share-card-box, .sheet-panel .evo-box, .sheet-panel .spirit-card, .sheet-panel .eq-mini {
+  background: linear-gradient(180deg, rgba(16, 42, 31, 0.92) 0%, rgba(8, 25, 18, 0.95) 100%) !important;
+  box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.44), inset 0 0 0 3px rgba(6, 18, 13, 0.55), inset 0 1px 0 rgba(255, 240, 190, 0.2), 0 3px 8px rgba(0, 0, 0, 0.28) !important;
+  border-radius: 15px;
+}
+.sheet-panel .slot-card.open { background: linear-gradient(180deg, rgba(34, 74, 52, 0.92) 0%, rgba(12, 34, 24, 0.95) 100%) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 226, 138, 0.85), inset 0 0 0 3px rgba(6, 18, 13, 0.5), 0 0 14px rgba(226, 186, 98, 0.16) !important; }
+.sheet-panel .set-row.on { box-shadow: inset 0 0 0 1px var(--setCol, rgba(255, 226, 138, 0.7)), inset 0 0 0 3px rgba(6, 18, 13, 0.45) !important; }
+.sheet-panel .passive-box { box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.5), inset 0 0 0 3px rgba(6, 18, 13, 0.5), inset 0 1px 0 rgba(255, 240, 190, 0.18), 0 3px 10px rgba(0, 0, 0, 0.3) !important; }
+.sheet-panel .stat-tile { border-radius: 12px; }
+
+/* status hero: gold-ringed spirit portrait */
+.status-canvas { border-radius: 50%; box-shadow: 0 0 0 2px rgba(255, 232, 160, 0.9), 0 0 0 4px rgba(7, 20, 14, 0.95), 0 0 0 5.5px rgba(226, 186, 98, 0.8), 0 0 0 7.5px rgba(7, 20, 14, 0.95), 0 0 18px rgba(255, 214, 110, 0.32); }
+
+/* codex / equipment / shop tab pills */
+.dex-tabs, .shop-tabs, .bag-tabs { background: rgba(4, 18, 12, 0.55); box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.34), inset 0 1px 0 rgba(255, 240, 190, 0.14); }
+.dex-tab, .shop-tab, .bag-tab { color: #cfe0cc; }
+.dex-tab.on, .shop-tab.on, .bag-tab.on { color: #231a05 !important; background: linear-gradient(180deg, #fff0b8 0%, #e0b357 100%) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 8px rgba(0, 0, 0, 0.35) !important; }
+
+/* buttons: ornate gold fill & gold-rimmed quiet pills */
+.pill-btn, .tk-use:not(.locked):not(.armed), .shop-buy:not(.sold), .mode-btn:not(.soft):not(.danger),
+.btr-btn:not(.jump):not(.armed):not(:disabled), .sec-title .link-btn {
+  background: linear-gradient(180deg, #fff1bb 0%, #ecc868 48%, #c8963a 100%) !important;
+  color: #231a05 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), inset 0 0 0 1px rgba(255, 244, 200, 0.62), 0 2px 0 #7d5a1c, 0 4px 10px rgba(0, 0, 0, 0.35) !important;
+  border: 0; font-weight: 800;
+}
+.pill-btn.soft, .mode-btn.soft, .tk-sell, .chal-tool, .chal-back, .gacha-tool:not(.odds), .btr-btn.jump {
+  background: linear-gradient(180deg, rgba(27, 70, 50, 0.94) 0%, rgba(10, 30, 22, 0.96) 100%) !important;
+  color: #ffe7a6 !important;
+  box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.55), inset 0 1px 0 rgba(255, 240, 190, 0.2), 0 2px 0 rgba(4, 12, 8, 0.85), 0 3px 8px rgba(0, 0, 0, 0.3) !important;
+}
+.tk-use.locked, .pill-btn:disabled, .mode-btn:disabled { background: rgba(214, 240, 214, 0.08) !important; color: #9fb3a0 !important; box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.24) !important; }
+.gacha-pull-btn, .gacha-tab.on, .btr-btn, .bag-tab.on { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3); }
+
+/* --- 9. challenge hub: unified emerald glass cards, golden metallic icons, gold-rimmed pills --- */
+.chal-goldline { background: linear-gradient(180deg, rgba(16, 42, 31, 0.9), rgba(8, 25, 18, 0.94)) !important;
+  box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.42), inset 0 1px 0 rgba(255, 240, 190, 0.18) !important; color: #cfe0cc; border-radius: 14px; }
+.chal-goldline b { color: #ffd966; }
+.chal-stack { gap: 10px; }
+.chal-btn, .chal-btn.dung, .chal-btn.boss, .chal-btn.excav, .chal-btn.gacha {
+  min-height: 76px; padding: 11px 11px 11px 10px; gap: 11px; align-items: center; border-radius: 16px;
+  background: linear-gradient(180deg, rgba(15, 40, 29, 0.94) 0%, rgba(8, 24, 17, 0.96) 100%) !important;
+  box-shadow: inset 0 0 0 1.2px rgba(226, 186, 98, 0.66), inset 0 0 0 3.4px rgba(6, 18, 13, 0.78), inset 0 0 0 4.6px rgba(226, 186, 98, 0.24), inset 0 1px 0 rgba(255, 240, 190, 0.26), 0 4px 12px rgba(0, 0, 0, 0.42) !important;
+  color: #f9f0d6;
+}
+.chal-btn:active { transform: translateY(2px) scale(0.99); filter: brightness(1.08); }
+.chal-btn.locked { opacity: 0.72; filter: saturate(0.55) brightness(0.86); }
+.chal-btn .chal-ico { width: 42px; height: 42px; border-radius: 0; background: transparent !important; box-shadow: none !important; color: #f6d27c;
+  filter: drop-shadow(0 0 7px rgba(226, 186, 98, 0.5)) drop-shadow(0 1px 0 rgba(70, 42, 10, 0.85)); }
+.chal-btn .chal-ico svg { width: 34px; height: 34px; }
+.chal-btn .chal-main { gap: 3px; }
+.chal-btn .chal-title { font-size: 19px; color: #fff6dc; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45); }
+.chal-btn .chal-sub { font-size: 11.5px; color: #b9d2b9; opacity: 1; line-height: 1.42; }
+.chal-btn .chal-badge { align-self: center; padding: 5px 20px 5px 10px; font-size: 11px; color: #ffe7a6; border-radius: 999px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2010%2012'%20fill%3D'none'%3E%3Cpath%20d%3D'M2.5%202L7.5%206L2.5%2010'%20stroke%3D'%23ffe7a6'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E") right 8px center / 7px 10px no-repeat, rgba(6, 20, 14, 0.62) !important;
+  box-shadow: inset 0 0 0 1.2px rgba(226, 186, 98, 0.66), inset 0 1px 0 rgba(255, 240, 190, 0.18) !important; }
+.chal-btn .chal-badge.off { color: #9fb5a1; box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.32) !important; background-color: rgba(6, 20, 14, 0.4) !important; }
+.chal-btn .chal-help { right: 8px; bottom: 7px; width: 21px; height: 21px; font-size: 12px; color: #ffe7a6 !important;
+  background: rgba(226, 186, 98, 0.14) !important; box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.55), 0 2px 5px rgba(0, 0, 0, 0.3) !important; }
+.chal-tools { margin-bottom: 8px; }
+
+/* --- 10. gacha: compact machine banner so machine + pull + result fit on one screen --- */
+.gacha-hero { height: clamp(118px, 18.5dvh, 172px); box-shadow: inset 0 0 0 1.5px rgba(226, 186, 98, 0.72), inset 0 0 0 4px rgba(6, 18, 13, 0.5), 0 8px 20px rgba(0, 0, 0, 0.42); }
+.gacha-pane { gap: 6px; }
+.gacha-pull-btn { min-height: 50px; font-size: 20px; }
+.gacha-free-line b { font-size: 17px; }
+.gacha-tool { background: linear-gradient(180deg, rgba(27, 70, 50, 0.94), rgba(10, 30, 22, 0.96)); box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.55), 0 2px 0 rgba(4, 12, 8, 0.85); }
+.gacha-tool.odds { color: #f3e8ff; background: linear-gradient(180deg, rgba(72, 58, 128, 0.95), rgba(32, 24, 66, 0.96)); box-shadow: inset 0 0 0 1px rgba(196, 160, 255, 0.55), 0 2px 0 rgba(10, 6, 24, 0.9); }
+.gacha-tier-btn { box-shadow: inset 0 0 0 1.3px rgba(226, 186, 98, 0.55), inset 0 0 0 3px rgba(6, 18, 13, 0.6), inset 0 1px 0 rgba(255, 240, 190, 0.2), 0 4px 12px rgba(0, 0, 0, 0.4) !important; }
+.gacha-tier-btn.t-std { box-shadow: inset 0 0 0 1.3px rgba(170, 196, 236, 0.62), inset 0 0 0 3px rgba(6, 18, 13, 0.6), inset 0 1px 0 rgba(255, 240, 190, 0.18), 0 4px 12px rgba(0, 0, 0, 0.4) !important; }
+.gacha-tier-btn.t-epic { box-shadow: inset 0 0 0 1.3px rgba(196, 150, 255, 0.66), inset 0 0 0 3px rgba(6, 18, 13, 0.6), inset 0 1px 0 rgba(255, 240, 190, 0.18), 0 4px 12px rgba(0, 0, 0, 0.4) !important; }
+.gacha-tier-btn.t-legend { box-shadow: inset 0 0 0 1.6px rgba(255, 214, 102, 0.9), inset 0 0 0 3px rgba(6, 18, 13, 0.6), 0 0 16px rgba(255, 206, 92, 0.22), 0 4px 12px rgba(0, 0, 0, 0.4) !important; }
+.gacha-tabs { border-top: 1px solid rgba(226, 186, 98, 0.3); }
+.gacha-tab { background: rgba(10, 30, 22, 0.6) !important; box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.42) !important; }
+.gacha-tab.on { color: #231a05 !important; background: linear-gradient(180deg, #fff0b8 0%, #e0b357 100%) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 3px 10px rgba(0, 0, 0, 0.35) !important; }
+.gacha-pane .gacha-result { padding: 8px 10px; gap: 2px; }
+.gacha-pane .gacha-result .gr-ico { width: 40px; height: 40px; border-radius: 12px; font-size: 21px; }
+.gacha-pane .gacha-result .gr-name { font-size: 18px; }
+.gacha-pane .gacha-result .gr-sub { font-size: 11px; line-height: 1.35; }
+
+/* --- v5.9.3 refinements: crest on the topline, tighter corners, gold/emerald switches, job guide glass --- */
+.hud-frame .hf-corner { width: 66px; height: 66px; }
+.hud-frame .hf-crest { top: calc(29px + env(safe-area-inset-top)); width: 94px; height: 32px; margin-left: -47px; z-index: 1; filter: drop-shadow(0 0 8px rgba(226, 186, 98, 0.62)); }
+.hud-frame .hf-topline { left: 21%; right: 21%; }
+.switch { background: rgba(6, 20, 14, 0.72) !important; box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.5), inset 0 1px 3px rgba(0, 0, 0, 0.5); }
+.switch::after { background: radial-gradient(circle at 35% 30%, #fff8dc, #e0b357 78%); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
+.switch.on { background: linear-gradient(180deg, #2c7a55 0%, #154530 100%) !important; box-shadow: inset 0 0 0 1px rgba(255, 226, 138, 0.75), 0 0 10px rgba(226, 186, 98, 0.25); }
+.sheet-panel .job-row { background: linear-gradient(180deg, rgba(16, 42, 31, 0.9) 0%, rgba(8, 25, 18, 0.94) 100%) !important; box-shadow: inset 0 0 0 1px var(--jcb, rgba(226, 186, 98, 0.45)), inset 0 0 0 3px rgba(6, 18, 13, 0.5), inset 0 1px 0 rgba(255, 240, 190, 0.16) !important; }
 </style>
 </head>
 <body>
@@ -2452,11 +2687,16 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
   <!-- =============================== GAME ============================== -->
   <section id="gameScreen" class="screen" hidden>
     <div class="hud-frame" aria-hidden="true">
-      <svg class="hf-corner tl" viewBox="0 0 72 72" fill="none"><path d="M2 2c19 2 35 11 48 28" stroke="#e2ba62" stroke-width="2" stroke-linecap="round"/><path d="M3 11c15 2 27 8 37 19" stroke="#e2ba62" stroke-width="1" stroke-linecap="round" opacity=".55"/><path d="M12 5c3-6 11-7 15-2-4 6-11 7-15 2z" fill="#8fd08c"/><path d="M27 12c5-5 13-4 15 2-6 5-12 4-15-2z" fill="#efc766"/><path d="M42 23c6-4 13-1 14 5-6 4-12 2-14-5z" fill="#8fd08c"/><path d="M54 37c6-3 12 0 13 6-6 3-11 1-13-6z" fill="#efc766" opacity=".88"/><circle cx="59" cy="53" r="2.5" fill="#ffe9a8"/><circle cx="47" cy="45" r="1.4" fill="#ffe9a8" opacity=".82"/><circle cx="21" cy="21" r="1.5" fill="#fff3c4" opacity=".7"/></svg>
-      <svg class="hf-corner tr" viewBox="0 0 72 72" fill="none"><path d="M2 2c19 2 35 11 48 28" stroke="#e2ba62" stroke-width="2" stroke-linecap="round"/><path d="M3 11c15 2 27 8 37 19" stroke="#e2ba62" stroke-width="1" stroke-linecap="round" opacity=".55"/><path d="M12 5c3-6 11-7 15-2-4 6-11 7-15 2z" fill="#8fd08c"/><path d="M27 12c5-5 13-4 15 2-6 5-12 4-15-2z" fill="#efc766"/><path d="M42 23c6-4 13-1 14 5-6 4-12 2-14-5z" fill="#8fd08c"/><path d="M54 37c6-3 12 0 13 6-6 3-11 1-13-6z" fill="#efc766" opacity=".88"/><circle cx="59" cy="53" r="2.5" fill="#ffe9a8"/><circle cx="47" cy="45" r="1.4" fill="#ffe9a8" opacity=".82"/><circle cx="21" cy="21" r="1.5" fill="#fff3c4" opacity=".7"/></svg>
-      <svg class="hf-corner bl" viewBox="0 0 72 72" fill="none"><path d="M2 2c19 2 35 11 48 28" stroke="#e2ba62" stroke-width="2" stroke-linecap="round"/><path d="M3 11c15 2 27 8 37 19" stroke="#e2ba62" stroke-width="1" stroke-linecap="round" opacity=".55"/><path d="M12 5c3-6 11-7 15-2-4 6-11 7-15 2z" fill="#8fd08c"/><path d="M27 12c5-5 13-4 15 2-6 5-12 4-15-2z" fill="#efc766"/><path d="M42 23c6-4 13-1 14 5-6 4-12 2-14-5z" fill="#8fd08c"/><path d="M54 37c6-3 12 0 13 6-6 3-11 1-13-6z" fill="#efc766" opacity=".88"/><circle cx="59" cy="53" r="2.5" fill="#ffe9a8"/><circle cx="47" cy="45" r="1.4" fill="#ffe9a8" opacity=".82"/><circle cx="21" cy="21" r="1.5" fill="#fff3c4" opacity=".7"/></svg>
-      <svg class="hf-corner br" viewBox="0 0 72 72" fill="none"><path d="M2 2c19 2 35 11 48 28" stroke="#e2ba62" stroke-width="2" stroke-linecap="round"/><path d="M3 11c15 2 27 8 37 19" stroke="#e2ba62" stroke-width="1" stroke-linecap="round" opacity=".55"/><path d="M12 5c3-6 11-7 15-2-4 6-11 7-15 2z" fill="#8fd08c"/><path d="M27 12c5-5 13-4 15 2-6 5-12 4-15-2z" fill="#efc766"/><path d="M42 23c6-4 13-1 14 5-6 4-12 2-14-5z" fill="#8fd08c"/><path d="M54 37c6-3 12 0 13 6-6 3-11 1-13-6z" fill="#efc766" opacity=".88"/><circle cx="59" cy="53" r="2.5" fill="#ffe9a8"/><circle cx="47" cy="45" r="1.4" fill="#ffe9a8" opacity=".82"/><circle cx="21" cy="21" r="1.5" fill="#fff3c4" opacity=".7"/></svg>
+      <svg class="hf-corner tl" viewBox="0 0 88 88" fill="none"><path d="M4 4C26 5 48 14 66 36" stroke="#f3d58a" stroke-width="2.2" stroke-linecap="round"/><path d="M4 15C22 17 38 24 54 40" stroke="#e2ba62" stroke-width="1.1" stroke-linecap="round" opacity=".72"/><path d="M15 4C17 22 24 38 40 54" stroke="#e2ba62" stroke-width="1.1" stroke-linecap="round" opacity=".72"/><path d="M20 10C26 2 37 2 42 9 34 14 26 14 20 10Z" fill="#f0cf7a"/><path d="M10 20C2 26 2 37 9 42 14 34 14 26 10 20Z" fill="#f0cf7a"/><path d="M40 16C48 10 59 12 63 21 54 24 45 23 40 16Z" fill="#e2ba62" opacity=".92"/><path d="M16 40C10 48 12 59 21 63 24 54 23 45 16 40Z" fill="#e2ba62" opacity=".92"/><path d="M54 42C62 48 64 58 57 66 52 58 51 49 54 42Z" fill="#f0cf7a" opacity=".85"/><path d="M42 54C48 62 58 64 66 57 58 52 49 51 42 54Z" fill="#f0cf7a" opacity=".85"/><path d="M30 24C37 19 45 21 48 28" stroke="#ffe7a6" stroke-width="1.7" stroke-linecap="round"/><path d="M24 30C19 37 21 45 28 48" stroke="#ffe7a6" stroke-width="1.7" stroke-linecap="round"/><path d="M11 11L17 5L23 11L17 21Z" fill="#fff6d0" stroke="#d9a942" stroke-width="1.1"/><path d="M11 11L17 5L17 21Z" fill="#ffffff" opacity=".7"/><path d="M60 27L63 23L66 27L63 32Z" fill="#ffe9a8"/><path d="M35 62L38 58L41 62L38 67Z" fill="#ffe9a8" opacity=".85"/><circle cx="49" cy="49" r="1.8" fill="#fff3c4"/><circle cx="28" cy="58" r="1.4" fill="#ffe9a8" opacity=".85"/><circle cx="68" cy="10" r="1.4" fill="#ffe9a8" opacity=".8"/><circle cx="9" cy="66" r="1.3" fill="#ffe9a8" opacity=".75"/></svg>
+      <svg class="hf-corner tr" viewBox="0 0 88 88" fill="none"><path d="M4 4C26 5 48 14 66 36" stroke="#f3d58a" stroke-width="2.2" stroke-linecap="round"/><path d="M4 15C22 17 38 24 54 40" stroke="#e2ba62" stroke-width="1.1" stroke-linecap="round" opacity=".72"/><path d="M15 4C17 22 24 38 40 54" stroke="#e2ba62" stroke-width="1.1" stroke-linecap="round" opacity=".72"/><path d="M20 10C26 2 37 2 42 9 34 14 26 14 20 10Z" fill="#f0cf7a"/><path d="M10 20C2 26 2 37 9 42 14 34 14 26 10 20Z" fill="#f0cf7a"/><path d="M40 16C48 10 59 12 63 21 54 24 45 23 40 16Z" fill="#e2ba62" opacity=".92"/><path d="M16 40C10 48 12 59 21 63 24 54 23 45 16 40Z" fill="#e2ba62" opacity=".92"/><path d="M54 42C62 48 64 58 57 66 52 58 51 49 54 42Z" fill="#f0cf7a" opacity=".85"/><path d="M42 54C48 62 58 64 66 57 58 52 49 51 42 54Z" fill="#f0cf7a" opacity=".85"/><path d="M30 24C37 19 45 21 48 28" stroke="#ffe7a6" stroke-width="1.7" stroke-linecap="round"/><path d="M24 30C19 37 21 45 28 48" stroke="#ffe7a6" stroke-width="1.7" stroke-linecap="round"/><path d="M11 11L17 5L23 11L17 21Z" fill="#fff6d0" stroke="#d9a942" stroke-width="1.1"/><path d="M11 11L17 5L17 21Z" fill="#ffffff" opacity=".7"/><path d="M60 27L63 23L66 27L63 32Z" fill="#ffe9a8"/><path d="M35 62L38 58L41 62L38 67Z" fill="#ffe9a8" opacity=".85"/><circle cx="49" cy="49" r="1.8" fill="#fff3c4"/><circle cx="28" cy="58" r="1.4" fill="#ffe9a8" opacity=".85"/><circle cx="68" cy="10" r="1.4" fill="#ffe9a8" opacity=".8"/><circle cx="9" cy="66" r="1.3" fill="#ffe9a8" opacity=".75"/></svg>
+      <svg class="hf-corner bl" viewBox="0 0 88 88" fill="none"><path d="M4 4C26 5 48 14 66 36" stroke="#f3d58a" stroke-width="2.2" stroke-linecap="round"/><path d="M4 15C22 17 38 24 54 40" stroke="#e2ba62" stroke-width="1.1" stroke-linecap="round" opacity=".72"/><path d="M15 4C17 22 24 38 40 54" stroke="#e2ba62" stroke-width="1.1" stroke-linecap="round" opacity=".72"/><path d="M20 10C26 2 37 2 42 9 34 14 26 14 20 10Z" fill="#f0cf7a"/><path d="M10 20C2 26 2 37 9 42 14 34 14 26 10 20Z" fill="#f0cf7a"/><path d="M40 16C48 10 59 12 63 21 54 24 45 23 40 16Z" fill="#e2ba62" opacity=".92"/><path d="M16 40C10 48 12 59 21 63 24 54 23 45 16 40Z" fill="#e2ba62" opacity=".92"/><path d="M54 42C62 48 64 58 57 66 52 58 51 49 54 42Z" fill="#f0cf7a" opacity=".85"/><path d="M42 54C48 62 58 64 66 57 58 52 49 51 42 54Z" fill="#f0cf7a" opacity=".85"/><path d="M30 24C37 19 45 21 48 28" stroke="#ffe7a6" stroke-width="1.7" stroke-linecap="round"/><path d="M24 30C19 37 21 45 28 48" stroke="#ffe7a6" stroke-width="1.7" stroke-linecap="round"/><path d="M11 11L17 5L23 11L17 21Z" fill="#fff6d0" stroke="#d9a942" stroke-width="1.1"/><path d="M11 11L17 5L17 21Z" fill="#ffffff" opacity=".7"/><path d="M60 27L63 23L66 27L63 32Z" fill="#ffe9a8"/><path d="M35 62L38 58L41 62L38 67Z" fill="#ffe9a8" opacity=".85"/><circle cx="49" cy="49" r="1.8" fill="#fff3c4"/><circle cx="28" cy="58" r="1.4" fill="#ffe9a8" opacity=".85"/><circle cx="68" cy="10" r="1.4" fill="#ffe9a8" opacity=".8"/><circle cx="9" cy="66" r="1.3" fill="#ffe9a8" opacity=".75"/></svg>
+      <svg class="hf-corner br" viewBox="0 0 88 88" fill="none"><path d="M4 4C26 5 48 14 66 36" stroke="#f3d58a" stroke-width="2.2" stroke-linecap="round"/><path d="M4 15C22 17 38 24 54 40" stroke="#e2ba62" stroke-width="1.1" stroke-linecap="round" opacity=".72"/><path d="M15 4C17 22 24 38 40 54" stroke="#e2ba62" stroke-width="1.1" stroke-linecap="round" opacity=".72"/><path d="M20 10C26 2 37 2 42 9 34 14 26 14 20 10Z" fill="#f0cf7a"/><path d="M10 20C2 26 2 37 9 42 14 34 14 26 10 20Z" fill="#f0cf7a"/><path d="M40 16C48 10 59 12 63 21 54 24 45 23 40 16Z" fill="#e2ba62" opacity=".92"/><path d="M16 40C10 48 12 59 21 63 24 54 23 45 16 40Z" fill="#e2ba62" opacity=".92"/><path d="M54 42C62 48 64 58 57 66 52 58 51 49 54 42Z" fill="#f0cf7a" opacity=".85"/><path d="M42 54C48 62 58 64 66 57 58 52 49 51 42 54Z" fill="#f0cf7a" opacity=".85"/><path d="M30 24C37 19 45 21 48 28" stroke="#ffe7a6" stroke-width="1.7" stroke-linecap="round"/><path d="M24 30C19 37 21 45 28 48" stroke="#ffe7a6" stroke-width="1.7" stroke-linecap="round"/><path d="M11 11L17 5L23 11L17 21Z" fill="#fff6d0" stroke="#d9a942" stroke-width="1.1"/><path d="M11 11L17 5L17 21Z" fill="#ffffff" opacity=".7"/><path d="M60 27L63 23L66 27L63 32Z" fill="#ffe9a8"/><path d="M35 62L38 58L41 62L38 67Z" fill="#ffe9a8" opacity=".85"/><circle cx="49" cy="49" r="1.8" fill="#fff3c4"/><circle cx="28" cy="58" r="1.4" fill="#ffe9a8" opacity=".85"/><circle cx="68" cy="10" r="1.4" fill="#ffe9a8" opacity=".8"/><circle cx="9" cy="66" r="1.3" fill="#ffe9a8" opacity=".75"/></svg>
       <div class="hf-topline"></div><div class="hf-gem"></div>
+      <svg class="hf-crest" viewBox="0 0 132 46" fill="none"><path d="M66 3L74 14H58Z" fill="#ffe9a8" stroke="#c99a3e" stroke-width="1.2"/><path d="M56 24C42 26 28 22 12 11" stroke="#e2ba62" stroke-width="1.8" stroke-linecap="round"/><path d="M56 25C44 38 30 40 16 35" stroke="#e2ba62" stroke-width="1.5" stroke-linecap="round"/><path d="M76 24C90 26 104 22 120 11" stroke="#e2ba62" stroke-width="1.8" stroke-linecap="round"/><path d="M76 25C88 38 102 40 116 35" stroke="#e2ba62" stroke-width="1.5" stroke-linecap="round"/><path d="M34 24C38 15 49 13 55 20 48 26 40 27 34 24Z" fill="#f0cf7a"/><path d="M98 24C94 15 83 13 77 20 84 26 92 27 98 24Z" fill="#f0cf7a"/><path d="M20 21C24 14 33 13 37 18 31 23 25 23 20 21Z" fill="#e2ba62" opacity=".85"/><path d="M112 21C108 14 99 13 95 18 101 23 107 23 112 21Z" fill="#e2ba62" opacity=".85"/><path d="M42 34C46 40 55 40 59 35 53 33 47 33 42 34Z" fill="#8fd08c" opacity=".72"/><path d="M90 34C86 40 77 40 73 35 79 33 85 33 90 34Z" fill="#8fd08c" opacity=".72"/><path d="M66 13L75 24L66 36L57 24Z" fill="#fff3c4" stroke="#c99a3e" stroke-width="1.4"/><path d="M66 13L75 24L66 36Z" fill="#ffffff" opacity=".55"/><circle cx="66" cy="41" r="2" fill="#ffe9a8"/><circle cx="9" cy="10" r="1.6" fill="#fff3c4"/><circle cx="123" cy="10" r="1.6" fill="#fff3c4"/></svg>
+      <svg class='hf-bfly b1' viewBox='0 0 20 16' fill='none'><path d='M10 8C6 1 1 2 2 7 3 11 7 11 10 8Z' fill='#ffe08a'/><path d='M10 8C14 1 19 2 18 7 17 11 13 11 10 8Z' fill='#f0cf7a'/><path d='M10 8C7 10 5 14 7 15 9 15 10 12 10 8Z' fill='#e2ba62'/><path d='M10 8C13 10 15 14 13 15 11 15 10 12 10 8Z' fill='#e2ba62'/><path d='M10 4V12' stroke='#7a5a20' stroke-width='1' stroke-linecap='round'/></svg>
+      <svg class='hf-bfly b2' viewBox='0 0 20 16' fill='none'><path d='M10 8C6 1 1 2 2 7 3 11 7 11 10 8Z' fill='#ffe08a'/><path d='M10 8C14 1 19 2 18 7 17 11 13 11 10 8Z' fill='#f0cf7a'/><path d='M10 8C7 10 5 14 7 15 9 15 10 12 10 8Z' fill='#e2ba62'/><path d='M10 8C13 10 15 14 13 15 11 15 10 12 10 8Z' fill='#e2ba62'/><path d='M10 4V12' stroke='#7a5a20' stroke-width='1' stroke-linecap='round'/></svg>
+      <svg class='hf-bfly b3' viewBox='0 0 20 16' fill='none'><path d='M10 8C6 1 1 2 2 7 3 11 7 11 10 8Z' fill='#ffe08a'/><path d='M10 8C14 1 19 2 18 7 17 11 13 11 10 8Z' fill='#f0cf7a'/><path d='M10 8C7 10 5 14 7 15 9 15 10 12 10 8Z' fill='#e2ba62'/><path d='M10 8C13 10 15 14 13 15 11 15 10 12 10 8Z' fill='#e2ba62'/><path d='M10 4V12' stroke='#7a5a20' stroke-width='1' stroke-linecap='round'/></svg>
+      <svg class='hf-bfly b4' viewBox='0 0 20 16' fill='none'><path d='M10 8C6 1 1 2 2 7 3 11 7 11 10 8Z' fill='#ffe08a'/><path d='M10 8C14 1 19 2 18 7 17 11 13 11 10 8Z' fill='#f0cf7a'/><path d='M10 8C7 10 5 14 7 15 9 15 10 12 10 8Z' fill='#e2ba62'/><path d='M10 8C13 10 15 14 13 15 11 15 10 12 10 8Z' fill='#e2ba62'/><path d='M10 4V12' stroke='#7a5a20' stroke-width='1' stroke-linecap='round'/></svg>
     </div>
     <header class="topbar">
       <div class="chapter-info">
@@ -2486,10 +2726,10 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
     <div class="stage-wrap" id="stageWrap">
       <canvas id="stageCanvas"></canvas>
       <div class="stage-orn" aria-hidden="true">
-        <svg class="so-corner tl" viewBox="0 0 60 60" fill="none"><path d="M2 2c15 1 27 8 38 21" stroke="#e2ba62" stroke-width="1.8" stroke-linecap="round"/><path d="M3 9c12 2 22 7 30 16" stroke="#e2ba62" stroke-width=".9" stroke-linecap="round" opacity=".55"/><path d="M10 5c2-4 8-5 11-1-3 4-8 5-11 1z" fill="#8fd08c"/><path d="M23 10c4-4 10-3 11 1-4 4-9 3-11-1z" fill="#efc766"/><path d="M35 20c4-3 9-1 10 3-4 3-8 1-10-3z" fill="#8fd08c"/><circle cx="44" cy="34" r="2" fill="#ffe9a8"/><circle cx="30" cy="27" r="1.2" fill="#fff3c4" opacity=".8"/></svg>
-        <svg class="so-corner tr" viewBox="0 0 60 60" fill="none"><path d="M2 2c15 1 27 8 38 21" stroke="#e2ba62" stroke-width="1.8" stroke-linecap="round"/><path d="M3 9c12 2 22 7 30 16" stroke="#e2ba62" stroke-width=".9" stroke-linecap="round" opacity=".55"/><path d="M10 5c2-4 8-5 11-1-3 4-8 5-11 1z" fill="#8fd08c"/><path d="M23 10c4-4 10-3 11 1-4 4-9 3-11-1z" fill="#efc766"/><path d="M35 20c4-3 9-1 10 3-4 3-8 1-10-3z" fill="#8fd08c"/><circle cx="44" cy="34" r="2" fill="#ffe9a8"/><circle cx="30" cy="27" r="1.2" fill="#fff3c4" opacity=".8"/></svg>
-        <svg class="so-corner bl" viewBox="0 0 60 60" fill="none"><path d="M2 2c15 1 27 8 38 21" stroke="#e2ba62" stroke-width="1.8" stroke-linecap="round"/><path d="M3 9c12 2 22 7 30 16" stroke="#e2ba62" stroke-width=".9" stroke-linecap="round" opacity=".55"/><path d="M10 5c2-4 8-5 11-1-3 4-8 5-11 1z" fill="#8fd08c"/><path d="M23 10c4-4 10-3 11 1-4 4-9 3-11-1z" fill="#efc766"/><path d="M35 20c4-3 9-1 10 3-4 3-8 1-10-3z" fill="#8fd08c"/><circle cx="44" cy="34" r="2" fill="#ffe9a8"/><circle cx="30" cy="27" r="1.2" fill="#fff3c4" opacity=".8"/></svg>
-        <svg class="so-corner br" viewBox="0 0 60 60" fill="none"><path d="M2 2c15 1 27 8 38 21" stroke="#e2ba62" stroke-width="1.8" stroke-linecap="round"/><path d="M3 9c12 2 22 7 30 16" stroke="#e2ba62" stroke-width=".9" stroke-linecap="round" opacity=".55"/><path d="M10 5c2-4 8-5 11-1-3 4-8 5-11 1z" fill="#8fd08c"/><path d="M23 10c4-4 10-3 11 1-4 4-9 3-11-1z" fill="#efc766"/><path d="M35 20c4-3 9-1 10 3-4 3-8 1-10-3z" fill="#8fd08c"/><circle cx="44" cy="34" r="2" fill="#ffe9a8"/><circle cx="30" cy="27" r="1.2" fill="#fff3c4" opacity=".8"/></svg>
+        <svg class="so-corner tl" viewBox="0 0 66 66" fill="none"><path d="M3 3C21 4 40 12 56 30" stroke="#f3d58a" stroke-width="2" stroke-linecap="round"/><path d="M3 13C19 15 33 22 47 36" stroke="#e2ba62" stroke-width="1" stroke-linecap="round" opacity=".72"/><path d="M13 3C15 19 22 33 36 47" stroke="#e2ba62" stroke-width="1" stroke-linecap="round" opacity=".72"/><path d="M16 9C21 2 31 2 35 8 28 12 21 12 16 9Z" fill="#f0cf7a"/><path d="M9 16C2 21 2 31 8 35 12 28 12 21 9 16Z" fill="#f0cf7a"/><path d="M33 15C40 10 50 11 54 19 46 22 38 20 33 15Z" fill="#e2ba62"/><path d="M15 33C10 40 11 50 19 54 22 46 20 38 15 33Z" fill="#e2ba62"/><path d="M46 36C52 41 52 49 46 55 42 48 42 41 46 36Z" fill="#f0cf7a" opacity=".85"/><path d="M9 9L15 4L21 9L15 19Z" fill="#fff6d0" stroke="#d9a942" stroke-width="1"/><path d="M9 9L15 4L15 19Z" fill="#ffffff" opacity=".65"/><circle cx="42" cy="44" r="1.6" fill="#fff3c4"/><circle cx="53" cy="11" r="1.3" fill="#ffe9a8"/></svg>
+        <svg class="so-corner tr" viewBox="0 0 66 66" fill="none"><path d="M3 3C21 4 40 12 56 30" stroke="#f3d58a" stroke-width="2" stroke-linecap="round"/><path d="M3 13C19 15 33 22 47 36" stroke="#e2ba62" stroke-width="1" stroke-linecap="round" opacity=".72"/><path d="M13 3C15 19 22 33 36 47" stroke="#e2ba62" stroke-width="1" stroke-linecap="round" opacity=".72"/><path d="M16 9C21 2 31 2 35 8 28 12 21 12 16 9Z" fill="#f0cf7a"/><path d="M9 16C2 21 2 31 8 35 12 28 12 21 9 16Z" fill="#f0cf7a"/><path d="M33 15C40 10 50 11 54 19 46 22 38 20 33 15Z" fill="#e2ba62"/><path d="M15 33C10 40 11 50 19 54 22 46 20 38 15 33Z" fill="#e2ba62"/><path d="M46 36C52 41 52 49 46 55 42 48 42 41 46 36Z" fill="#f0cf7a" opacity=".85"/><path d="M9 9L15 4L21 9L15 19Z" fill="#fff6d0" stroke="#d9a942" stroke-width="1"/><path d="M9 9L15 4L15 19Z" fill="#ffffff" opacity=".65"/><circle cx="42" cy="44" r="1.6" fill="#fff3c4"/><circle cx="53" cy="11" r="1.3" fill="#ffe9a8"/></svg>
+        <svg class="so-corner bl" viewBox="0 0 66 66" fill="none"><path d="M3 3C21 4 40 12 56 30" stroke="#f3d58a" stroke-width="2" stroke-linecap="round"/><path d="M3 13C19 15 33 22 47 36" stroke="#e2ba62" stroke-width="1" stroke-linecap="round" opacity=".72"/><path d="M13 3C15 19 22 33 36 47" stroke="#e2ba62" stroke-width="1" stroke-linecap="round" opacity=".72"/><path d="M16 9C21 2 31 2 35 8 28 12 21 12 16 9Z" fill="#f0cf7a"/><path d="M9 16C2 21 2 31 8 35 12 28 12 21 9 16Z" fill="#f0cf7a"/><path d="M33 15C40 10 50 11 54 19 46 22 38 20 33 15Z" fill="#e2ba62"/><path d="M15 33C10 40 11 50 19 54 22 46 20 38 15 33Z" fill="#e2ba62"/><path d="M46 36C52 41 52 49 46 55 42 48 42 41 46 36Z" fill="#f0cf7a" opacity=".85"/><path d="M9 9L15 4L21 9L15 19Z" fill="#fff6d0" stroke="#d9a942" stroke-width="1"/><path d="M9 9L15 4L15 19Z" fill="#ffffff" opacity=".65"/><circle cx="42" cy="44" r="1.6" fill="#fff3c4"/><circle cx="53" cy="11" r="1.3" fill="#ffe9a8"/></svg>
+        <svg class="so-corner br" viewBox="0 0 66 66" fill="none"><path d="M3 3C21 4 40 12 56 30" stroke="#f3d58a" stroke-width="2" stroke-linecap="round"/><path d="M3 13C19 15 33 22 47 36" stroke="#e2ba62" stroke-width="1" stroke-linecap="round" opacity=".72"/><path d="M13 3C15 19 22 33 36 47" stroke="#e2ba62" stroke-width="1" stroke-linecap="round" opacity=".72"/><path d="M16 9C21 2 31 2 35 8 28 12 21 12 16 9Z" fill="#f0cf7a"/><path d="M9 16C2 21 2 31 8 35 12 28 12 21 9 16Z" fill="#f0cf7a"/><path d="M33 15C40 10 50 11 54 19 46 22 38 20 33 15Z" fill="#e2ba62"/><path d="M15 33C10 40 11 50 19 54 22 46 20 38 15 33Z" fill="#e2ba62"/><path d="M46 36C52 41 52 49 46 55 42 48 42 41 46 36Z" fill="#f0cf7a" opacity=".85"/><path d="M9 9L15 4L21 9L15 19Z" fill="#fff6d0" stroke="#d9a942" stroke-width="1"/><path d="M9 9L15 4L15 19Z" fill="#ffffff" opacity=".65"/><circle cx="42" cy="44" r="1.6" fill="#fff3c4"/><circle cx="53" cy="11" r="1.3" fill="#ffe9a8"/></svg>
       </div>
       <div class="enemy-bar" id="enemyBar" hidden>
         <div class="enemy-top"><span id="enemyName"></span><span id="enemyTag" class="enemy-tag"></span></div>
@@ -13575,6 +13815,7 @@ function gearSheetHTML() {
   h += '<div class="sec-title"><span>장신구 2세트 시너지</span><span>목걸이 + 귀걸이 같은 시리즈</span></div>';
   h += gearSetRowsHTML(geq);
   h += '<div class="sec-title"><span>장비 가방</span><span>' + S.gearBag.length + '개</span></div>';
+  h += '<div class="note-line">여기서는 장착만 해요. 안 쓰는 장비 판매는 <b>🏪 상점 → 🎒 가방(판매)</b>에서 할 수 있어요!</div>';
   if (!S.gearBag.length) {
     h += '<div class="empty-box">보관 중인 장비가 없어요.<br>스테이지 랜덤 드랍 · 장비 던전 · 토템발굴 · 상점 · 가챠에서 장비를 모아 보세요!</div>';
   } else {
@@ -13585,8 +13826,7 @@ function gearSheetHTML() {
       h += '<div class="totem-row gear-row" data-guid="' + bi.uid + '"><span class="totem-ico gear-ico" style="color:' + brr.color + '">' + iconGearSlot(bd.slot) + '</span>' +
         '<span class="totem-main"><span class="totem-name" style="color:' + brr.color + '">' + esc(bd.name) + '<span class="rar">' + brr.label + '</span>' + gearTagHTML(bd) + '<span class="rar">' + esc(gearSlotName(bd.slot)) + '</span></span>' +
         '<span class="totem-stat" style="display:block">' + esc(gearStatText(bd)) + '</span></span>' +
-        '<span class="gear-btns"><button class="pill-btn gear-act-btn" data-act="gequip" data-uid="' + bi.uid + '">장착</button>' +
-        '<button class="pill-btn soft gear-act-btn" data-act="gsell" data-uid="' + bi.uid + '">+' + gearSellPrice(bd) + '금화</button></span></div>';
+        '<span class="gear-btns"><button class="pill-btn gear-act-btn" data-act="gequip" data-uid="' + bi.uid + '">장착</button></span></div>';
     }
   }
   return h;
@@ -13690,9 +13930,6 @@ function onTotemAction(ev) {
     if (equipGear(b.getAttribute('data-uid') | 0)) { sfx('equip'); saveState(); updateHud(); renderTotemSheet(); }
   } else if (act === 'gunquip') {
     if (unequipGear(b.getAttribute('data-slot'))) { sfx('click'); saveState(); updateHud(); renderTotemSheet(); }
-  } else if (act === 'gsell') {
-    var gs = sellGear(b.getAttribute('data-uid') | 0);
-    if (gs) { sfx('drop'); saveState(); updateHud(); renderTotemSheet(); }
   }
 }
 
@@ -13768,7 +14005,7 @@ var CHALLENGE_HELP = {
       '<b>속성 변경권</b>: 현재 속성을 제외한 다른 속성으로 다시 뽑아요(같은 진화 단계). 등급이 높을수록 희귀 속성 기대가 커요 — <b>전설</b>은 에픽 이상 확정! <b>⚔️ 장비 → 🎒 가방</b>에서 바로 쓰거나 <b>🏪 상점 → 🎒 가방(판매)</b>에서 금화로 팔 수 있어요 — 표준 40 · 에픽 100 · 전설 240 금화!',
       '<b>금화 주머니</b>: ' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화가 랜덤으로 들어 있어요! 뽑기 기회를 한 번 사용해요. <b>꽝</b>: 아쉽지만 아무 보상도 없어요.'
     ],
-    rewards: '뽑은 티켓은 가챠의 🎁 장비 뽑기 · 🔮 토템 뽑기 탭에서 바로 사용해요 (속성 변경권은 ⚔️ 장비 → 🎒 가방에서 사용, 🏪 상점 → 🎒 가방(판매)에서 판매). 장비 뽑기권으로 뽑은 장비는 ⚔️ 장비 탭에서 장착·판매할 수 있어요!'
+    rewards: '뽑은 티켓은 가챠의 🎁 장비 뽑기 · 🔮 토템 뽑기 탭에서 바로 사용해요 (속성 변경권은 ⚔️ 장비 → 🎒 가방에서 사용, 🏪 상점 → 🎒 가방(판매)에서 판매). 장비 뽑기권으로 뽑은 장비는 ⚔️ 장비 탭에서 장착하고, 안 쓰는 장비의 판매는 🏪 상점 → 🎒 가방(판매)에서 해요!'
   }
 };
 function gachaTicketMeta(key, def, kindTag, whereTxt) {
@@ -14199,9 +14436,10 @@ function renderGachaMainPane() {
     '<div class="gh-cap"><span class="gh-title">숲의 가챠 머신</span><span class="gh-sub">금화 ' + (S.gold || 0) + '</span></div></div>';
   h += '<div class="gacha-free-line">' + (canFree ? '무료 뽑기 <b>' + S.gachaFree + '</b>회 남음' : '보유 금화 <b>' + (S.gold || 0) + '</b> · 1회 <b>' + cost + '</b>금화') + '</div>';
   h += '<button class="gacha-pull-btn" data-gact="pull"' + ((canFree || canGold) ? '' : ' disabled') + '>' + (canFree ? '🎰 무료로 뽑기' : '🎰 금화 ' + cost + '으로 뽑기') + '</button>';
-  h += '<div class="gacha-main-note">' + (canFree ? '무료 뽑기를 다 쓰면 금화로 뽑아요 (뽑을 때마다 금화 소모 증가 · 최대 ' + GACHA_COST_CAP + '금화)' : (canGold ? '누르면 금화 ' + cost + '을 쓰고 1회 뽑아요!' : '금화가 부족해요! 필요 ' + cost + '금화')) + '</div>';
-  h += '<div class="gacha-tools-row"><button class="gacha-tool odds" data-gact="odds">📊 확률표</button><button class="gacha-tool" data-gact="help:gacha">? 도움말</button></div>';
+  /* v5.9.2 — 뽑기 결과 카드는 뽑기 버튼 바로 아래(확률표·도움말 줄 위)에 온다: 한 화면 안에 머신+버튼+결과가 모두 들어옴 */
   if (gachaLast) h += renderGachaResult(gachaLast);
+  if (!gachaLast) h += '<div class="gacha-main-note">' + (canFree ? '무료 뽑기를 다 쓰면 금화로 뽑아요 (뽑을 때마다 금화 소모 증가 · 최대 ' + GACHA_COST_CAP + '금화)' : (canGold ? '누르면 금화 ' + cost + '을 쓰고 1회 뽑아요!' : '금화가 부족해요! 필요 ' + cost + '금화')) + '</div>';
+  h += '<div class="gacha-tools-row"><button class="gacha-tool odds" data-gact="odds">📊 확률표</button><button class="gacha-tool" data-gact="help:gacha">? 도움말</button></div>';
   h += '</div>';
   return h;
 }
