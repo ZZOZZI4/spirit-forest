@@ -343,10 +343,11 @@ h1, h2, h3, p { margin: 0; }
 }
 
 /* --------------------------------------------------------------- SKILL BAR */
-.skill-bar { display: flex; justify-content: center; align-items: flex-start; gap: 16px; padding: 11px 10px 4px; }
-.skill-slot { width: 94px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+/* v5.2 — 4 skill slots (기본 · 보조 · 전술 · 궁극기) live in a clean 4-column grid on 390px iPhone width */
+.skill-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); justify-items: center; align-items: start; gap: 4px; padding: 9px 8px 4px; width: 100%; max-width: 430px; margin: 0 auto; }
+.skill-slot { width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .skill {
-  position: relative; width: 78px; height: 78px; border-radius: 50%; border: 0; padding: 0;
+  position: relative; width: 72px; height: 72px; border-radius: 50%; border: 0; padding: 0;
   display: grid; place-items: center; color: #fff; overflow: visible;
   background: radial-gradient(circle at 34% 26%, var(--s1, #7f8cff) 0%, var(--s2, #2c3194) 72%);
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.38), inset 0 -5px 10px rgba(0, 0, 0, 0.32);
@@ -357,7 +358,7 @@ h1, h2, h3, p { margin: 0; }
 .skill.ready { animation: readyPulse 0.5s ease-out; }
 @keyframes readyPulse { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.55), 0 6px 14px rgba(0, 0, 0, 0.4); } 100% { box-shadow: 0 0 0 14px rgba(255, 255, 255, 0), 0 6px 14px rgba(0, 0, 0, 0.4); } }
 .skill-glyph { position: relative; z-index: 1; display: grid; place-items: center; }
-.skill-glyph svg { width: 38px; height: 38px; display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+.skill-glyph svg { width: 34px; height: 34px; display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
 .skill-cd {
   position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
   background: conic-gradient(rgba(4, 6, 22, 0.74) calc(var(--p, 0) * 1%), rgba(4, 6, 22, 0) 0);
@@ -370,8 +371,8 @@ h1, h2, h3, p { margin: 0; }
 }
 .skill-cost {
   position: absolute; right: -4px; top: -3px; z-index: 3; pointer-events: none;
-  font-size: 10px; font-weight: 800; letter-spacing: 0.01em; color: #bfeeff;
-  background: rgba(8, 12, 42, 0.94); border-radius: 999px; padding: 2px 6px;
+  font-size: 9.5px; font-weight: 800; letter-spacing: 0.01em; color: #bfeeff;
+  background: rgba(8, 12, 42, 0.94); border-radius: 999px; padding: 2px 5px;
   box-shadow: 0 0 0 1px rgba(120, 190, 255, 0.35), 0 2px 6px rgba(0, 0, 0, 0.4);
   white-space: nowrap;
 }
@@ -387,8 +388,37 @@ h1, h2, h3, p { margin: 0; }
 .skill.nomp .skill-cost { color: #8f9ccc; background: rgba(40, 46, 86, 0.95); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
 .skill.nomp:active { transform: scale(0.97); }
 .skill.nomp .skill-cd-txt { font-size: 12px; letter-spacing: -0.02em; }
-.skill-name { font-size: 12.5px; font-weight: 700; color: #e9ecff; white-space: nowrap; max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
+.skill-name { display: block; width: 100%; font-size: 11.5px; font-weight: 700; color: #e9ecff; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-align: center; }
 .skill-slot.locked-slot .skill-name { color: var(--faint); }
+
+/* --------------------------------------------------------- POTION QUICK-BAR */
+/* v5.2 — compact 3-button battle potion quick-bar (HP · MP · 정화) above the skill bar */
+.potion-bar { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 10px 0; width: 100%; max-width: 430px; margin: 0 auto; }
+.potion-bar.rest-suppressed { visibility: hidden; pointer-events: none; }
+.potion-btn {
+  position: relative; flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 8px; border: 0; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  background: rgba(255, 255, 255, 0.07); color: var(--text); font-size: 12px; font-weight: 800;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 3px 8px rgba(0, 0, 0, 0.32);
+  touch-action: manipulation; transition: transform 0.1s ease-out, opacity 0.15s, filter 0.15s;
+}
+.potion-btn:active { transform: scale(0.95); }
+.potion-btn .pt-ico { font-size: 15px; line-height: 1; flex: none; }
+.potion-btn .pt-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.potion-btn .pt-count { font-size: 10.5px; font-weight: 900; color: #14163a; background: var(--gold); border-radius: 999px; padding: 1px 6px; flex: none; }
+.potion-btn .pt-cd {
+  position: absolute; inset: 0; border-radius: 999px; pointer-events: none;
+  background: conic-gradient(rgba(4, 6, 22, 0.78) calc(var(--p, 0) * 1%), rgba(4, 6, 22, 0) 0);
+  opacity: 0; transition: opacity 0.12s;
+}
+.potion-btn.cooling .pt-cd { opacity: 1; }
+.potion-btn .pt-cd-txt { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; font-weight: 900; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); pointer-events: none; }
+.potion-btn.empty { opacity: 0.42; filter: grayscale(0.5); }
+.potion-btn.usedup { opacity: 0.4; }
+.potion-btn.idle { opacity: 0.62; }
+.potion-btn.empty .pt-count { opacity: 0.6; }
+.potion-cap { flex: none; display: flex; flex-direction: column; align-items: center; line-height: 1.05; font-size: 9.5px; font-weight: 800; color: var(--faint); white-space: nowrap; }
+.potion-cap b { font-size: 12px; color: #dfe4ff; }
 
 .bottom-nav { display: flex; gap: 8px; padding: 2px 12px calc(10px + env(safe-area-inset-bottom)); }
 .nav-btn {
@@ -1046,6 +1076,14 @@ h1, h2, h3, p { margin: 0; }
 /* v3.9 — chapter debuff (gamble setback): red-tinted chip so the player reads it as a penalty */
 .buff-chip.debuff { color: #3a0812; background: linear-gradient(90deg, #ffb4c4, #e46a86); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), 0 0 12px rgba(228, 106, 134, 0.5); }
 .buff-chip.debuff b { color: #4a0a16; }
+/* v5.2 — enemy debuff pills on the player's HUD: red/purple with remaining seconds */
+.buff-chip.enemy-debuff {
+  color: #2a0620; background: linear-gradient(90deg, #ff9bb5 0%, #c47cff 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 12px rgba(190, 108, 255, 0.55);
+}
+.buff-chip.enemy-debuff b { color: #2a0620; }
+.buff-chip.enemy-debuff.db-burn { background: linear-gradient(90deg, #ffb38a 0%, #ff6f8f 100%); }
+.buff-chip.enemy-debuff.db-slow { background: linear-gradient(90deg, #a9e6ff 0%, #b68cff 100%); }
 .hunt-buff { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
 .hunt-buff[hidden] { display: none; }
 
@@ -1126,10 +1164,12 @@ h1, h2, h3, p { margin: 0; }
 .hr-btn { width: 100%; margin-top: 6px; }
 
 @media (max-height: 620px) {
-  .skill { width: 66px; height: 66px; }
-  .skill-glyph svg { width: 32px; height: 32px; }
-  .skill-slot { width: 84px; }
-  .skill-bar { padding-top: 7px; gap: 12px; }
+  .skill { width: 60px; height: 60px; }
+  .skill-glyph svg { width: 30px; height: 30px; }
+  .skill-slot { width: 100%; }
+  .skill-bar { padding-top: 6px; gap: 3px; }
+  .potion-bar { padding-top: 4px; }
+  .potion-btn { min-height: 40px; font-size: 11px; }
   .hud { padding-bottom: 5px; }
   .nav-btn { font-size: 13px; }
 }
@@ -1234,7 +1274,7 @@ body {
 .enemy-tag.final { background: linear-gradient(90deg, #7a2ccf, #c93a68); box-shadow: 0 0 12px rgba(255, 92, 160, 0.6); }
 .ehp { background: rgba(4, 14, 10, 0.7); box-shadow: inset 0 0 0 1px rgba(255, 170, 190, 0.28); }
 #ehpFill { background: linear-gradient(90deg, #ff4d6d, #c13cff); }
-.skill-bar { padding: 8px 10px 2px; }
+.skill-bar { padding: 8px 8px 2px; }
 .drop-toast { background: rgba(6, 22, 15, 0.92); border: 1px solid rgba(230, 195, 108, 0.34); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 18px rgba(239, 199, 102, 0.1); }
 .tap-hint { background: rgba(4, 18, 12, 0.55); color: #e8f5e2; box-shadow: inset 0 0 0 1px rgba(239, 199, 102, 0.24); }
 /* v3.7 — tap-to-start prompt: shown while the battle waits in the 'ready' phase */
@@ -1674,7 +1714,7 @@ body {
 
 /* --- battle HUD: subtle leafy gold frame accents --- */
 .hud-frame { position: absolute; inset: 0; pointer-events: none; z-index: 2; transform: translateZ(0); will-change: transform; }
-#gameScreen > .topbar, #gameScreen > .hud, #gameScreen > .skill-bar, #gameScreen > .bottom-nav { position: relative; z-index: 6; }
+#gameScreen > .topbar, #gameScreen > .hud, #gameScreen > .potion-bar, #gameScreen > .skill-bar, #gameScreen > .bottom-nav { position: relative; z-index: 6; }
 .hud-frame .hf-corner { position: absolute; width: 44px; height: 44px; opacity: 0.85; filter: drop-shadow(0 0 6px rgba(239, 199, 102, 0.35)); }
 .hud-frame .hf-corner.tl { left: 4px; top: calc(4px + env(safe-area-inset-top)); }
 .hud-frame .hf-corner.tr { right: 4px; top: calc(4px + env(safe-area-inset-top)); transform: scaleX(-1); }
@@ -1695,9 +1735,9 @@ body {
 
 /* --- tiered skill emblems: clean → ornate → grand radiant crest --- */
 .skill-glyph svg.emb { display: block; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45)); }
-.skill-glyph svg.emb1 { width: 38px; height: 38px; }
-.skill-glyph svg.emb2 { width: 52px; height: 52px; filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.5)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4)); }
-.skill-glyph svg.emb3 { width: 60px; height: 60px; filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.75)) drop-shadow(0 0 16px var(--s1, #fff)); animation: embHalo 2.6s ease-in-out infinite; will-change: transform; }
+.skill-glyph svg.emb1 { width: 34px; height: 34px; }
+.skill-glyph svg.emb2 { width: 46px; height: 46px; filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.5)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4)); }
+.skill-glyph svg.emb3 { width: 54px; height: 54px; filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.75)) drop-shadow(0 0 16px var(--s1, #fff)); animation: embHalo 2.6s ease-in-out infinite; will-change: transform; }
 /* perf — pulse only the scale (composited); a static drop-shadow filter repaints once instead of
    re-rasterizing the drop-shadow on every frame over the live canvas */
 @keyframes embHalo {
@@ -1712,9 +1752,9 @@ body {
 .hunt-skill.sk-lv2 { box-shadow: 0 5px 14px rgba(0, 0, 0, 0.42), 0 0 0 2px rgba(255, 255, 255, 0.32), inset 0 2px 0 rgba(255, 255, 255, 0.38), inset 0 -4px 9px rgba(0, 0, 0, 0.32); }
 .hunt-skill.sk-lv3 { box-shadow: 0 5px 16px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(255, 236, 170, 0.75), 0 0 16px rgba(255, 236, 170, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.42), inset 0 -4px 9px rgba(0, 0, 0, 0.32); }
 @media (max-height: 620px) {
-  .skill-glyph svg.emb1 { width: 30px; height: 30px; }
-  .skill-glyph svg.emb2 { width: 42px; height: 42px; }
-  .skill-glyph svg.emb3 { width: 48px; height: 48px; }
+  .skill-glyph svg.emb1 { width: 28px; height: 28px; }
+  .skill-glyph svg.emb2 { width: 38px; height: 38px; }
+  .skill-glyph svg.emb3 { width: 45px; height: 45px; }
   .hunt-skill svg.emb1 { width: 28px; height: 28px; }
   .hunt-skill svg.emb2 { width: 38px; height: 38px; }
   .hunt-skill svg.emb3 { width: 44px; height: 44px; }
@@ -1736,7 +1776,7 @@ body {
 #skillBar.rest-suppressed { visibility: hidden; pointer-events: none; }
 #restOverlay.rest-panel {
   position: absolute; left: 14px; right: 14px;
-  bottom: calc(68px + env(safe-area-inset-bottom));
+  bottom: calc(74px + env(safe-area-inset-bottom));
   z-index: 5; flex: none; margin: 0;
   max-height: 36vh; overflow-y: auto; border-radius: 18px;
   border: 1.5px solid #9effc4;
@@ -1937,6 +1977,7 @@ body {
       <div id="buffRow" class="buff-row" hidden></div>
       <div id="speechBar" class="speech-bar" hidden><span id="speechName" class="speech-name"></span><span id="speechText" class="speech-text"></span></div>
     </div>
+    <div id="potionBar" class="potion-bar" aria-label="전투 물약"></div>
     <div id="skillBar" class="skill-bar"></div>
     <div id="victoryMsg" class="victory-msg" hidden>정화된 성역 · 여정을 돌아보며 마지막 작별을 준비하세요<small>정령을 톡톡 눌러 보세요! 완료되면 오른쪽 위 👑 엔딩 보기</small></div>
     <!-- 정령과의 대화: inline docked panel in the bottom action area (never covers the HUD / stage) -->
@@ -2295,6 +2336,64 @@ var STAGE_REST_ATK_PCT = 0.15;    /* 기세 몰아붙이기: +15% attack for the
 var REST_GUARD_MS = 350;          /* inline rest panel: brief tap-guard after opening */
 var CROSS_GUARD_MS = 700;         /* crossroads modal: tap-guard after opening (rapid battle taps must not pick) */
 
+/* v5.2 — 전투 소모품 물약 (battle consumables): bought with gold in the shop,
+   used from the compact potion quick-bar during battle.
+   Balance limits: shared 8s cooldown + at most 2 potions per stage (B.potUsed < 2). */
+var POTION_ORDER = ['hp', 'mp', 'cure'];
+var POTIONS = {
+  hp:   { key: 'hp',   name: 'HP 물약',   icon: '❤️', price: 35, max: 5, heal: 15,
+          desc: '하트 1.5칸(HP +15) 즉시 회복' },
+  mp:   { key: 'mp',   name: 'MP 물약',   icon: '💧', price: 30, max: 5, mp: 35,
+          desc: 'MP +35 즉시 회복' },
+  cure: { key: 'cure', name: '정화 물약', icon: '🌿', price: 25, max: 5,
+          desc: '정령에게 걸린 모든 디버프를 즉시 정화' }
+};
+var POTION_CD = 8;            /* seconds — shared cooldown between any two potions */
+var POTION_STAGE_CAP = 2;     /* max potions used per stage */
+
+/* v5.2 — 적 몬스터 디버프 스킬 (enemy debuffs). Bosses & Ch.3+ elites cast these
+   periodically; Ch.4+ (mid/late game) mobs do too. A fair telegraph announces each cast
+   and the HUD shows the active debuff pills so the player knows when to pop 정화 물약. */
+var DEBUFFS = {
+  burn:   { key: 'burn',   name: '맹독 저주', short: '맹독', icon: '🔥', color: '#ff9a4d', dur: 4, desc: '4초간 초당 지속 피해' },
+  weaken: { key: 'weaken', name: '마력 침식', short: '침식', icon: '🌀', color: '#c48bff', dur: 5, atkPct: -0.20, desc: '5초간 공격력 -20%' },
+  slow:   { key: 'slow',   name: '빙결 둔화', short: '둔화', icon: '❄️', color: '#8fe0ff', dur: 5, asPct: -0.25, desc: '5초간 공격속도 -25%' },
+  curse:  { key: 'curse',  name: '갑옷 파쇄', short: '파쇄', icon: '🪨', color: '#d9b07a', dur: 5, dmgTaken: 0.20, desc: '5초간 받는 피해 +20%' }
+};
+var DEBUFF_ORDER = ['burn', 'weaken', 'slow', 'curse'];
+var DEBUFF_TELEGRAPH = 0.85;   /* seconds between the cast announcement and the debuff landing */
+/* v5.2 — thematic debuff per monster: each monster casts the debuff that matches its own
+   element/look (user: "스테이지별로 명시된 몬스터들의 특성이 다르니까 그에 맞는 종류의 디버프 공격"):
+     · 불꽃 · 덩굴 · 슬라임 · 독 → burn (🔥 맹독 저주: 4초 지속 피해)
+     · 바위 · 골렘            → curse (🪨 갑옷 파쇄: 5초간 받는 피해 +20%)
+     · 바람 · 폭풍 · 눈(빙결) → slow (❄️ 빙결 둔화: 5초간 공격속도 -25%)
+     · 박쥐 · 어둠 · 은하(공허) → weaken (🌀 마력 침식: 5초간 공격력 -20%)
+     · 타락한 정령왕(최종 보스) → 네 저주를 골고루 순환 (갑옷 파쇄 → 맹독 저주 → 마력 침식 → 빙결 둔화)
+   Early-game regular/elite mobs (Ch.1–2, Ch.1–2 elite) cast none; Ch.3+ elites and every boss cast. */
+var DEBUFF_THEME_BY_SPRITE = {
+  m_slime: 'burn', m_vine: 'burn', m_corrupt_fire: 'burn', m_corrupt_vine: 'burn', m_corrupt_slime: 'burn',
+  m_golem: 'curse', m_corrupt_rock: 'curse',
+  m_bat: 'weaken', m_corrupt_wind: 'slow',
+  b_tree: 'burn', b_ignar: 'burn', b_drake: 'weaken', b_galaxy: 'weaken', b_storm: 'slow'
+};
+function debuffCfgFor(chapter, kind, sprite) {
+  var c = chapter | 0, burnDps = c >= 4 ? 2 : 1;
+  var cfg = null;
+  if (kind === 'final') cfg = { keys: ['curse', 'burn', 'weaken', 'slow'], every: 8.0, first: 5.0 };
+  else if (kind === 'boss') {
+    var bk = DEBUFF_THEME_BY_SPRITE[sprite] || { 1: 'burn', 2: 'weaken', 3: 'burn', 4: 'slow', 5: 'weaken', 6: 'weaken' }[c] || 'weaken';
+    cfg = { keys: [bk], every: 9.0, first: 5.5 };
+  } else if (kind === 'elite' && c >= 3) {
+    var ek = DEBUFF_THEME_BY_SPRITE[sprite] || 'weaken';
+    cfg = { keys: [ek], every: 9.5, first: 5.5 };
+  } else if (kind === 'mob' && c >= 4) {
+    var mk = DEBUFF_THEME_BY_SPRITE[sprite] || 'weaken';
+    cfg = { keys: [mk], every: c >= 6 ? 10.0 : 11.0, first: 5.0 };
+  }
+  if (!cfg) return null;
+  return { keys: cfg.keys, every: cfg.every, first: cfg.first, burnDps: burnDps };
+}
+
 /* v3.4 — Attack Speed also shortens the manual Tap Attack cooldown:
    base attack speed (aps 1.0) -> TAP_CD, +50% speed -> TAP_CD / 1.3 */
 var TAP_CD_MIN = 0.055;
@@ -2326,9 +2425,10 @@ var ELEMENTS = {
     tierNames: ['', '물방울 정령', '파도 정령', '대해 정령'],
     passive: { name: '잔잔한 물결', desc: '받는 피해 12% 감소', dmgTaken: 0.88 },
     skills: [
-      { name: '물대포', mp: 26, cd: 4.5, mult: 3.8, fx: 'shot', desc: '커다란 물줄기를 쏘아 380% 피해' },
-      { name: '정화의 물결', mp: 30, cd: 15, dur: 8, buff: { dmgRed: 0.25 }, heal: 10, fx: 'buff', desc: '[버프] 8초간 받는 피해 25% 감소 · 하트 1개 회복' },
-      { name: '대해 폭풍', mp: 72, cd: 12, mult: 11.5, heal: 10, fx: 'tide', desc: '거대한 해일로 1150% 피해 · 하트 1개 회복' }
+      { name: '물대포', mp: 14, cd: 4.0, mult: 2.4, fx: 'shot', desc: '커다란 물줄기를 쏘아 240% 피해' },
+      { name: '정화의 물결', mp: 26, cd: 15, dur: 8, buff: { dmgRed: 0.25 }, heal: 10, fx: 'buff', desc: '[버프] 8초간 받는 피해 25% 감소 · 하트 1개 회복' },
+      { name: '소용돌이 밀치기', mp: 28, cd: 11, mult: 2.8, stun: 1.2, fx: 'swirl', desc: '[전술] 소용돌이로 280% 피해 · 적의 공격 1.2초 지연' },
+      { name: '대해 폭풍', mp: 45, cd: 16, mult: 8.2, heal: 10, fx: 'tide', desc: '거대한 해일로 820% 피해 · 하트 1개 회복' }
     ]
   },
   fire: {
@@ -2338,9 +2438,10 @@ var ELEMENTS = {
     tierNames: ['', '불꽃 정령', '화염 정령', '업화 정령'],
     passive: { name: '타오르는 의지', desc: '공격력 12% 증가', atkPct: 0.12 },
     skills: [
-      { name: '화염구', mp: 26, cd: 4.5, mult: 3.2, burn: { pct: 0.5, dur: 3 }, fx: 'shot', desc: '불덩이로 320% 피해 · 3초간 초당 50% 불태움' },
-      { name: '타오르는 투지', mp: 30, cd: 15, dur: 8, buff: { atkPct: 0.35 }, fx: 'buff', desc: '[버프] 8초간 공격력 35% 증가' },
-      { name: '업화', mp: 70, cd: 13, mult: 9.5, burn: { pct: 0.8, dur: 4 }, fx: 'inferno', desc: '지옥불로 950% 피해 · 4초간 초당 80% 불태움' }
+      { name: '화염구', mp: 14, cd: 4.0, mult: 1.9, burn: { pct: 0.4, dur: 3 }, fx: 'shot', desc: '불덩이로 190% 피해 · 3초간 초당 40% 불태움' },
+      { name: '타오르는 투지', mp: 26, cd: 15, dur: 8, buff: { atkPct: 0.35 }, fx: 'buff', desc: '[버프] 8초간 공격력 35% 증가' },
+      { name: '불꽃 폭발', mp: 28, cd: 11, mult: 2.6, trueCrit: true, fx: 'burst', desc: '[전술] 확정 치명타! 불꽃을 터뜨려 260% 피해' },
+      { name: '업화', mp: 45, cd: 16, mult: 6.3, burn: { pct: 0.6, dur: 4 }, fx: 'inferno', desc: '지옥불로 630% 피해 · 4초간 초당 60% 불태움' }
     ]
   },
   wind: {
@@ -2350,9 +2451,10 @@ var ELEMENTS = {
     tierNames: ['', '산들 정령', '돌풍 정령', '폭풍 정령'],
     passive: { name: '산들바람', desc: '공격속도 20% 증가', asPct: 0.20 },
     skills: [
-      { name: '칼바람', mp: 26, cd: 4.5, mult: 4.2, hits: 4, fx: 'slash', desc: '날카로운 바람 4번으로 총 420% 피해' },
-      { name: '돌풍 가속', mp: 28, cd: 14, dur: 7, buff: { asPct: 0.5 }, fx: 'buff', desc: '[버프] 7초간 공격속도 50% 증가' },
-      { name: '폭풍', mp: 68, cd: 13, mult: 10.0, hits: 5, fx: 'storm', desc: '폭풍 5연타로 총 1000% 피해' }
+      { name: '칼바람', mp: 14, cd: 4.0, mult: 2.3, hits: 4, fx: 'slash', desc: '날카로운 바람 4번으로 총 230% 피해' },
+      { name: '돌풍 가속', mp: 25, cd: 14, dur: 7, buff: { asPct: 0.5 }, fx: 'buff', desc: '[버프] 7초간 공격속도 50% 증가' },
+      { name: '산들바람 순환', mp: 26, cd: 11, mult: 1.8, mpRestore: 14, fx: 'slash', desc: '[전술] 바람을 가르며 180% 피해 · MP +14 회복' },
+      { name: '폭풍', mp: 45, cd: 16, mult: 6.6, hits: 5, fx: 'storm', desc: '폭풍 5연타로 총 660% 피해' }
     ]
   },
   electric: {
@@ -2362,9 +2464,10 @@ var ELEMENTS = {
     tierNames: ['', '번개 정령', '뇌전 정령', '천둥 정령'],
     passive: { name: '전류 감지', desc: '치명타 확률 15% 증가', crit: 0.15 },
     skills: [
-      { name: '번개', mp: 26, cd: 4.5, mult: 3.6, fx: 'bolt', desc: '번개를 떨어뜨려 360% 피해' },
-      { name: '전류 충전', mp: 30, cd: 14, dur: 8, buff: { crit: 0.35, critMult: 0.2 }, fx: 'buff', desc: '[버프] 8초간 치명타 확률 35% 증가 · 치명타 피해 +20%' },
-      { name: '천둥폭풍', mp: 72, cd: 13, mult: 10.5, hits: 4, stun: 1.0, fx: 'thunder', desc: '천둥 4연타로 총 1050% 피해 · 적의 공격 1초 지연' }
+      { name: '번개', mp: 14, cd: 4.0, mult: 2.2, fx: 'bolt', desc: '번개를 떨어뜨려 220% 피해' },
+      { name: '전류 충전', mp: 26, cd: 14, dur: 8, buff: { crit: 0.35, critMult: 0.2 }, fx: 'buff', desc: '[버프] 8초간 치명타 확률 35% 증가 · 치명타 피해 +20%' },
+      { name: '감전 폭주', mp: 26, cd: 11, mult: 2.6, trueCrit: true, fx: 'thunder', desc: '[전술] 확정 치명타 번개로 260% 피해' },
+      { name: '천둥폭풍', mp: 45, cd: 16, mult: 7.2, hits: 4, stun: 1.0, fx: 'thunder', desc: '천둥 4연타로 총 720% 피해 · 적의 공격 1초 지연' }
     ]
   },
   grass: {
@@ -2374,9 +2477,10 @@ var ELEMENTS = {
     tierNames: ['', '새싹 정령', '덩굴 정령', '세계수 정령'],
     passive: { name: '싹트는 생명', desc: '받는 피해 10% 감소 · 스테이지 클리어 시 하트 0.5칸 회복', dmgTaken: 0.90, stageHeal: 5 },
     skills: [
-      { name: '덩굴 채찍', mp: 26, cd: 4.5, mult: 4.0, hits: 3, fx: 'slash', desc: '덩굴 3연타로 총 400% 피해' },
-      { name: '생명의 숨결', mp: 28, cd: 14, dur: 5, buff: { lifesteal: 0.015 }, lsPool: 7, heal: 3, fx: 'buff', desc: '[버프] 5초간 피해의 1.5% 흡혈 (최대 +0.7하트) · 하트 0.3칸 회복' },
-      { name: '세계수의 분노', mp: 68, cd: 13, mult: 9.2, hits: 4, heal: 4, fx: 'storm', desc: '거대한 나무 4연격으로 920% 피해 · 하트 0.4칸 회복' }
+      { name: '덩굴 채찍', mp: 14, cd: 4.0, mult: 2.2, hits: 3, fx: 'slash', desc: '덩굴 3연타로 총 220% 피해' },
+      { name: '생명의 숨결', mp: 25, cd: 14, dur: 5, buff: { lifesteal: 0.015 }, lsPool: 7, heal: 3, fx: 'buff', desc: '[버프] 5초간 피해의 1.5% 흡혈 (최대 +0.7하트) · 하트 0.3칸 회복' },
+      { name: '뿌리 속박', mp: 26, cd: 11, mult: 2.2, stun: 1.2, heal: 3, fx: 'swirl', desc: '[전술] 뿌리로 220% 피해 · 적의 공격 1.2초 지연 · 하트 0.3칸 회복' },
+      { name: '세계수의 분노', mp: 44, cd: 16, mult: 6.0, hits: 4, heal: 4, fx: 'storm', desc: '거대한 나무 4연격으로 600% 피해 · 하트 0.4칸 회복' }
     ]
   },
   rock: {
@@ -2386,9 +2490,10 @@ var ELEMENTS = {
     tierNames: ['', '모래 정령', '바위 정령', '대지 정령'],
     passive: { name: '단단한 껍질', desc: '받는 피해 18% 감소', dmgTaken: 0.82 },
     skills: [
-      { name: '돌멩이 발사', mp: 26, cd: 4.5, mult: 3.8, stun: 0.3, fx: 'shot', desc: '돌멩이를 날려 380% 피해 · 적의 공격 0.3초 지연' },
-      { name: '바위 갑옷', mp: 30, cd: 15, dur: 8, buff: { dmgRed: 0.35 }, fx: 'buff', desc: '[버프] 8초간 받는 피해 35% 감소' },
-      { name: '대지 진동', mp: 72, cd: 13, mult: 10.0, stun: 1.5, fx: 'tide', desc: '대지를 뒤흔들어 1000% 피해 · 적의 공격 1.5초 지연' }
+      { name: '돌멩이 발사', mp: 14, cd: 4.0, mult: 2.1, stun: 0.3, fx: 'shot', desc: '돌멩이를 날려 210% 피해 · 적의 공격 0.3초 지연' },
+      { name: '바위 갑옷', mp: 26, cd: 15, dur: 8, buff: { dmgRed: 0.35 }, fx: 'buff', desc: '[버프] 8초간 받는 피해 35% 감소' },
+      { name: '대지의 벽', mp: 26, cd: 11, dur: 4, buff: { dmgRed: 0.30, def: 25 }, fx: 'buff', desc: '[전술] 방어 태세! 4초간 받는 피해 30% 감소 · 방어력 +25' },
+      { name: '대지 진동', mp: 45, cd: 17, mult: 6.3, stun: 1.5, fx: 'tide', desc: '대지를 뒤흔들어 630% 피해 · 적의 공격 1.5초 지연' }
     ]
   },
   ice: {
@@ -2398,9 +2503,10 @@ var ELEMENTS = {
     tierNames: ['', '서리 정령', '얼음 정령', '절대영도 정령'],
     passive: { name: '서리의 갑옷', desc: '받는 피해 18% 감소', dmgTaken: 0.82 },
     skills: [
-      { name: '얼음 창', mp: 25, cd: 4.2, mult: 4.0, stun: 0.4, fx: 'shard', desc: '얼음 창으로 400% 피해 · 적의 공격 0.4초 지연' },
-      { name: '서리 갑옷', mp: 32, cd: 15, dur: 8, buff: { dmgRed: 0.2, def: 40 }, fx: 'buff', desc: '[버프] 8초간 방어력 +40 · 받는 피해 20% 감소' },
-      { name: '절대영도', mp: 80, cd: 12, mult: 11.5, stun: 1.8, fx: 'zero', desc: '모든 것을 얼려 1150% 피해 · 적의 공격 1.8초 지연' }
+      { name: '얼음 창', mp: 14, cd: 3.8, mult: 2.3, stun: 0.4, fx: 'shard', desc: '얼음 창으로 230% 피해 · 적의 공격 0.4초 지연' },
+      { name: '서리 갑옷', mp: 28, cd: 15, dur: 8, buff: { dmgRed: 0.2, def: 40 }, fx: 'buff', desc: '[버프] 8초간 방어력 +40 · 받는 피해 20% 감소' },
+      { name: '빙결 감옥', mp: 28, cd: 12, mult: 2.2, stun: 1.4, fx: 'prison', desc: '[전술] 얼음 감옥에 가둬 220% 피해 · 적의 공격 1.4초 지연' },
+      { name: '절대영도', mp: 46, cd: 18, mult: 6.8, stun: 1.8, fx: 'zero', desc: '모든 것을 얼려 680% 피해 · 적의 공격 1.8초 지연' }
     ]
   },
   poison: {
@@ -2410,9 +2516,10 @@ var ELEMENTS = {
     tierNames: ['', '독방울 정령', '맹독 정령', '역병 정령'],
     passive: { name: '스며드는 독', desc: '스킬 적중 시 3초간 초당 공격력의 50% 추가 독 피해', poisonDps: 0.50, poisonDur: 3 },
     skills: [
-      { name: '독방울', mp: 25, cd: 4.2, mult: 4.0, burn: { pct: 0.6, dur: 3 }, fx: 'orb', desc: '독방울로 400% 피해 · 3초간 초당 60% 중독' },
-      { name: '맹독 코팅', mp: 32, cd: 15, dur: 8, buff: { skillDmg: 0.35 }, fx: 'buff', desc: '[버프] 8초간 스킬 피해 35% 증가' },
-      { name: '역병 폭발', mp: 80, cd: 12, mult: 11.5, burn: { pct: 1.0, dur: 4 }, fx: 'inferno', desc: '역병을 터뜨려 1150% 피해 · 4초간 초당 100% 중독' }
+      { name: '독방울', mp: 14, cd: 3.8, mult: 2.1, burn: { pct: 0.5, dur: 3 }, fx: 'orb', desc: '독방울로 210% 피해 · 3초간 초당 50% 중독' },
+      { name: '맹독 코팅', mp: 28, cd: 15, dur: 8, buff: { skillDmg: 0.35 }, fx: 'buff', desc: '[버프] 8초간 스킬 피해 35% 증가' },
+      { name: '부식성 독안개', mp: 28, cd: 12, mult: 2.0, enemyWeak: { pct: 0.2, dur: 5 }, fx: 'inferno', desc: '[전술] 독안개로 200% 피해 · 5초간 적의 공격력 20% 감소' },
+      { name: '역병 폭발', mp: 46, cd: 18, mult: 6.4, burn: { pct: 0.8, dur: 4 }, fx: 'inferno', desc: '역병을 터뜨려 640% 피해 · 4초간 초당 80% 중독' }
     ]
   },
   steel: {
@@ -2422,9 +2529,10 @@ var ELEMENTS = {
     tierNames: ['', '쇳조각 정령', '강철 정령', '기신 정령'],
     passive: { name: '강철의 의지', desc: '방어력 20 증가 · 받는 피해 15% 감소', defBonus: 20, dmgTaken: 0.85 },
     skills: [
-      { name: '강철 탄환', mp: 26, cd: 4.2, mult: 4.2, fx: 'shot', desc: '강철 탄환을 발사해 420% 피해' },
-      { name: '강철 방패', mp: 32, cd: 14, dur: 8, buff: { dmgRed: 0.3, def: 30 }, fx: 'buff', desc: '[버프] 8초간 방어력 +30 · 받는 피해 30% 감소' },
-      { name: '기신 강림', mp: 82, cd: 12, mult: 11.8, stun: 0.8, fx: 'storm', desc: '거대 기신의 일격으로 1180% 피해 · 적의 공격 0.8초 지연' }
+      { name: '강철 탄환', mp: 14, cd: 3.8, mult: 2.3, fx: 'shot', desc: '강철 탄환을 발사해 230% 피해' },
+      { name: '강철 방패', mp: 28, cd: 14, dur: 8, buff: { dmgRed: 0.3, def: 30 }, fx: 'buff', desc: '[버프] 8초간 방어력 +30 · 받는 피해 30% 감소' },
+      { name: '강철 족쇄', mp: 28, cd: 11, mult: 2.4, enemyWeak: { pct: 0.2, dur: 5 }, fx: 'slash', desc: '[전술] 강철 족쇄로 240% 피해 · 5초간 적의 공격력 20% 감소' },
+      { name: '기신 강림', mp: 48, cd: 17, mult: 6.9, stun: 0.8, fx: 'storm', desc: '거대 기신의 일격으로 690% 피해 · 적의 공격 0.8초 지연' }
     ]
   },
   psychic: {
@@ -2434,9 +2542,10 @@ var ELEMENTS = {
     tierNames: ['', '염력 정령', '초능력 정령', '초월정신 정령'],
     passive: { name: '초감각', desc: 'MP 재생 40% 증가 · 스킬 쿨타임 15% 감소', mpRegenPct: 0.40, cdr: 0.15 },
     skills: [
-      { name: '염력', mp: 22, cd: 4.0, mult: 4.0, stun: 0.5, fx: 'orb', desc: '염력으로 짓눌러 400% 피해 · 적의 공격 0.5초 지연' },
-      { name: '집중 명상', mp: 18, cd: 16, dur: 8, buff: { mpRegenPct: 1.2 }, fx: 'buff', desc: '[버프] 8초간 MP 재생 120% 증가' },
-      { name: '차원 관통', mp: 84, cd: 11, mult: 12.0, stun: 1.5, fx: 'judge', desc: '차원을 꿰뚫어 1200% 피해 · 적의 공격 1.5초 지연' }
+      { name: '염력', mp: 12, cd: 3.6, mult: 2.2, stun: 0.5, fx: 'orb', desc: '염력으로 짓눌러 220% 피해 · 적의 공격 0.5초 지연' },
+      { name: '집중 명상', mp: 24, cd: 16, dur: 8, buff: { mpRegenPct: 1.2 }, fx: 'buff', desc: '[버프] 8초간 MP 재생 120% 증가' },
+      { name: '정신 수확', mp: 26, cd: 11, mult: 1.6, mpRestore: 14, fx: 'orb', desc: '[전술] 정신을 흡수해 160% 피해 · MP +14 회복' },
+      { name: '차원 관통', mp: 48, cd: 18, mult: 7.0, stun: 1.5, fx: 'judge', desc: '차원을 꿰뚫어 700% 피해 · 적의 공격 1.5초 지연' }
     ]
   },
   light: {
@@ -2446,9 +2555,10 @@ var ELEMENTS = {
     tierNames: ['', '빛살 정령', '광휘 정령', '성광 정령'],
     passive: { name: '성스러운 빛', desc: '공격력 10% 증가 · 스킬 쿨타임 20% 감소', atkPct: 0.10, cdr: 0.20 },
     skills: [
-      { name: '빛의 화살', mp: 24, cd: 3.8, mult: 4.2, fx: 'ray', desc: '빛 화살로 420% 피해' },
-      { name: '성광의 가호', mp: 34, cd: 16, dur: 8, buff: { atkPct: 0.2, dmgRed: 0.15 }, fx: 'buff', desc: '[버프] 8초간 공격력 20% 증가 · 받는 피해 15% 감소' },
-      { name: '심판의 빛', mp: 84, cd: 11, mult: 12.0, heal: 10, fx: 'judge', desc: '심판의 빛으로 1200% 피해 · 하트 1개 회복' }
+      { name: '빛의 화살', mp: 13, cd: 3.6, mult: 2.3, fx: 'ray', desc: '빛 화살로 230% 피해' },
+      { name: '성광의 가호', mp: 28, cd: 16, dur: 8, buff: { atkPct: 0.2, dmgRed: 0.15 }, fx: 'buff', desc: '[버프] 8초간 공격력 20% 증가 · 받는 피해 15% 감소' },
+      { name: '성역의 빛', mp: 28, cd: 12, dur: 4, buff: { dmgRed: 0.30 }, heal: 4, fx: 'buff', desc: '[전술] 방어 태세! 4초간 받는 피해 30% 감소 · 하트 0.4칸 회복' },
+      { name: '심판의 빛', mp: 48, cd: 18, mult: 7.0, heal: 10, fx: 'judge', desc: '심판의 빛으로 700% 피해 · 하트 1개 회복' }
     ]
   },
   dark: {
@@ -2458,9 +2568,10 @@ var ELEMENTS = {
     tierNames: ['', '그늘 정령', '암흑 정령', '심연 정령'],
     passive: { name: '그림자 포식', desc: '가하는 피해의 0.2%를 흡혈 (1초에 최대 +0.1하트)', lifesteal: 0.002, passiveLsCd: 1.0, passiveLsCap: 1 },
     skills: [
-      { name: '암흑 구체', mp: 24, cd: 4.2, mult: 4.4, lifesteal: 0.015, lsCap: 3, fx: 'orb', desc: '암흑 구체로 440% 피해 · 피해량의 1.5% 흡혈 (최대 +0.3하트)' },
-      { name: '그림자 갈증', mp: 28, cd: 14, dur: 5, buff: { lifesteal: 0.02 }, lsPool: 8, fx: 'buff', desc: '[버프] 5초간 가하는 피해의 2% 흡혈 (최대 +0.8하트)' },
-      { name: '심연 강림', mp: 84, cd: 12, mult: 11.0, lifesteal: 0.025, lsCap: 5, fx: 'abyss', desc: '심연의 힘으로 1100% 피해 · 피해량의 2.5% 흡혈 (최대 +0.5하트)' }
+      { name: '암흑 구체', mp: 13, cd: 3.8, mult: 2.4, lifesteal: 0.015, lsCap: 3, fx: 'orb', desc: '암흑 구체로 240% 피해 · 피해량의 1.5% 흡혈 (최대 +0.3하트)' },
+      { name: '그림자 갈증', mp: 26, cd: 14, dur: 5, buff: { lifesteal: 0.02 }, lsPool: 8, fx: 'buff', desc: '[버프] 5초간 가하는 피해의 2% 흡혈 (최대 +0.8하트)' },
+      { name: '그림자 습격', mp: 26, cd: 11, mult: 2.4, trueCrit: true, lifesteal: 0.02, lsCap: 4, fx: 'abyss', desc: '[전술] 확정 치명타 일격 240% 피해 · 피해의 2% 흡혈 (최대 +0.4하트)' },
+      { name: '심연 강림', mp: 48, cd: 18, mult: 6.4, lifesteal: 0.025, lsCap: 5, fx: 'abyss', desc: '심연의 힘으로 640% 피해 · 피해량의 2.5% 흡혈 (최대 +0.5하트)' }
     ]
   },
   dragon: {
@@ -2470,9 +2581,10 @@ var ELEMENTS = {
     tierNames: ['', '비룡 정령', '용인 정령', '성룡 정령'],
     passive: { name: '용의 위엄', desc: '공격력 10% 증가 · 받은 피해 12% 감소', atkPct: 0.10, dmgTaken: 0.88 },
     skills: [
-      { name: '용의 숨결', mp: 26, cd: 4.4, mult: 4.4, burn: { pct: 0.4, dur: 3 }, fx: 'inferno', desc: '용의 불길로 440% 피해 · 3초간 초당 40% 불태움' },
-      { name: '용의 분노', mp: 34, cd: 16, dur: 8, buff: { atkPct: 0.22, crit: 0.12 }, fx: 'buff', desc: '[버프] 8초간 공격력 22% 증가 · 치명타 확률 12% 증가' },
-      { name: '성룡 포효', mp: 88, cd: 12, mult: 11.5, stun: 1.2, fx: 'storm', desc: '성룡의 포효로 1150% 피해 · 적의 공격 1.2초 지연' }
+      { name: '용의 숨결', mp: 14, cd: 4.0, mult: 2.2, burn: { pct: 0.4, dur: 3 }, fx: 'inferno', desc: '용의 불길로 220% 피해 · 3초간 초당 40% 불태움' },
+      { name: '용의 분노', mp: 28, cd: 16, dur: 8, buff: { atkPct: 0.22, crit: 0.12 }, fx: 'buff', desc: '[버프] 8초간 공격력 22% 증가 · 치명타 확률 12% 증가' },
+      { name: '용의 위압', mp: 28, cd: 12, mult: 2.4, enemyWeak: { pct: 0.22, dur: 5 }, fx: 'storm', desc: '[전술] 포효로 240% 피해 · 5초간 적의 공격력 22% 감소' },
+      { name: '성룡 포효', mp: 50, cd: 18, mult: 6.7, stun: 1.2, fx: 'storm', desc: '성룡의 포효로 670% 피해 · 적의 공격 1.2초 지연' }
     ]
   },
   chaos: {
@@ -2482,9 +2594,10 @@ var ELEMENTS = {
     tierNames: ['', '혼돈 정령', '균열 정령', '종말 정령'],
     passive: { name: '혼돈 그 자체', desc: '공격력 6% 증가 · 치명타 확률 10% 증가 · 스킬 쿨타임 12% 감소', atkPct: 0.06, crit: 0.10, cdr: 0.12 },
     skills: [
-      { name: '혼돈의 파열', mp: 28, cd: 3.4, mult: 4.2, fx: 'burst', desc: '찢어진 혼돈으로 420% 피해' },
-      { name: '혼돈 각성', mp: 40, cd: 18, dur: 7, buff: { asPct: 0.25, skillDmg: 0.20 }, fx: 'buff', desc: '[버프] 7초간 공격속도 25% 증가 · 스킬 피해 20% 증가' },
-      { name: '종말의 소용돌이', mp: 110, cd: 11, mult: 14.5, heal: 10, stun: 1.0, fx: 'tide', desc: '종말의 소용돌이로 1450% 피해 · 하트 1개 회복 · 적의 공격 1초 지연' }
+      { name: '혼돈의 파열', mp: 15, cd: 3.2, mult: 2.3, fx: 'burst', desc: '찢어진 혼돈으로 230% 피해' },
+      { name: '혼돈 각성', mp: 30, cd: 18, dur: 7, buff: { asPct: 0.25, skillDmg: 0.20 }, fx: 'buff', desc: '[버프] 7초간 공격속도 25% 증가 · 스킬 피해 20% 증가' },
+      { name: '균열 폭발', mp: 30, cd: 10, mult: 2.8, trueCrit: true, fx: 'burst', desc: '[전술] 확정 치명타! 균열을 터뜨려 280% 피해' },
+      { name: '종말의 소용돌이', mp: 50, cd: 18, mult: 7.2, heal: 10, stun: 1.0, fx: 'tide', desc: '종말의 소용돌이로 720% 피해 · 하트 1개 회복 · 적의 공격 1초 지연' }
     ]
   },
   spacetime: {
@@ -2494,9 +2607,10 @@ var ELEMENTS = {
     tierNames: ['', '시공 정령', '차원 정령', '초월 정령'],
     passive: { name: '시간 가속', desc: '공격속도 22% 증가 · 스킬 쿨타임 8% 감소', asPct: 0.22, cdr: 0.08 },
     skills: [
-      { name: '차원 절단', mp: 26, cd: 3.4, mult: 4.2, fx: 'slash', desc: '차원을 가르는 일격으로 420% 피해' },
-      { name: '시간 팽창', mp: 38, cd: 18, dur: 8, buff: { asPct: 0.35, mpRegenPct: 0.35 }, fx: 'buff', desc: '[버프] 8초간 공격속도 35% 증가 · MP 재생 35% 증가' },
-      { name: '시공 붕괴', mp: 105, cd: 11, mult: 13.5, hits: 3, fx: 'storm', desc: '차원 붕괴 3연격으로 총 1350% 피해' }
+      { name: '차원 절단', mp: 15, cd: 3.2, mult: 2.4, fx: 'slash', desc: '차원을 가르는 일격으로 240% 피해' },
+      { name: '시간 팽창', mp: 30, cd: 18, dur: 8, buff: { asPct: 0.35, mpRegenPct: 0.35 }, fx: 'buff', desc: '[버프] 8초간 공격속도 35% 증가 · MP 재생 35% 증가' },
+      { name: '시간 역행', mp: 28, cd: 12, mult: 1.8, mpRestore: 16, fx: 'swirl', desc: '[전술] 시간을 되돌려 180% 피해 · MP +16 회복' },
+      { name: '시공 붕괴', mp: 50, cd: 18, mult: 7.0, hits: 3, fx: 'storm', desc: '차원 붕괴 3연격으로 총 700% 피해' }
     ]
   },
   starlight: {
@@ -2506,9 +2620,10 @@ var ELEMENTS = {
     tierNames: ['', '별빛 정령', '성운 정령', '초신성 정령'],
     passive: { name: '별의 총애', desc: '공격력 6% 증가 · 치명타 확률 5% 증가 · 치명타 피해 1.75배', atkPct: 0.06, crit: 0.05, critMult: 1.75 },
     skills: [
-      { name: '유성', mp: 30, cd: 3.8, mult: 4.3, fx: 'bolt', desc: '유성을 떨어뜨려 430% 피해' },
-      { name: '별의 가호', mp: 40, cd: 18, dur: 8, buff: { atkPct: 0.15, crit: 0.10 }, fx: 'buff', desc: '[버프] 8초간 공격력 15% 증가 · 치명타 확률 10% 증가' },
-      { name: '초신성', mp: 105, cd: 12, mult: 13.0, heal: 10, fx: 'judge', desc: '초신성 폭발로 1300% 피해 · 하트 1개 회복' }
+      { name: '유성', mp: 15, cd: 3.6, mult: 2.2, fx: 'bolt', desc: '유성을 떨어뜨려 220% 피해' },
+      { name: '별의 가호', mp: 30, cd: 18, dur: 8, buff: { atkPct: 0.15, crit: 0.10 }, fx: 'buff', desc: '[버프] 8초간 공격력 15% 증가 · 치명타 확률 10% 증가' },
+      { name: '별똥별 낙하', mp: 30, cd: 11, mult: 2.8, trueCrit: true, fx: 'judge', desc: '[전술] 확정 치명타 유성으로 280% 피해' },
+      { name: '초신성', mp: 50, cd: 18, mult: 7.0, heal: 10, fx: 'judge', desc: '초신성 폭발로 700% 피해 · 하트 1개 회복' }
     ]
   }
 };
@@ -2633,25 +2748,25 @@ function nodeInfo(node) {
     if (isFinalChapter) {
       return {
         node: node, kind: 'final', chapter: c + 1, stage: s, theme: ch.theme, xp: ch.bxp, chapterName: ch.name,
-        enemy: { name: ch.boss.name, sprite: ch.boss.sprite || '', shape: ch.boss.shape, colors: ch.boss.colors, size: ch.boss.size, crown: !!ch.boss.crown, final: true, hp: ch.bhp, atk: ch.batk, int: ch.bint, tag: '최종 보스' }
+        enemy: { name: ch.boss.name, sprite: ch.boss.sprite || '', shape: ch.boss.shape, colors: ch.boss.colors, size: ch.boss.size, crown: !!ch.boss.crown, final: true, hp: ch.bhp, atk: ch.batk, int: ch.bint, tag: '최종 보스', debuff: debuffCfgFor(c + 1, 'final', ch.boss.sprite) }
       };
     }
     return {
       node: node, kind: 'boss', chapter: c + 1, stage: s, theme: ch.theme, xp: ch.bxp, chapterName: ch.name,
-      enemy: { name: ch.boss.name, sprite: ch.boss.sprite || '', shape: ch.boss.shape, colors: ch.boss.colors, size: ch.boss.size, crown: !!ch.boss.crown, hp: ch.bhp, atk: ch.batk, int: ch.bint, tag: '보스' }
+      enemy: { name: ch.boss.name, sprite: ch.boss.sprite || '', shape: ch.boss.shape, colors: ch.boss.colors, size: ch.boss.size, crown: !!ch.boss.crown, hp: ch.bhp, atk: ch.batk, int: ch.bint, tag: '보스', debuff: debuffCfgFor(c + 1, 'boss', ch.boss.sprite) }
     };
   }
   var m = ch.mobs[s % ch.mobs.length];
   if (s === 2) {
     return {
       node: node, kind: 'elite', chapter: c + 1, stage: s, theme: ch.theme, xp: Math.round(ch.xp * 1.8), chapterName: ch.name,
-      enemy: { name: m.name, sprite: m.sprite || '', shape: m.shape, colors: m.colors, size: m.size, hp: Math.round(ch.hp * 1.6), atk: Math.round(ch.atk * ELITE_ATK_MULT), int: ch.int, tag: '정예' }
+      enemy: { name: m.name, sprite: m.sprite || '', shape: m.shape, colors: m.colors, size: m.size, hp: Math.round(ch.hp * 1.6), atk: Math.round(ch.atk * ELITE_ATK_MULT), int: ch.int, tag: '정예', debuff: debuffCfgFor(c + 1, 'elite', m.sprite) }
     };
   }
-  var enemy = { name: m.name, sprite: m.sprite || '', shape: m.shape, colors: m.colors, size: m.size, hp: ch.hp, atk: ch.atk, int: ch.int, tag: '' };
+  var enemy = { name: m.name, sprite: m.sprite || '', shape: m.shape, colors: m.colors, size: m.size, hp: ch.hp, atk: ch.atk, int: ch.int, tag: '', debuff: debuffCfgFor(c + 1, 'mob', m.sprite) };
   if (s === 3 && ch.duo) {
     /* 6-4: two corrupted spirits back-to-back — first the mob, then the duo partner */
-    enemy.next = [{ name: ch.duo.name, sprite: ch.duo.sprite || '', shape: ch.duo.shape, colors: ch.duo.colors, size: ch.duo.size, hp: ch.hp, atk: ch.atk, int: ch.int, tag: '' }];
+    enemy.next = [{ name: ch.duo.name, sprite: ch.duo.sprite || '', shape: ch.duo.shape, colors: ch.duo.colors, size: ch.duo.size, hp: ch.hp, atk: ch.atk, int: ch.int, tag: '', debuff: debuffCfgFor(c + 1, 'mob', ch.duo.sprite) }];
   }
   return {
     node: node, kind: 'mob', chapter: c + 1, stage: s, theme: ch.theme, xp: ch.xp, chapterName: ch.name, enemy: enemy
@@ -2802,6 +2917,7 @@ function freshState(run) {
     kills: 0, deaths: 0, totemsFound: 0, playMs: 0, taps: 0, retry: 0,
     gold: 0, tickets: { totem: 0, elStd: 0, elEpic: 0, elLegend: 0 },
     gachaFree: 0, gachaBought: 0, gachaPulls: 0, gachaGranted: false,
+    potions: { hp: 1, mp: 1, cure: 0 },   /* v5.2 — starter potions so players can try the potion quick-bar early */
     bossClears: [false, false], bossWins: 0,
     excavClears: [false, false], excav: null,
     dig: { artIdx: -1 },
@@ -2958,6 +3074,17 @@ function normalizeState(o) {
   s.gachaPulls = Math.max(0, s.gachaPulls | 0);
   s.gachaGranted = !!s.gachaGranted;
   s.gachaBought = Math.min(9999, s.gachaBought);
+  /* v5.2 — battle potions: clamp to 0..max per kind; older saves without potions get the starter pack */
+  var potFix = { hp: 1, mp: 1, cure: 0 };
+  if (o.potions && typeof o.potions === 'object' && !Array.isArray(o.potions)) {
+    for (var pk in POTIONS) {
+      var pv = Math.floor(Number(o.potions[pk]) || 0);
+      if (pv < 0) pv = 0;
+      if (pv > POTIONS[pk].max) pv = POTIONS[pk].max;
+      potFix[pk] = pv;
+    }
+  }
+  s.potions = potFix;
   s.bossWins = Math.max(0, s.bossWins | 0);
   s.bossClears = [!!(o.bossClears && o.bossClears[0]), !!(o.bossClears && o.bossClears[1])];
   s.excavClears = [!!(o.excavClears && o.excavClears[0]), !!(o.excavClears && o.excavClears[1])];
@@ -3120,15 +3247,29 @@ function spiritName() {
   if (S.tier === 0) return displayName();
   return displayName() + ' · ' + form;
 }
-function skillSlot(i) {
-  var E = ELEMENTS[S.element] || ELEMENTS.none;
-  if (S.tier === 0) {
-    if (i === 0) return { skill: ELEMENTS.none.skills[0], unlocked: true, needTier: 0 };
-    return { skill: null, unlocked: false, needTier: i + 1 };
+function skillSlotFor(elKey, tier, level, i) {
+  /* v5.2 — 4 skill slots per element:
+       0 기본 스킬 (1차 진화) · 1 보조/버프 스킬 (2차 진화) ·
+       2 전술 스킬 (2차 진화 + Lv.12) · 3 궁극기 (3차 진화) */
+  var E = ELEMENTS[elKey] || ELEMENTS.none;
+  tier = tier | 0; level = level | 0;
+  if (tier === 0) {
+    if (i === 0) return { skill: ELEMENTS.none.skills[0], unlocked: true, needTier: 0, needLevel: 0, label: '기본 스킬' };
+    if (i === 1) return { skill: null, unlocked: false, needTier: 2, needLevel: 0, label: '2차 진화' };
+    if (i === 2) return { skill: null, unlocked: false, needTier: 2, needLevel: 12, label: 'Lv.12' };
+    return { skill: null, unlocked: false, needTier: 3, needLevel: 0, label: '3차 진화' };
   }
-  if (i < S.tier) return { skill: E.skills[i], unlocked: true, needTier: i + 1 };
-  return { skill: E.skills[i] || null, unlocked: false, needTier: i + 1 };
+  if (i === 0) return { skill: E.skills[0], unlocked: true, needTier: 1, needLevel: 0, label: '기본 스킬' };
+  if (i === 1) return (tier >= 2) ? { skill: E.skills[1], unlocked: true, needTier: 2, needLevel: 0, label: '보조 스킬' } : { skill: null, unlocked: false, needTier: 2, needLevel: 0, label: '2차 진화' };
+  if (i === 2) return (tier >= 2 && level >= 12) ? { skill: E.skills[2], unlocked: true, needTier: 2, needLevel: 12, label: '전술 스킬' } : { skill: null, unlocked: false, needTier: 2, needLevel: 12, label: 'Lv.12' };
+  if (i === 3) return (tier >= 3) ? { skill: E.skills[3], unlocked: true, needTier: 3, needLevel: 0, label: '궁극기' } : { skill: null, unlocked: false, needTier: 3, needLevel: 0, label: '3차 진화' };
+  return { skill: null, unlocked: false, needTier: 3, needLevel: 0, label: '' };
 }
+function skillSlot(i) { return skillSlotFor(S.element, S.tier, S.level, i); }
+function skillLockLabel(slot) { return slot.needLevel ? ('Lv.' + slot.needLevel) : (slot.needTier >= 3 ? '3차 진화' : '2차 진화'); }
+/* which skill a normal evolution / element ticket reveals at a given tier: 1→0, 2→1, 3→3 (궁극기) */
+function tierSkillIndex(tier) { return (tier | 0) >= 3 ? 3 : Math.max(0, (tier | 0) - 1); }
+function tierSkill(E, tier) { return (E && E.skills && (E.skills[tierSkillIndex(tier)] || E.skills[0])) || null; }
 
 function rollElement() {
   var total = 0, i;
@@ -3312,7 +3453,7 @@ function doEvolve() {
     /* v4.1 — the form the player was looking at right before this evolution (used by the
        UI to keep the stage/HUD on the old spirit until the evolution cutscene reveals it) */
     fromTier: prevTier, fromElement: prevElement,
-    passive: E.passive, skill: E.skills[S.tier - 1],
+    passive: E.passive, skill: tierSkill(E, S.tier),
     newSlot: S.tier >= 2 ? S.tier + 1 : 0, heartsFull: true, gachaUnlock: false
   };
   if (S.tier === 2 && !S.gachaGranted) {
@@ -3494,13 +3635,18 @@ var LS_HEAL_CAP_NORMAL = 3;   /* auto attack / tap hit — per-hit cap */
 var LS_HEAL_CAP_SKILL = 8;    /* direct skill hit default (암흑 구체 = 3, 심연 강림 = 5 via sk.lsCap) */
 var LS_PASSIVE_CD = 1.0;      /* 그림자 포식 internal cooldown (seconds) */
 var LS_PASSIVE_CAP = 1;       /* 그림자 포식 max heal per proc (HP) */
+/* v5.2 — 가챠에 전투 물약 꾸러미 추가 (user: "가챠에 물약들이 나와도 괜찮을거같아 가챠 품목이 적으니까"):
+   potionPack gives 2 random battle potions (HP/MP/정화); any potion already at max (5) converts to +15 gold. */
+var GACHA_POTION_PACK_N = 2;
+var GACHA_POTION_OVERFLOW_GOLD = 15;
 var GACHA_REWARDS = [
-  { key: 'totemTicket', label: '토템 뽑기권', w: 25 },
-  { key: 'goldPouch', label: '금화 주머니', w: 28 },
+  { key: 'goldPouch', label: '금화 주머니', w: 24 },
+  { key: 'totemTicket', label: '토템 뽑기권', w: 22 },
+  { key: 'potionPack', label: '전투 물약 꾸러미', w: 16 },
   { key: 'elStd', label: '표준 속성 변경권', w: 12 },
   { key: 'elEpic', label: '에픽 속성 변경권', w: 4 },
   { key: 'elLegend', label: '전설 속성 변경권', w: 1 },
-  { key: 'miss', label: '꽝', w: 30 }
+  { key: 'miss', label: '꽝', w: 21 }
 ];
 var TICKET_SELL = { elStd: 40, elEpic: 100, elLegend: 240 };
 /* Element change ticket grades: [표준, 에픽, 레전더리] odds — exact numbers are never shown in the UI.
@@ -3553,9 +3699,44 @@ function gachaPull() {
   if (reward === 'totemTicket') { S.tickets.totem = (S.tickets.totem || 0) + 1; res.label = '토템 뽑기권'; }
   else if (reward === 'elStd' || reward === 'elEpic' || reward === 'elLegend') { S.tickets[reward] = (S.tickets[reward] || 0) + 1; res.label = ELEMENT_TICKET[reward].label; }
   else if (reward === 'goldPouch') { var amt = GACHA_GOLD_MIN + Math.floor(Math.random() * (GACHA_GOLD_MAX - GACHA_GOLD_MIN + 1)); S.gold = (S.gold || 0) + amt; res.gold = amt; res.label = '금화 주머니 (+' + amt + ' 금화)'; }
+  else if (reward === 'potionPack') { var pk = grantPotionPack(); res.items = pk.items; res.overflow = pk.overflow; res.overflowGold = pk.overflowGold; res.label = pk.label; }
   else { res.label = '꽝'; }
   S.gachaPulls = (S.gachaPulls || 0) + 1;
   return res;
+}
+/* v5.2 — battle potion pack reward: 2 random potions from HP / MP / 정화. A potion that is already
+   at max (5) converts into +15 gold instead of being lost. */
+function grantPotionPack() {
+  if (!S.potions) S.potions = { hp: 1, mp: 1, cure: 0 };
+  var items = [], overflow = 0, i;
+  for (i = 0; i < GACHA_POTION_PACK_N; i++) {
+    var k = POTION_ORDER[Math.floor(Math.random() * POTION_ORDER.length)];
+    var P = POTIONS[k];
+    if ((S.potions[k] | 0) >= P.max) { overflow++; }
+    else { S.potions[k] = (S.potions[k] | 0) + 1; }
+    items.push(k);
+  }
+  var gain = overflow * GACHA_POTION_OVERFLOW_GOLD;
+  if (gain > 0) S.gold = (S.gold || 0) + gain;
+  var counts = {};
+  for (i = 0; i < items.length; i++) counts[items[i]] = (counts[items[i]] || 0) + 1;
+  var parts = [];
+  for (i = 0; i < POTION_ORDER.length; i++) {
+    var pk2 = POTION_ORDER[i];
+    if (counts[pk2]) parts.push(POTIONS[pk2].icon + ' ' + POTIONS[pk2].name + ' ×' + counts[pk2]);
+  }
+  if (overflow) parts.push('금화 +' + gain);
+  return { items: items, overflow: overflow, overflowGold: gain, label: '전투 물약 꾸러미 (' + parts.join(' · ') + ')' };
+}
+function buyPotion(key) {
+  var P = POTIONS[key];
+  if (!P || !S) return { ok: false, reason: 'bad' };
+  if (!S.potions) S.potions = { hp: 0, mp: 0, cure: 0 };
+  if ((S.potions[key] | 0) >= P.max) return { ok: false, reason: 'full', max: P.max };
+  if ((S.gold || 0) < P.price) return { ok: false, reason: 'gold', price: P.price };
+  S.gold -= P.price;
+  S.potions[key] = (S.potions[key] | 0) + 1;
+  return { ok: true, key: key, count: S.potions[key], price: P.price };
 }
 function makeTotemOfRarity(rarity, chapter, withSet) {
   var type = TOTEM_TYPE_ORDER[weightedIndex([34, 25, 23, 18])];
@@ -3597,7 +3778,7 @@ function useElementTicket(grade) {
   return {
     prev: prev, next: key, rarity: E.rarity, form: spiritForm(), tier: S.tier | 0,
     name: E.tierNames[S.tier] || (E.name + ' 정령'), passive: E.passive,
-    skill: E.skills[Math.max(0, (S.tier | 0) - 1)] || E.skills[0]
+    skill: tierSkill(E, S.tier)
   };
 }
 function sellElementTicket(grade) {
@@ -3994,6 +4175,10 @@ G.__SR_CORE__ = {
   GACHA_COST_BASE: GACHA_COST_BASE, GACHA_COST_STEP: GACHA_COST_STEP, GACHA_COST_CAP: GACHA_COST_CAP, GACHA_GOLD_MIN: GACHA_GOLD_MIN, GACHA_GOLD_MAX: GACHA_GOLD_MAX,
   LS_HEAL_CAP_NORMAL: LS_HEAL_CAP_NORMAL, LS_HEAL_CAP_SKILL: LS_HEAL_CAP_SKILL, LS_PASSIVE_CD: LS_PASSIVE_CD, LS_PASSIVE_CAP: LS_PASSIVE_CAP,
   TICKET_SELL: TICKET_SELL, ELEMENT_TICKET: ELEMENT_TICKET, TOTEM_TICKET_RAR_W: TOTEM_TICKET_RAR_W,
+  POTION_ORDER: POTION_ORDER, POTIONS: POTIONS, POTION_CD: POTION_CD, POTION_STAGE_CAP: POTION_STAGE_CAP, buyPotion: buyPotion,
+  DEBUFFS: DEBUFFS, DEBUFF_ORDER: DEBUFF_ORDER, DEBUFF_TELEGRAPH: DEBUFF_TELEGRAPH, debuffCfgFor: debuffCfgFor, DEBUFF_THEME_BY_SPRITE: DEBUFF_THEME_BY_SPRITE,
+  GACHA_POTION_PACK_N: GACHA_POTION_PACK_N, GACHA_POTION_OVERFLOW_GOLD: GACHA_POTION_OVERFLOW_GOLD, grantPotionPack: grantPotionPack,
+  skillSlotFor: skillSlotFor, skillLockLabel: skillLockLabel, tierSkillIndex: tierSkillIndex, tierSkill: tierSkill,
   nodeInfo: nodeInfo, xpNeed: xpNeed, computeStats: computeStats, STAGES_PER_CHAPTER: STAGES_PER_CHAPTER, FINAL_NODE: FINAL_NODE, NODE_END: NODE_END,
   CROSS_EVENTS: CROSS_EVENTS, SPIRIT_VOICE: SPIRIT_VOICE, spiritVoice: spiritVoice, spiritLine: spiritLine, spiritEvoLine: spiritEvoLine, applyCrossChoice: applyCrossChoice, buffIsDebuff: buffIsDebuff, buffSummary: buffSummary, BUFF_MOD_LABEL: BUFF_MOD_LABEL, STAGE_REST: STAGE_REST, applyStageRestChoice: applyStageRestChoice, chapterStartNode: chapterStartNode, makeTotem: makeTotem, makeTotemOfRarity: makeTotemOfRarity, rollElement: rollElement,
   freshState: freshState, blankState: blankState, normalizeState: normalizeState, gainXp: gainXp, doEvolve: doEvolve,
@@ -4135,7 +4320,7 @@ var titleResetTimer = null;
 var heartCache = '';
 var mpCache = '';
 var ehpCache = '';
-var skillCache = ['', '', ''];
+var skillCache = ['', '', '', ''];
 var stageSize = { w: 360, h: 320 };
 var L = null;
 var toastTimer = null;
@@ -4145,8 +4330,10 @@ var birthCb = null;
 
 var B = {
   node: -1, info: null, enemy: null, phase: 'idle', phaseT: 0, t: 0,
-  autoT: 0, tapCd: 0, cds: [0, 0, 0], dot: null, dotTick: 0,
+  autoT: 0, tapCd: 0, cds: [0, 0, 0, 0], dot: null, dotTick: 0,
   lsPool: 0, passiveLsCd: 0,
+  /* v5.2 — battle potions (shared 8s cooldown + max 2 per stage) · enemy debuffs on the player */
+  potCd: 0, potUsed: 0, debuffs: {}, enemyWeak: null,
   hasteT: 0, hastePct: 0, enemyHitT: 0, pending: [], dmgDealt: 0,
   evoQueue: [], shakeT: 0, shakeDur: 0.2, shakeMag: 0, hintHidden: false,
   holdVisual: null,
@@ -4837,7 +5024,31 @@ function applyBuffMods(st, buffs) {
   }
   return out || st;
 }
-function battleStats() { return applyBuffMods(computeStats(), B.buffs); }
+function battleStats() { return applyDebuffMods(applyBuffMods(computeStats(), B.buffs), B.debuffs); }
+/* v5.2 — enemy debuffs applied on top of the player's stats:
+   weaken = 공격력 -20% · slow = 공격속도 -25% · curse = 받는 피해 +20% (burn is a DoT, handled in updateGame) */
+function applyDebuffMods(st, debuffs) {
+  if (!debuffs) return st;
+  var any = false, k;
+  for (k in debuffs) { if (debuffs[k] && debuffs[k].t > 0 && DEBUFFS[k]) { any = true; break; } }
+  if (!any) return st;
+  var out = null;
+  for (k in debuffs) {
+    var d = debuffs[k]; if (!d || d.t <= 0) continue;
+    var D = DEBUFFS[k]; if (!D) continue;
+    if (!out) { out = {}; for (var kk in st) out[kk] = st[kk]; }
+    if (D.atkPct) out.atk = out.atk * (1 + D.atkPct);
+    if (D.asPct) out.aps = Math.max(0.25, out.aps * (1 + D.asPct));
+    if (D.dmgTaken) out.dmgTaken = out.dmgTaken * (1 + D.dmgTaken);
+    if (D.mpRegenPct) out.mpRegen = out.mpRegen * (1 + D.mpRegenPct);
+  }
+  return out || st;
+}
+function hasDebuffs() {
+  if (!B.debuffs) return false;
+  for (var k in B.debuffs) if (B.debuffs[k] && B.debuffs[k].t > 0) return true;
+  return false;
+}
 /* v3.1 — no passive MP regen during battle: only explicit MP-regen buff skills
    (e.g. 에스퍼의 집중 명상) recharge MP over time while their buff is active. */
 function buffMpRegenRate(st, buffs) {
@@ -4866,6 +5077,7 @@ function startNode(node) {
   ensureLayout();
   clearHoldVisual();   /* v4.1 — a fresh stage always shows the real (current) spirit form */
   if (el.skillBar) { el.skillBar.style.display = ''; el.skillBar.classList.remove('rest-suppressed'); }   /* restore the skill bar after a rest panel */
+  if (el.potionBar) { el.potionBar.style.display = ''; el.potionBar.classList.remove('rest-suppressed'); }
   if (typeof leaveVictoryStageUI === 'function') leaveVictoryStageUI();
   FX.parts.length = 0; FX.texts.length = 0; FX.shots.length = 0; FX.rings.length = 0; FX.lines.length = 0; FX.slashes.length = 0;
   var info = nodeInfo(node);
@@ -4874,13 +5086,17 @@ function startNode(node) {
   B.enemy = {
     name: d.name, sprite: d.sprite || '', shape: d.shape, colors: d.colors, size: d.size, crown: !!d.crown, final: !!d.final,
     tag: d.tag || '', hp: d.hp, maxHp: d.hp, atk: d.atk, int: d.int, atkTimer: d.int,
-    hitFlash: 0, lunge: 0, knock: 0, dying: 0, enter: 0, phase: Math.random() * 6, enraged: false, x: 0, y: 0, r: 0
+    hitFlash: 0, lunge: 0, knock: 0, dying: 0, enter: 0, phase: Math.random() * 6, enraged: false, x: 0, y: 0, r: 0,
+    /* v5.2 — enemy debuff skill schedule (null for early-game regular/elite mobs) */
+    boss: (info.kind === 'boss' || info.kind === 'final'),
+    debuffCfg: d.debuff || null, debuffTimer: d.debuff ? (d.debuff.first || 5) : 0, castT: 0, castKey: '', debuffIdx: 0
   };
-  B.phase = 'intro'; B.phaseT = 0.7; B.autoT = 0; B.tapCd = 0; B.cds = [0, 0, 0];
+  B.phase = 'intro'; B.phaseT = 0.7; B.autoT = 0; B.tapCd = 0; B.cds = [0, 0, 0, 0];
   layoutKey = '';   /* new enemy object → force ensureLayout to write its x/y/r */
   if (el.readyPrompt) el.readyPrompt.hidden = true;
   B.dot = null; B.dotTick = 0; B.hasteT = 0; B.hastePct = 0; B.enemyHitT = 0; B.pending.length = 0; B.dmgDealt = 0; B.buffs.length = 0;
   B.lsPool = 0; B.passiveLsCd = 0;
+  B.potCd = 0; B.potUsed = 0; B.debuffs = {}; B.enemyWeak = null;
   B.waves = [];
   if (d.next && d.next.length) {
     for (var wi = 0; wi < d.next.length; wi++) {
@@ -4888,7 +5104,8 @@ function startNode(node) {
       B.waves.push({
         name: nd.name, sprite: nd.sprite || '', shape: nd.shape, colors: nd.colors, size: nd.size, crown: !!nd.crown, final: !!nd.final,
         tag: nd.tag || '', hp: nd.hp, maxHp: nd.hp, atk: nd.atk, int: nd.int, atkTimer: nd.int,
-        hitFlash: 0, lunge: 0, knock: 0, dying: 0, enter: 0, phase: Math.random() * 6, enraged: false, x: 0, y: 0, r: 0
+        hitFlash: 0, lunge: 0, knock: 0, dying: 0, enter: 0, phase: Math.random() * 6, enraged: false, x: 0, y: 0, r: 0,
+        boss: false, debuffCfg: nd.debuff || null, debuffTimer: nd.debuff ? (nd.debuff.first || 5) : 0, castT: 0, castKey: '', debuffIdx: 0
       });
     }
   }
@@ -4900,7 +5117,7 @@ function startNode(node) {
   else if (info.stage === 0) showBanner(info.chapter + '장', info.chapterName);
   else if (info.kind === 'boss') showBanner('보스', info.enemy.name);
   ehpCache = '';
-  renderSkillBar(); updateHud(); updateEnemyBar(true);
+  renderSkillBar(); renderPotionBar(); updateHud(); updateEnemyBar(true);
   el.enemyBar.hidden = false;
   el.tapHint.style.opacity = B.hintHidden ? '0' : '1';
 }
@@ -4940,6 +5157,12 @@ function useSkill(i) {
   }
   S.mp -= cost;
   B.cds[i] = sk.cd * (1 - st.cdr);
+  /* v5.2 — tactical skill effects: MP 순환 (mpRestore), 확정 치명타 (trueCrit), 적 공격력 약화 (enemyWeak) */
+  if (sk.mpRestore) {
+    S.mp = Math.min(st.maxMp, S.mp + sk.mpRestore);
+    addText(L.sp.x, L.sp.y - L.sp.r - 30, 'MP +' + sk.mpRestore, '#9fe8ff', 13);
+    updateMpHud(true);
+  }
   if (sk.buff) {
     addBattleBuff(sk);
     if (sk.heal) healPlayer(sk.heal, false, false);
@@ -4953,7 +5176,7 @@ function useSkill(i) {
     updateHud();
     return;
   }
-  var crit = Math.random() < st.crit;
+  var crit = sk.trueCrit ? true : (Math.random() < st.crit);
   var total = sk.mult * st.atk * (1 + (st.skillDmg || 0)) * (crit ? st.critMult : 1);
   var hits = sk.hits || 1;
   var ls = st.lifesteal + (sk.lifesteal || 0);
@@ -4963,6 +5186,10 @@ function useSkill(i) {
   if (sk.stun && B.enemy) {
     B.enemy.atkTimer += sk.stun;
     addText(B.enemy.x, B.enemy.y - B.enemy.r - 20 * L.u, '지연 +' + sk.stun + '초', '#9fe8ff', 13);
+  }
+  if (sk.enemyWeak && B.enemy) {
+    B.enemyWeak = { pct: sk.enemyWeak.pct, t: sk.enemyWeak.dur };
+    addText(B.enemy.x, B.enemy.y - B.enemy.r - 20 * L.u, '공격력 -' + Math.round(sk.enemyWeak.pct * 100) + '%', '#d9b07a', 13);
   }
   var dotPct = (sk.burn ? sk.burn.pct : 0) + (st.poisonDps || 0);
   if (dotPct > 0) {
@@ -5030,6 +5257,99 @@ function healPlayer(amount, pickup, silent) {
     ring(L.sp.x, L.sp.y, '#8ff0b6', L.sp.r * 0.5, L.sp.r * 1.9, 0.4, 3);
     syncHearts(st);
   }
+}
+/* =======================================================================
+   v5.2 — 전투 물약 (battle potions) + 적 디버프 스킬 (enemy debuffs)
+   ======================================================================= */
+function potionBlockReason(key) {
+  if (!S || !POTIONS[key]) return 'none';
+  if (B.potUsed >= POTION_STAGE_CAP) return 'cap';
+  if (B.potCd > 0) return 'cd';
+  if ((S.potions && (S.potions[key] | 0)) <= 0) return 'empty';
+  var st = battleStats();
+  if (key === 'hp' && S.hp >= st.maxHp - 0.5) return 'full';
+  if (key === 'mp' && S.mp >= st.maxMp - 0.5) return 'full';
+  if (key === 'cure' && !hasDebuffs()) return 'clean';
+  return '';
+}
+function usePotion(key) {
+  if (view !== 'game' || paused || !S || !S.started) return false;
+  var P = POTIONS[key];
+  if (!P) return false;
+  if (B.phase === 'ready') beginFight();   /* 첫 물약 터치도 전투를 시작한다 */
+  if (B.phase !== 'fight') return false;
+  if (!S.potions) S.potions = { hp: 0, mp: 0, cure: 0 };
+  if (B.potUsed >= POTION_STAGE_CAP) {
+    sfx('mpfail');
+    if (L) addText(L.sp.x, L.sp.y - L.sp.r - 16, '물약 사용 한도 (' + POTION_STAGE_CAP + '/' + POTION_STAGE_CAP + ')!', '#ffb0bd', 13);
+    return false;
+  }
+  if (B.potCd > 0) return false;
+  if ((S.potions[key] | 0) <= 0) {
+    sfx('mpfail');
+    if (L) addText(L.sp.x, L.sp.y - L.sp.r - 16, P.name + ' 없음!', '#ffb0bd', 13);
+    return false;
+  }
+  var st = battleStats();
+  if (key === 'hp') {
+    if (S.hp >= st.maxHp - 0.5) { sfx('mpfail'); if (L) addText(L.sp.x, L.sp.y - L.sp.r - 16, '체력이 가득 찼어요', '#9fe8ff', 13); return false; }
+    S.potions.hp -= 1; B.potUsed += 1; B.potCd = POTION_CD;
+    healPlayer(P.heal, false, false);
+    addText(L.sp.x, L.sp.y - L.sp.r - 32, P.icon + ' HP +' + P.heal, '#8ff0b6', 15, true);
+    ring(L.sp.x, L.sp.y, '#ff9db1', L.sp.r * 0.5, L.sp.r * 2.1, 0.45, 4);
+  } else if (key === 'mp') {
+    if (S.mp >= st.maxMp - 0.5) { sfx('mpfail'); if (L) addText(L.sp.x, L.sp.y - L.sp.r - 16, 'MP가 가득 찼어요', '#9fe8ff', 13); return false; }
+    S.potions.mp -= 1; B.potUsed += 1; B.potCd = POTION_CD;
+    var mb = S.mp;
+    S.mp = Math.min(st.maxMp, S.mp + P.mp);
+    addText(L.sp.x, L.sp.y - L.sp.r - 32, P.icon + ' MP +' + Math.round(S.mp - mb), '#9fe8ff', 15, true);
+    ring(L.sp.x, L.sp.y, '#6fe0ff', L.sp.r * 0.5, L.sp.r * 2.1, 0.45, 4);
+    updateMpHud(true);
+  } else if (key === 'cure') {
+    if (!hasDebuffs()) { sfx('mpfail'); if (L) addText(L.sp.x, L.sp.y - L.sp.r - 16, '지울 디버프가 없어요', '#9fe8ff', 13); return false; }
+    S.potions.cure -= 1; B.potUsed += 1; B.potCd = POTION_CD;
+    B.debuffs = {};
+    addText(L.sp.x, L.sp.y - L.sp.r - 32, P.icon + ' 정화!', '#c9ffdd', 16, true);
+    ring(L.sp.x, L.sp.y, '#b9ffe0', L.sp.r * 0.5, L.sp.r * 2.7, 0.55, 5);
+    ring(L.sp.x, L.sp.y, '#ffffff', L.sp.r * 0.3, L.sp.r * 1.9, 0.4, 3);
+    burst(L.sp.x, L.sp.y, '#c9ffdd', 12, 1.1, 2.8);
+    shake(3, 0.14);
+  }
+  B.spirit.happy = 1;
+  sfx('equip');
+  saveState();
+  updateHud();
+  updateBuffRow();
+  updatePotionBarFrame();
+  return true;
+}
+/* --- enemy debuff skill: telegraph (announcement) → lands after DEBUFF_TELEGRAPH seconds --- */
+function enemyDebuffCastStart(e) {
+  if (!e || !e.debuffCfg) return;
+  var keys = e.debuffCfg.keys || [];
+  if (!keys.length) return;
+  var key = keys[(e.debuffIdx || 0) % keys.length];
+  e.debuffIdx = (e.debuffIdx || 0) + 1;
+  e.debuffTimer = e.debuffCfg.every || 9;
+  e.castT = DEBUFF_TELEGRAPH;
+  e.castKey = key;
+  var D = DEBUFFS[key];
+  if (!D) return;
+  addText(e.x, e.y - e.r - 24 * L.u, D.icon + ' ' + D.name + '!', D.color, 18, true);
+  ring(e.x, e.y, D.color, e.r * 0.6, e.r * 2.2, 0.5, 4);
+  if (e.boss || e.final) showBanner(D.icon + ' ' + D.name + '!', D.desc);
+  sfx('enemy');
+}
+function applyEnemyDebuff(key, burnDps) {
+  var D = DEBUFFS[key];
+  if (!D || !B.enemy) return;
+  B.debuffs[key] = { key: key, t: D.dur, dur: D.dur, dps: key === 'burn' ? (burnDps || 1) : 0, tick: 0 };
+  addText(L.sp.x, L.sp.y - L.sp.r - 20, D.icon + ' ' + D.name + '!', D.color, 16, true);
+  burst(L.sp.x, L.sp.y, D.color, 10, 1.1, 2.6);
+  ring(L.sp.x, L.sp.y, D.color, L.sp.r * 0.5, L.sp.r * 2.5, 0.45, 4);
+  shake(4, 0.18);
+  sfx('hurt');
+  updateBuffRow();
 }
 
 function damageEnemy(dmg, crit, kind, ls, skLs, skCap) {
@@ -5146,6 +5466,7 @@ function killEnemy() {
   var e = B.enemy, info = B.info;
   if (B.waves && B.waves.length) { nextWave(); return; }
   B.pending.length = 0; B.dot = null; B.enemyHitT = 0;
+  B.debuffs = {}; B.enemyWeak = null;
   e.hp = 0; e.dying = 1;
   burst(e.x, e.y, e.colors.b, 22, 1.7, 5.5);
   burst(e.x, e.y, e.colors.a, 12, 1.3, 4);
@@ -5238,7 +5559,8 @@ function resolveEnemyHit() {
   var e = B.enemy;
   if (!e || B.phase !== 'fight') return;
   var st = battleStats();
-  var taken = mitigatedDamage(e.atk, st);
+  var eAtk = e.atk * (1 - ((B.enemyWeak && B.enemyWeak.t > 0) ? B.enemyWeak.pct : 0));
+  var taken = mitigatedDamage(eAtk, st);
   S.hp -= taken;
   B.spirit.hurt = 1;
   addText(L.sp.x, L.sp.y - L.sp.r - 12, '-' + taken, '#ff8b9d', 19);
@@ -5252,6 +5574,7 @@ function resolveEnemyHit() {
 function playerDie() {
   if (B.phase !== 'fight') return;
   B.phase = 'dead';
+  B.debuffs = {}; B.enemyWeak = null; B.pending.length = 0;
   S.hp = 0;
   S.deaths += 1;
   S.retry = 0;                       /* v3.1: no 의지 보정 buff — defeat restarts the chapter at X-1 */
@@ -5309,9 +5632,10 @@ function updateGame(dt) {
   }
   if (B.phase !== 'fight') return;
   var i;
-  for (i = 0; i < 3; i++) if (B.cds[i] > 0) B.cds[i] = Math.max(0, B.cds[i] - dt);
+  for (i = 0; i < 4; i++) if (B.cds[i] > 0) B.cds[i] = Math.max(0, B.cds[i] - dt);
   B.tapCd = Math.max(0, B.tapCd - dt);
   if (B.passiveLsCd > 0) B.passiveLsCd = Math.max(0, B.passiveLsCd - dt);
+  if (B.potCd > 0) B.potCd = Math.max(0, B.potCd - dt);
   for (i = B.buffs.length - 1; i >= 0; i--) { B.buffs[i].t -= dt; if (B.buffs[i].t <= 0) B.buffs.splice(i, 1); }
   /* v5.1 — close the lifesteal pool as soon as its buff is gone (expired or overwritten) */
   if (B.lsPool > 0) {
@@ -5336,6 +5660,44 @@ function updateGame(dt) {
     if (B.phase !== 'fight') return;
   }
   var ee = B.enemy;
+  /* v5.2 — enemy weaken from the player's tactical skill (enemyWeak) decays over time */
+  if (B.enemyWeak && B.enemyWeak.t > 0) { B.enemyWeak.t -= dt; if (B.enemyWeak.t <= 0) B.enemyWeak = null; }
+  /* v5.2 — active enemy debuffs on the player: burn deals dps every 1s, others expire */
+  var dbKeys = Object.keys(B.debuffs || {});
+  if (dbKeys.length) {
+    var dbChanged = false;
+    for (i = 0; i < dbKeys.length; i++) {
+      var dbk = dbKeys[i], dbv = B.debuffs[dbk];
+      if (!dbv) continue;
+      dbv.t -= dt;
+      if (dbk === 'burn' && dbv.t > 0) {
+        dbv.tick = (dbv.tick || 0) + dt;
+        while (dbv.tick >= 1 && B.phase === 'fight') {
+          dbv.tick -= 1;
+          S.hp -= dbv.dps;
+          addText(L.sp.x + rand(-8, 8), L.sp.y - L.sp.r - 12, '-' + dbv.dps, '#ff8a4d', 14);
+          burst(L.sp.x, L.sp.y, '#ff8a4d', 4, 0.8, 2.2);
+          syncHearts(battleStats());
+          if (S.hp <= 0) { S.hp = 0; playerDie(); return; }
+        }
+      }
+      if (dbv.t <= 0) { delete B.debuffs[dbk]; dbChanged = true; }
+    }
+    if (dbChanged) updateBuffRow();
+  }
+  /* v5.2 — enemy debuff skill: cast telegraph (floating text/banner) → lands after DEBUFF_TELEGRAPH */
+  if (ee.debuffCfg) {
+    if (ee.castT > 0) {
+      ee.castT -= dt;
+      if (ee.castT <= 0) {
+        var ck = ee.castKey; ee.castKey = '';
+        if (ck && B.phase === 'fight' && B.enemy === ee) applyEnemyDebuff(ck, ee.debuffCfg.burnDps);
+      }
+    } else {
+      ee.debuffTimer -= dt;
+      if (ee.debuffTimer <= 0) enemyDebuffCastStart(ee);
+    }
+  }
   if (B.dot && B.dot.t > 0) {
     var dd = B.dot.dps * dt;
     B.dot.t -= dt;
@@ -10038,7 +10400,7 @@ var H = {
   active: false, ended: false, slot: 0, cfg: null,
   t: 0, timeLeft: 0, timeMax: 0,
   boss: null, weak: null, weakTimer: 0, weakHits: 0, staggerT: 0,
-  cds: [0, 0, 0], tapCd: 0, enemyHitT: 0,
+  cds: [0, 0, 0, 0], tapCd: 0, enemyHitT: 0,
   dmgDealt: 0, result: null, goldGain: 0, resultShown: false,
   fx: { parts: [], texts: [], rings: [] },
   buffs: [],
@@ -10048,7 +10410,7 @@ var H = {
 };
 var huntForfeitArmed = false;
 var huntHudCache = '';
-var huntSkillCache = ['', '', ''];
+var huntSkillCache = ['', '', '', ''];
 
 function huntDist2(x0, y0, x1, y1) { var dx = x0 - x1, dy = y0 - y1; return dx * dx + dy * dy; }
 /* Boss hunt stats ignore the adventure's retry ("의지 보정") buff so the hunt
@@ -10175,7 +10537,7 @@ function huntStart(slot) {
     hitFlash: 0, lunge: 0, knock: 0, dying: 0, enter: 0, phase: Math.random() * 6, enraged: false, x: 100, y: 200, r: 70
   };
   H.weak = null; H.weakTimer = 1.5; H.weakHits = 0; H.staggerT = 0;
-  H.cds = [0, 0, 0]; H.tapCd = 0; H.enemyHitT = 0; H.dmgDealt = 0; H.buffs = [];
+  H.cds = [0, 0, 0, 0]; H.tapCd = 0; H.enemyHitT = 0; H.dmgDealt = 0; H.buffs = [];
   H.result = null; H.goldGain = 0; H.ended = false; H.active = true; H.resultShown = false;
   H.shakeT = 0; H.shakeMag = 0;
   H.fx.parts.length = 0; H.fx.texts.length = 0; H.fx.rings.length = 0;
@@ -10199,21 +10561,22 @@ function huntStart(slot) {
 function renderHuntSkills() {
   if (!el.huntSkills || !S) return;
   var html = '', st = huntStats();
-  for (var i = 0; i < 3; i++) {
+  for (var i = 0; i < 4; i++) {
     var slot = skillSlot(i);
     if (slot.unlocked && slot.skill) {
       var key = S.tier === 0 ? 'none' : S.element;
       var C = ELEMENTS[key].colors;
       var cost = skillCost(slot.skill, st);
+      var elvl = i >= 3 ? 3 : (i === 0 ? 1 : 2);
       html += '<button class="hunt-skill sk-lv' + (i + 1) + '" data-hskill="' + i + '" aria-label="' + esc(slot.skill.name) + '" style="--s1:' + C.a + ';--s2:' + C.c + '">' +
-        emblemSVG(key, i + 1) + '<span class="hs-cost">' + cost + '</span><span class="hs-cd"></span></button>';
+        emblemSVG(key, elvl) + '<span class="hs-cost">' + cost + '</span><span class="hs-cd"></span></button>';
     } else {
-      var needTxt = slot.needTier <= 1 ? '1차' : slot.needTier === 2 ? '2차' : '3차';
-      html += '<button class="hunt-skill locked" disabled aria-label="' + needTxt + ' 진화에 해금">' + svgLock() + '</button>';
+      var needTxt = skillLockLabel(slot);
+      html += '<button class="hunt-skill locked" disabled aria-label="' + needTxt + '에 해금">' + svgLock() + '</button>';
     }
   }
   el.huntSkills.innerHTML = html;
-  huntSkillCache = ['', '', ''];
+  huntSkillCache = ['', '', '', ''];
   huntSkillUi = [];
   updateHuntSkillFrame();
 }
@@ -10276,7 +10639,7 @@ function updateHunt(dt) {
   b.knock = Math.max(0, b.knock - dt * 6);
   if (H.shakeT > 0) H.shakeT = Math.max(0, H.shakeT - dt);
   if (H.shakeT <= 0) H.shakeMag = 0;
-  for (var i = 0; i < 3; i++) if (H.cds[i] > 0) H.cds[i] = Math.max(0, H.cds[i] - dt);
+  for (var i = 0; i < 4; i++) if (H.cds[i] > 0) H.cds[i] = Math.max(0, H.cds[i] - dt);
   H.tapCd = Math.max(0, H.tapCd - dt);
   for (i = H.buffs.length - 1; i >= 0; i--) { H.buffs[i].t -= dt; if (H.buffs[i].t <= 0) H.buffs.splice(i, 1); }
   /* v3.1 — no passive MP regen: only MP-regen buff skills recharge MP over time */
@@ -10397,6 +10760,8 @@ function useHuntSkill(i) {
   }
   S.mp -= cost;
   H.cds[i] = sk.cd * (1 - st.cdr);
+  /* v5.2 — tactical skill extras in boss hunt: MP 순환 · 확정 치명타 */
+  if (sk.mpRestore) { S.mp = Math.min(st.maxMp, S.mp + sk.mpRestore); hfxText(lay.spX, lay.spY - lay.spR - 30, 'MP +' + sk.mpRestore, '#9fe8ff', 13); }
   if (sk.buff) {
     for (var bi = 0; bi < H.buffs.length; bi++) if (H.buffs[bi].name === sk.name) { H.buffs.splice(bi, 1); break; }
     H.buffs.push({ name: sk.name, mods: sk.buff, t: sk.dur || 8, dur: sk.dur || 8 });
@@ -10412,7 +10777,7 @@ function useHuntSkill(i) {
     return;
   }
   var staggered = H.staggerT > 0;
-  var crit = Math.random() < st.crit;
+  var crit = sk.trueCrit ? true : (Math.random() < st.crit);
   var mult = staggered ? H.cfg.staggerMult : H.cfg.activeMult;
   var dmg = sk.mult * st.atk * (1 + (st.skillDmg || 0)) * mult * (crit ? st.critMult : 1);
   if (sk.stun && H.boss) H.boss.atkTimer += sk.stun * (staggered ? 1 : 0.5);
@@ -10804,16 +11169,98 @@ function updateBuffRow() {
   if (!el.buffRow || !S) return;
   var b = B.buffs || [], i, key = '';
   for (i = 0; i < b.length; i++) key += b[i].name + ':' + Math.ceil(b[i].t) + '|';
+  var db = B.debuffs || {}, dkeys = Object.keys(db);
+  for (i = 0; i < dkeys.length; i++) { var dd0 = db[dkeys[i]]; if (dd0 && dd0.t > 0) key += 'DB:' + dkeys[i] + ':' + Math.ceil(dd0.t) + '|'; }
   var cb = activeChBuff();
   if (cb) key += 'CH:' + cb.name + ':' + buffSummary(cb.mods) + ':' + buffIsDebuff(cb.mods);
   if (key === buffCache) return;
   buffCache = key;
-  if (!b.length && !cb) { el.buffRow.innerHTML = ''; el.buffRow.hidden = true; return; }
+  if (!b.length && !dkeys.length && !cb) { el.buffRow.innerHTML = ''; el.buffRow.hidden = true; return; }
   el.buffRow.hidden = false;
   var h = '';
+  /* v5.2 — enemy debuffs on the spirit come first as red/purple pills with remaining seconds */
+  for (i = 0; i < dkeys.length; i++) {
+    var dk = dkeys[i], dd = db[dk], D = DEBUFFS[dk];
+    if (!dd || dd.t <= 0 || !D) continue;
+    h += '<span class="buff-chip enemy-debuff db-' + dk + '" data-debuff="' + dk + '">' + D.icon + ' ' + esc(D.short) + ' <b>' + Math.ceil(dd.t) + '초</b></span>';
+  }
   if (cb) h += '<span class="buff-chip ch-buff' + (buffIsDebuff(cb.mods) ? ' debuff' : '') + '" title="숲의 갈림길">' + (buffIsDebuff(cb.mods) ? '💧 ' : '✨ ') + esc(cb.name) + ' <b>' + esc(buffSummary(cb.mods)) + '</b></span>';
   for (i = 0; i < b.length; i++) h += '<span class="buff-chip">' + esc(b[i].name) + ' <b>' + Math.ceil(b[i].t) + '초</b></span>';
   el.buffRow.innerHTML = h;
+}
+
+/* ------------------------------------------------------------ potion quick-bar */
+/* v5.2 — compact 3-button battle potion quick-bar (HP · MP · 정화), right above the skill bar.
+   Each button shows its remaining count badge and a cooldown sweep; hidden (but keeping its
+   box height so the stage never resizes) outside active battle. */
+var potionUi = [];
+function renderPotionBar() {
+  if (!el.potionBar) return;
+  var h = '', i;
+  for (i = 0; i < POTION_ORDER.length; i++) {
+    var k = POTION_ORDER[i], P = POTIONS[k];
+    h += '<button class="potion-btn" data-potion="' + k + '" aria-label="' + esc(P.name) + ' 사용">' +
+      '<span class="pt-ico" aria-hidden="true">' + P.icon + '</span>' +
+      '<span class="pt-name">' + esc(P.name) + '</span>' +
+      '<span class="pt-count">0</span>' +
+      '<span class="pt-cd"></span><span class="pt-cd-txt"></span></button>';
+  }
+  h += '<span class="potion-cap" aria-label="이번 스테이지 물약 사용 한도"><span>물약</span><b>0/2</b></span>';
+  el.potionBar.innerHTML = h;
+  potionUi = [];
+  var btns = el.potionBar.querySelectorAll('.potion-btn[data-potion]');
+  for (i = 0; i < btns.length; i++) {
+    var b = btns[i];
+    potionUi.push({ btn: b, key: b.getAttribute('data-potion'), count: b.querySelector('.pt-count'), cd: b.querySelector('.pt-cd'), txt: b.querySelector('.pt-cd-txt'), cap: null,
+      state: '', cnt: -1, pct: -1, label: null });
+  }
+  var cap = el.potionBar.querySelector('.potion-cap b');
+  if (cap && potionUi.length) potionUi[0].cap = cap;
+  potionCache = '';
+  updatePotionBarFrame();
+}
+var potionCache = '';
+function updatePotionBarFrame() {
+  if (!el.potionBar || !S) return;
+  var active = (B.phase === 'fight' || B.phase === 'ready' || B.phase === 'intro');
+  var sup = !active || !!(el.restOverlay && !el.restOverlay.hidden);
+  if (el.potionBar.classList.contains('rest-suppressed') !== sup) el.potionBar.classList.toggle('rest-suppressed', sup);
+  if (!potionUi.length) return;
+  var st = battleStats();
+  var capHit = B.potUsed >= POTION_STAGE_CAP;
+  var cd = B.potCd || 0;
+  var cdTotal = POTION_CD;
+  var cdPct = cdTotal > 0 ? clamp(cd / cdTotal * 100, 0, 100) : 0;
+  var cdQ = cd > 0.02 ? Math.round(cdPct / 5) * 5 : 0;
+  var cdTxt = cd > 0.02 ? (cd >= 1 ? String(Math.ceil(cd)) : cd.toFixed(1)) : '';
+  var capTxt = B.potUsed + '/' + POTION_STAGE_CAP;
+  for (var k = 0; k < potionUi.length; k++) {
+    var ui = potionUi[k], P = POTIONS[ui.key];
+    var cnt = (S.potions && (S.potions[ui.key] | 0)) || 0;
+    var br = (capHit || cd > 0.02 || cnt <= 0) ? '' : potionBlockReason(ui.key);
+    var state = capHit ? 'cap' : (cd > 0.02 ? 'c' : (cnt <= 0 ? 'e' : ((br === 'full' || br === 'clean') ? 'x' : 'r')));
+    var pctQ = (state === 'c') ? cdQ : 0;
+    var txt = (state === 'c') ? cdTxt : (state === 'cap' ? '한도' : '');
+    var kr = state + '|' + pctQ + '|' + txt;
+    if (ui.cnt !== cnt) { ui.cnt = cnt; if (ui.count) ui.count.textContent = String(cnt); }
+    if (ui.label !== kr) {
+      ui.label = kr;
+      ui.btn.classList.toggle('cooling', state === 'c');
+      ui.btn.classList.toggle('empty', state === 'e');
+      ui.btn.classList.toggle('usedup', state === 'cap');
+      ui.btn.classList.toggle('idle', state === 'x');
+      ui.btn.setAttribute('data-lock', (state === 'r') ? '0' : '1');
+      if (ui.txt) ui.txt.textContent = txt;
+      if (ui.state !== state && state === 'r' && ui.state === 'c') { ui.btn.classList.remove('ready'); void ui.btn.offsetWidth; ui.btn.classList.add('ready'); }
+      ui.state = state;
+    }
+    if (ui.pct !== pctQ) {
+      ui.pct = pctQ;
+      if (ui.cd) ui.btn.style.setProperty('--p', pctQ ? cdPct.toFixed(1) : '0');
+    }
+  }
+  var capEl = potionUi[0] && potionUi[0].cap;
+  if (capEl && potionCache !== capTxt) { potionCache = capTxt; capEl.textContent = capTxt; }
 }
 
 /* ------------------------------------------------------------ skill bar */
@@ -10821,33 +11268,28 @@ function updateBuffRow() {
    during the clear pause / pre-reveal spin) so the skill bar never spoils the evolution */
 function visualSkillSlot(i) {
   var vTier = visualTier(), vEl = visualElement();
-  var E = ELEMENTS[vEl] || ELEMENTS.none;
-  if (vTier === 0) {
-    if (i === 0) return { skill: ELEMENTS.none.skills[0], unlocked: true, needTier: 0 };
-    return { skill: null, unlocked: false, needTier: i + 1 };
-  }
-  if (i < vTier) return { skill: E.skills[i], unlocked: true, needTier: i + 1 };
-  return { skill: E.skills[i] || null, unlocked: false, needTier: i + 1 };
+  return skillSlotFor(vEl, vTier, S ? S.level : 1, i);
 }
+function emblemLevelForSlot(i) { return i >= 3 ? 3 : (i === 0 ? 1 : 2); }
 function renderSkillBar() {
   var html = '', i;
   var st = computeStats();
   var vTier = visualTier(), vEl = visualElement();
-  for (i = 0; i < 3; i++) {
+  var key = vTier === 0 ? 'none' : vEl;
+  var C = ELEMENTS[key].colors;
+  for (i = 0; i < 4; i++) {
     var slot = visualSkillSlot(i);
     if (slot.unlocked && slot.skill) {
-      var key = vTier === 0 ? 'none' : vEl;
-      var C = ELEMENTS[key].colors;
       var cost = skillCost(slot.skill, st);
       html += '<div class="skill-slot" data-i="' + i + '">' +
         '<button class="skill sk-lv' + (i + 1) + '" data-skill="' + i + '" aria-label="' + esc(slot.skill.name) + '" style="--s1:' + C.a + ';--s2:' + C.c + '">' +
-        '<span class="skill-glyph">' + emblemSVG(key, i + 1) + '</span>' +
+        '<span class="skill-glyph">' + emblemSVG(key, emblemLevelForSlot(i)) + '</span>' +
         '<span class="skill-cost">' + cost + '</span>' +
         '<span class="skill-cd"></span><span class="skill-cd-txt"></span>' +
         '</button>' +
         '<span class="skill-name">' + esc(slot.skill.name) + '</span></div>';
     } else {
-      var needTxt = slot.needTier <= 1 ? '1차 진화' : slot.needTier === 2 ? '2차 진화' : '3차 진화';
+      var needTxt = skillLockLabel(slot);
       html += '<div class="skill-slot locked-slot" data-i="' + i + '">' +
         '<button class="skill locked" disabled aria-label="' + needTxt + '에 해금">' +
         '<span class="skill-lock">' + svgLock() + '<span>' + needTxt + '</span></span>' +
@@ -10856,7 +11298,7 @@ function renderSkillBar() {
     }
   }
   el.skillBar.innerHTML = html;
-  skillCache = ['', '', ''];
+  skillCache = ['', '', '', ''];
   /* perf — cache the button / label / skill refs once per render so the 60fps updater
      does not run querySelectorAll + getAttribute + visualSkillSlot every frame. */
   skillUi = [];
@@ -11102,10 +11544,11 @@ var CHALLENGE_HELP = {
     how: [
       '2차 진화(Lv.10)를 달성하면 가챠가 열리고 <b>무료 뽑기 3회</b>가 주어져요.',
       '무료 뽑기를 다 쓰면 <b>금화</b>로 뽑을 수 있어요. 뽑을 때마다 금화 소모가 30개씩 오르고(60 → 90 → …) 최대 240개까지만 오르면 더 비싸지지 않아요.',
-      '보상은 토템 뽑기권, 표준·에픽·전설 속성 변경권, 금화 주머니(' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화), 꽝 중 하나! 「확률표」 버튼에서 각 아이템이 나올 확률을 볼 수 있어요.'
+      '보상은 토템 뽑기권, 전투 물약 꾸러미, 표준·에픽·전설 속성 변경권, 금화 주머니(' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화), 꽝 중 하나! 「확률표」 버튼에서 각 아이템이 나올 확률을 볼 수 있어요.'
     ],
     rules: [
       '<b>토템 뽑기권</b>: 상점 → 보관함에서 사용하면 세트 토템 1개를 랜덤으로 뽑아요.',
+      '<b>전투 물약 꾸러미</b>: HP·MP·정화 물약 중 랜덤 2개를 즉시 획득! 이미 최대(5개)인 물약은 초과 1개당 +' + GACHA_POTION_OVERFLOW_GOLD + '금화로 바뀌어요. 물약은 상점에서도 살 수 있어요.',
       '<b>속성 변경권</b>: 현재 속성을 제외한 다른 속성으로 다시 뽑아요(같은 진화 단계). 등급이 높을수록 희귀 속성 기대가 커요 — <b>전설</b>은 에픽 이상 확정! 마음에 들지 않으면 상점에서 금화로 팔 수 있어요 — 표준 40 · 에픽 100 · 전설 240 금화!',
       '<b>금화 주머니</b>: ' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화가 랜덤으로 들어 있어요! 뽑기 기회를 한 번 사용해요. <b>꽝</b>: 아쉽지만 아무 보상도 없어요.'
     ],
@@ -11114,6 +11557,7 @@ var CHALLENGE_HELP = {
 };
 var GACHA_META = {
   totemTicket: { ico: '🌟', color: '#8fd8ff', tag: '뽑기권', sub: '상점 → 보관함에서 사용하면 무작위 토템 1개를 뽑아요!' },
+  potionPack: { ico: '🧪', color: '#8ff0b6', tag: '물약', sub: 'HP·MP·정화 물약 중 랜덤 2개가 들어 있어요! 이미 최대(5개)인 물약은 초과 1개당 +' + GACHA_POTION_OVERFLOW_GOLD + '금화로 바뀌어요. 전투 중 물약 퀵바에서 바로 사용!' },
   elStd: { ico: '🎨', color: '#9fb0d8', tag: '티켓', sub: '현재 속성을 제외한 무작위 속성으로 바뀌는 속성 변경권이에요. 상점 보관함에서 사용하거나 금화로 팔 수 있어요.' },
   elEpic: { ico: '✨', color: '#c48bff', tag: '티켓', sub: '에픽·레전더리 확률이 높은 속성 변경권이에요 (표준 속성도 나와요). 현재 속성과는 다른 속성으로 바뀌어요.' },
   elLegend: { ico: '👑', color: '#ffd35c', tag: '티켓', sub: '에픽 이상 확정! 레전더리 확률이 높은 속성 변경권이에요. 현재 속성과는 다른 속성으로 바뀌어요.' },
@@ -11170,7 +11614,7 @@ function renderGachaOdds() {
       '<span class="odds-pct">' + pctTxt + '%</span></div>';
   }
   h += '</div>';
-  h += '<div class="note-line">· <b>금화 주머니</b>는 ' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화가 랜덤으로 들어 있어요.<br>· <b>속성 변경권</b>은 등급이 높을수록 희귀 속성이 나올 확률이 높아요 (등급별 확률은 비공개).<br>· 토템 뽑기권·속성 변경권은 상점 → 보관함에서 사용하거나 팔 수 있어요.</div>';
+  h += '<div class="note-line">· <b>금화 주머니</b>는 ' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화가 랜덤으로 들어 있어요.<br>· <b>전투 물약 꾸러미</b>는 HP·MP·정화 물약 중 랜덤 2개를 주고, 이미 최대(5개)인 물약은 초과 1개당 +' + GACHA_POTION_OVERFLOW_GOLD + '금화로 바뀌어요.<br>· <b>속성 변경권</b>은 등급이 높을수록 희귀 속성이 나올 확률이 높아요 (등급별 확률은 비공개).<br>· 토템 뽑기권·속성 변경권은 상점 → 보관함에서 사용하거나 팔 수 있어요.</div>';
   h += '</div>';
   return h;
 }
@@ -11200,7 +11644,7 @@ function renderChallengeMenu() {
   h += '<button class="chal-btn gacha' + (gachaLocked ? ' locked' : '') + '" data-cact="view:gacha">' +
     '<span class="chal-ico">' + iconGachaNav() + '</span>' +
     '<span class="chal-main"><span class="chal-title">가챠</span>' +
-    '<span class="chal-sub">' + (gachaLocked ? '2차 진화(Lv.10)에 해금 · 무료 3회와 금화 뽑기!' : '토템 뽑기권 · 속성 변경권 · 금화 주머니 · 꽝!') + '</span></span>' +
+    '<span class="chal-sub">' + (gachaLocked ? '2차 진화(Lv.10)에 해금 · 무료 3회와 금화 뽑기!' : '토템 뽑기권 · 전투 물약 꾸러미 · 속성 변경권 · 금화 주머니 · 꽝!') + '</span></span>' +
     '<span class="chal-badge' + (gachaLocked ? ' off' : '') + '">' + (gachaLocked ? '잠김' : '무료 ' + (S.gachaFree || 0) + '회') + '</span>' +
     '<span class="chal-help" data-cact="help:gacha" role="button" aria-label="가챠 도움말">?</span></button>';
   h += '</div>';
@@ -11334,8 +11778,7 @@ function renderGachaResult(res) {
     '<div class="gr-tag">' + esc(meta.tag) + (res.paid ? ' · 금화 -' + res.paid : '') + '</div>' +
     '<div class="gr-name" style="color:' + meta.color + '">' + esc(res.label || meta.tag) + '</div>' +
     '<div class="gr-sub">' + meta.sub + '</div></div>';
-}
-function renderChallengeGacha() {
+}function renderChallengeGacha() {
   var h = '<div class="chal-tools"><button class="chal-back" data-cact="back">← 도전 목록</button>' +
     '<span class="chal-tools-r"><button class="chal-tool odds" data-cact="odds">🎲 확률표</button><button class="chal-tool" data-cact="help:gacha">? 도움말</button></span></div>';
   if (S.tier < 2) {
@@ -11347,7 +11790,7 @@ function renderChallengeGacha() {
   var canGold = (S.gold || 0) >= cost;
   h += '<div class="gacha-box">' +
     '<div class="gacha-free">무료 뽑기 ' + (S.gachaFree || 0) + '회 남음</div>' +
-    '<div class="mode-desc">토템 뽑기권, 표준·에픽·전설 속성 변경권, 금화 주머니(' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화), 꽝 중 하나가 나와요.<br>무료 뽑기를 다 쓰면 금화로 뽑을 수 있어요 (뽑을 때마다 금화 소모 증가, 최대 ' + GACHA_COST_CAP + '금화).</div>' +
+    '<div class="mode-desc">토템 뽑기권, 전투 물약 꾸러미, 표준·에픽·전설 속성 변경권, 금화 주머니(' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화), 꽝 중 하나가 나와요.<br>무료 뽑기를 다 쓰면 금화로 뽑을 수 있어요 (뽑을 때마다 금화 소모 증가, 최대 ' + GACHA_COST_CAP + '금화).</div>' +
     '<button class="mode-btn" data-cact="pull"' + ((canFree || canGold) ? '' : ' disabled') + '>' + (canFree ? '무료로 뽑기 (' + S.gachaFree + '회 남음)' : '금화 ' + cost + '으로 뽑기') + '</button>' +
     (canFree ? '' : '<div class="note-line" style="margin:0">보유 금화 ' + (S.gold || 0) + ' / 필요 ' + cost + (canGold ? '' : ' — 금화가 부족해요!') + '</div>') +
     '</div>';
@@ -11443,6 +11886,16 @@ function ticketRowHTML(key, ic, name, count, desc, sell, armed, locked) {
   h += '</span></div>';
   return h;
 }
+function potionShopRowHTML(key) {
+  var P = POTIONS[key], cnt = (S.potions && (S.potions[key] | 0)) || 0;
+  var full = cnt >= P.max, afford = (S.gold || 0) >= P.price;
+  var btnTxt = full ? '최대 보유' : ('금화 ' + P.price + ' 구매');
+  return '<div class="ticket-row potion-row" data-potion-row="' + key + '">' +
+    '<span class="tk-ico">' + P.icon + '</span>' +
+    '<span class="tk-main"><span class="tk-name">' + esc(P.name) + ' <span class="tk-count">' + cnt + ' / ' + P.max + '</span></span>' +
+    '<span class="tk-desc">' + esc(P.desc) + '</span></span>' +
+    '<span class="tk-btns"><button class="tk-use" data-sact="potion:' + key + '"' + ((full || !afford) ? ' disabled' : '') + '>' + btnTxt + '</button></span></div>';
+}
 function renderShopSheet() {
   if (!S) return;
   ensureShopStock();
@@ -11450,6 +11903,10 @@ function renderShopSheet() {
   h += '<div class="shop-gold"><div><div class="sg-k">보유 금화</div><div class="sg-num">금화 ' + (S.gold || 0) + '</div></div>' +
     '<button class="pill-btn soft" data-sact="refresh"' + ((S.gold || 0) >= SHOP_REFRESH_COST ? '' : ' disabled') + '>새 물건 · ' + SHOP_REFRESH_COST + '금화</button></div>';
   if (shopFlash) h += '<div class="shop-flash">' + shopFlash + '</div>';
+  /* v5.2 — 전투 물약 section: buy HP / MP / 정화 potions with gold (max 5 each) */
+  h += '<div class="sec-title"><span>전투 물약</span><span>최대 ' + POTIONS.hp.max + '개 보유</span></div>';
+  h += '<div class="note-line">전투 중 <b>물약 퀵바</b>에서 바로 쓰는 소모품이에요. 물약은 <b>' + POTION_CD + '초 쿨타임</b>이 돌고 <b>스테이지당 ' + POTION_STAGE_CAP + '개</b>까지만 쓸 수 있어요.</div>';
+  for (i = 0; i < POTION_ORDER.length; i++) h += potionShopRowHTML(POTION_ORDER[i]);
   h += '<div class="sec-title"><span>토템 진열대</span><span>' + S.shop.stock.filter(function (it) { return !it.sold; }).length + ' / ' + S.shop.stock.length + ' 남음</span></div>';
   h += '<div class="note-line">등급이 높을수록 비싸고, <b>세트 효과가 있는 토템</b>은 같은 등급의 일반 토템보다 ' + Math.round((SET_PRICE_MULT - 1) * 100) + '% 더 비싸요.</div>';
   for (i = 0; i < S.shop.stock.length; i++) {
@@ -11523,6 +11980,21 @@ function onShopAction(ev) {
   if (act === 'refresh') {
     if (refreshShop()) { shopFlash = '진열대를 새 물건으로 채웠어요!'; sfx('equip'); }
     else shopFlash = '금화가 부족해요…';
+  } else if (act.indexOf('potion:') === 0) {
+    var potKey = act.slice(7);
+    var pres = buyPotion(potKey);
+    if (pres && pres.ok) {
+      var PP = POTIONS[potKey];
+      shopFlash = PP.icon + ' <b>' + esc(PP.name) + '</b>을(를) 구매했어요! (보유 ' + pres.count + ' / ' + PP.max + ') — 전투 중 물약 퀵바에서 사용!';
+      sfx('equip');
+      renderPotionBar();
+    } else if (pres && pres.reason === 'gold') {
+      shopFlash = '금화가 부족해요! (필요: ' + pres.price + '금화)';
+      sfx('mpfail');
+    } else if (pres && pres.reason === 'full') {
+      shopFlash = esc(POTIONS[potKey].name) + '은(는) 최대 ' + pres.max + '개까지 보유할 수 있어요.';
+      sfx('mpfail');
+    }
   } else if (act.indexOf('buy:') === 0) {
     var res = buyShopItem(act.slice(4) | 0);
     if (res && res.ok) {
@@ -11666,18 +12138,24 @@ function renderStatusSheet() {
   h += '<div class="passive-box" style="--el:' + E.colors.accent + '"><div class="pn">' + esc(P.name || '') + (S.tier === 0 ? '' : ' · ' + E.name + ' 속성') + '</div><div class="pd">' + esc(P.desc || '') + '</div></div>';
   h += '<div class="sec-title"><span>직업군 안내</span><span>속성별 직업군</span></div>';
   h += jobGuideHTML();
-  h += '<div class="sec-title">스킬</div>';
+  h += '<div class="sec-title"><span>스킬</span><span>기본 · 보조 · 전술 · 궁극기</span></div>';
   if (S.tier === 0) {
     h += skillRowHTML('none', ELEMENTS.none.skills[0], true, '기본 스킬');
-    h += '<div class="skill-row locked"><div class="sk-ico" style="background:rgba(255,255,255,.08);color:#aab1da">' + svgLock() + '</div><div class="sk-main"><div class="sk-name">진화 스킬 <small>Lv.5</small></div><div class="sk-desc">Lv.5 첫 진화에서 무작위 속성이 정해지면, 그 속성의 전용 스킬이 3개 열려요.</div></div></div>';
+    h += '<div class="skill-row locked"><div class="sk-ico" style="background:rgba(255,255,255,.08);color:#aab1da">' + svgLock() + '</div><div class="sk-main"><div class="sk-name">진화 스킬 <small>Lv.5</small></div><div class="sk-desc">Lv.5 첫 진화에서 무작위 속성이 정해지면 전용 스킬이 열려요. 2차 진화·Lv.12·3차 진화를 거치며 모두 4개의 스킬을 쓰게 돼요.</div></div></div>';
   } else {
-    for (i = 0; i < 3; i++) {
-      var skUnlocked = i < S.tier;
-      /* v3.7 spoiler guard: hide locked skill names/descriptions until that evolution is reached */
+    for (i = 0; i < 4; i++) {
+      var skUnlocked = skillSlot(i).unlocked;
+      var sRoleTag = i === 0 ? '기본 스킬' : (i === 1 ? '보조 스킬' : (i === 2 ? '전술 스킬' : '궁극기'));
+      var sNeedSmall, sNeedDesc;
+      if (skUnlocked) { sNeedSmall = sRoleTag + ' · 사용 가능'; }
+      else if (i === 1) { sNeedSmall = '필요: 2차 진화 · Lv.' + EVO_LEVELS[1]; sNeedDesc = '2차 진화를 달성하면 깨어나는 전용 스킬이에요.'; }
+      else if (i === 2) { sNeedSmall = '필요: 2차 진화 · Lv.12'; sNeedDesc = '2차 진화 후 Lv.12에 깨어나는 전술 스킬이에요.'; }
+      else { sNeedSmall = '필요: 3차 진화 · Lv.' + EVO_LEVELS[2]; sNeedDesc = '3차 진화를 달성하면 깨어나는 전용 스킬이에요.'; }
+      /* v5.2 spoiler guard: locked skill names/descriptions stay ??? until unlocked */
       h += '<div class="skill-row' + (skUnlocked ? '' : ' locked') + '">' +
         '<div class="sk-ico" style="background:radial-gradient(circle at 34% 28%,' + E.colors.b + ',' + E.colors.c + ')">' + (skUnlocked ? glyphSVG(S.element) : svgLock()) + '</div>' +
-        '<div class="sk-main"><div class="sk-name">' + (skUnlocked ? esc(E.skills[i].name) : '???') + ' <small>' + (skUnlocked ? (i + 1) + '차 스킬 · 사용 가능' : '필요: ' + (i + 1) + '차 진화 · Lv.' + EVO_LEVELS[i]) + '</small>' + (skUnlocked ? ' <small class="mp">' + skillCost(E.skills[i], st) + ' MP</small> <small>쿨 ' + E.skills[i].cd + '초</small>' : '') + '</div>' +
-        '<div class="sk-desc">' + (skUnlocked ? esc(E.skills[i].desc) : (i + 1) + '차 진화를 달성하면 깨어나는 전용 스킬이에요.') + '</div></div></div>';
+        '<div class="sk-main"><div class="sk-name">' + (skUnlocked ? esc(E.skills[i].name) : '???') + ' <small>' + sNeedSmall + '</small>' + (skUnlocked ? ' <small class="mp">' + skillCost(E.skills[i], st) + ' MP</small> <small>쿨 ' + E.skills[i].cd + '초</small>' : '') + '</div>' +
+        '<div class="sk-desc">' + (skUnlocked ? esc(E.skills[i].desc) : sNeedDesc) + '</div></div></div>';
     }
   }
   h += '<div class="sec-title"><span>장착 토템</span><span>' + equippedTotems().length + ' / ' + MAX_TOTEM_SLOTS + '칸</span></div>';
@@ -11776,13 +12254,16 @@ function renderInfoSheet() {
       h += '</div>';
       h += '<div class="dex-trait"><b>특성 · ' + esc(P.name || '') + '</b><span>' + esc(P.desc || '') + '</span></div>';
       h += '<div class="dex-skills">';
-      for (var sk_i = 0; sk_i < 3; sk_i++) {
-        if (fmask & (1 << sk_i)) {
+      for (var sk_i = 0; sk_i < 4; sk_i++) {
+        var skHas = sk_i === 0 ? (fmask & 1) : (sk_i === 3 ? (fmask & 4) : (fmask & 2));
+        var skTag = sk_i === 0 ? '기본' : (sk_i === 1 ? '2차 스킬' : (sk_i === 2 ? '전술 스킬' : '궁극기'));
+        var skTagShort = sk_i === 0 ? '기본' : (sk_i === 1 ? '2차' : (sk_i === 2 ? '전술' : '궁극기'));
+        if (skHas) {
           var sk = E.skills[sk_i];
-          h += '<div class="dex-skill' + (sk.buff ? ' buff' : '') + '"><div class="dex-sk-top"><span class="dex-sk-name">' + (sk_i + 1) + '차 · ' + esc(sk.name) + '</span><span class="dex-sk-mp">' + sk.mp + ' MP</span></div>' +
+          h += '<div class="dex-skill' + (sk.buff ? ' buff' : '') + '"><div class="dex-sk-top"><span class="dex-sk-name">' + skTagShort + ' · ' + esc(sk.name) + '</span><span class="dex-sk-mp">' + sk.mp + ' MP</span></div>' +
             '<div class="dex-sk-desc">' + esc(sk.desc) + '</div></div>';
         } else {
-          h += '<div class="dex-skill unknown">' + (sk_i + 1) + '차 스킬 · ???</div>';
+          h += '<div class="dex-skill unknown">' + skTag + ' · ???</div>';
         }
       }
       h += '</div></div>';
@@ -11905,7 +12386,8 @@ function onMenuAction(ev) {
 }
 function resetBattleState() {
   heartCache = ''; mpCache = ''; ehpCache = ''; B.hintHidden = false;
-  B.info = null; B.enemy = null; B.phase = 'idle'; B.evoQueue = []; B.holdVisual = null; B.t = 0; B.cds = [0, 0, 0]; B.buffs = []; B.waves = []; buffCache = '';
+  B.info = null; B.enemy = null; B.phase = 'idle'; B.evoQueue = []; B.holdVisual = null; B.t = 0; B.cds = [0, 0, 0, 0]; B.buffs = []; B.waves = []; buffCache = '';
+  B.debuffs = {}; B.enemyWeak = null; B.potCd = 0; B.potUsed = 0;
   B.lsPool = 0; B.passiveLsCd = 0;
   FX.parts.length = 0; FX.texts.length = 0; FX.shots.length = 0; FX.rings.length = 0; FX.lines.length = 0; FX.slashes.length = 0;
 }
@@ -12348,7 +12830,7 @@ function revealEvo(evo) {
   if (evo.rarity === 'ultra') shake(16, 0.75);
   else if (evo.rarity === 'rare') shake(5, 0.35);
   else shake(2, 0.2);
-  B.cds = [0, 0, 0]; B.autoT = 0;
+  B.cds = [0, 0, 0, 0]; B.autoT = 0;
   /* v4.1 — the cutscene just revealed this form: release the spoiler guard so the stage/HUD
      can show it. If another evolution is still queued, keep the stage on this just-revealed
      form until that next cutscene reveals its own. */
@@ -12566,6 +13048,7 @@ function openStageRest() {
   if (!S || S.finished) return;
   restState.ci = -1; restState.result = null; restState.openAt = Date.now();
   if (el.skillBar) el.skillBar.classList.add('rest-suppressed');   /* keep its height (stage never shrinks) but hide it */
+  if (el.potionBar) el.potionBar.classList.add('rest-suppressed');
   if (typeof speech !== 'undefined') { speech.text = ''; speech.t = 0; }   /* the dialogue replaces any leftover speech bubble under the panel */
   renderStageRest();
   if (el.restOverlay) el.restOverlay.hidden = false;
@@ -12581,6 +13064,7 @@ function closeStageRest() {
   clearTimeout(restState.timer);
   if (el.restOverlay) el.restOverlay.hidden = true;
   if (el.skillBar) el.skillBar.classList.remove('rest-suppressed');
+  if (el.potionBar) el.potionBar.classList.remove('rest-suppressed');
   if (el.dropToast) el.dropToast.style.bottom = '';
   if (typeof resetStageLift === 'function') resetStageLift();
 }
@@ -12676,13 +13160,15 @@ function enterVictoryStage() {
   B.phase = 'victory'; B.node = NODE_END; B.info = victoryInfo();
   B.enemy = null; B.waves = []; B.buffs.length = 0; B.pending.length = 0; B.evoQueue = [];
   clearHoldVisual();
-  B.dot = null; B.autoT = 0; B.tapCd = 0; B.cds = [0, 0, 0]; B.lsPool = 0; B.passiveLsCd = 0;
+  B.dot = null; B.autoT = 0; B.tapCd = 0; B.cds = [0, 0, 0, 0]; B.lsPool = 0; B.passiveLsCd = 0;
+  B.debuffs = {}; B.enemyWeak = null; B.potCd = 0; B.potUsed = 0;
   B.spirit.happy = 1; B.spirit.lunge = 0; B.spirit.hurt = 0;
   FX.parts.length = 0; FX.texts.length = 0; FX.shots.length = 0; FX.rings.length = 0; FX.lines.length = 0; FX.slashes.length = 0;
   if (el.readyPrompt) el.readyPrompt.hidden = true;
   if (el.enemyBar) el.enemyBar.hidden = true;
   if (el.tapHint) el.tapHint.style.opacity = '0';
   if (el.skillBar) { el.skillBar.style.display = 'none'; el.skillBar.classList.remove('rest-suppressed'); }
+  if (el.potionBar) { el.potionBar.style.display = 'none'; el.potionBar.classList.remove('rest-suppressed'); }
   if (el.restOverlay) el.restOverlay.hidden = true;
   if (el.crossOverlay) el.crossOverlay.hidden = true;
   if (el.victoryMsg) el.victoryMsg.hidden = false;
@@ -12918,6 +13404,7 @@ function hideAllOverlays() {
   if (el.crossOverlay) el.crossOverlay.hidden = true;
   if (el.restOverlay) el.restOverlay.hidden = true;
   if (el.skillBar) el.skillBar.classList.remove('rest-suppressed');
+  if (el.potionBar) { el.potionBar.classList.remove('rest-suppressed'); el.potionBar.style.display = ''; }
   if (typeof resetStageLift === 'function') resetStageLift();
   if (el.dropToast) el.dropToast.style.bottom = '';
   if (el.introOverlay) el.introOverlay.hidden = true;
@@ -13072,6 +13559,7 @@ function frame(now) {
     if (!paused && !bootCoverUp()) {
       drawStage();
       updateSkillBarFrame();
+      updatePotionBarFrame();
       updateEnemyBar(false);
       updateMpHud(false);
       updateBuffRow();
@@ -13107,7 +13595,7 @@ function cacheEl() {
   var ids = ['titleScreen', 'titleCanvas', 'btnContinue', 'btnStart', 'btnResetTitle', 'gameScreen', 'chapterLabel', 'stageLabel',
     'btnSound', 'btnMenu', 'hearts', 'hpText', 'mpBarWrap', 'mpFill', 'mpText', 'lvBadge', 'spiritName', 'tierBadge', 'xpFill', 'xpText', 'stageWrap', 'stageCanvas',
     'enemyBar', 'enemyName', 'enemyTag', 'ehpWrap', 'ehpFill', 'ehpText', 'banner', 'bannerMain', 'bannerSub', 'dropToast', 'tapHint', 'readyPrompt', 'buffRow', 'crossOverlay', 'crossProg', 'crossArt', 'crossTitle', 'crossText', 'crossVoice', 'crossChoices', 'restOverlay', 'restProg', 'restArt', 'restTitle', 'restText', 'restVoice', 'restChoices', 'cutOverlay', 'cutCanvas', 'cutCrown', 'cutName', 'cutMsg', 'cutSkip', 'cutNext', 'speechBar', 'speechName', 'speechText', 'evoLine',
-    'skillBar', 'btnStatus', 'icoStatus', 'btnTotems', 'icoTotem', 'bagCount', 'btnInfo', 'icoInfo',
+    'skillBar', 'potionBar', 'btnStatus', 'icoStatus', 'btnTotems', 'icoTotem', 'bagCount', 'btnInfo', 'icoInfo',
     'birthOverlay', 'birthCanvas', 'birthUi', 'nameInput', 'btnRandomName', 'btnNameConfirm',
     'evolveOverlay', 'evoStep', 'evoSpin', 'evoKicker', 'evoRoulette', 'evoRouletteWrap', 'evoRouletteTier', 'evoMystery', 'evoReveal', 'evoUltra', 'evoCanvas', 'evoOwner', 'evoRarity', 'evoJob', 'evoName', 'evoPassive', 'evoSkill', 'evoNote', 'evoBtn', 'jobPop', 'jobPopIco', 'jobPopName', 'jobPopDesc', 'jobPopClose', 'deathOverlay', 'btnEnding', 'victoryMsg',
     'deathBtn', 'deathBuff', 'endingOverlay', 'endingStory', 'endingStats', 'endingNewBtn', 'sharePreview', 'endingShareLink', 'endingCopyBtn', 'shareTextBox',
@@ -13203,6 +13691,13 @@ function bindEvents() {
     ev.preventDefault();
     initAudio();
     useSkill(btn.getAttribute('data-skill') | 0);
+  });
+  if (el.potionBar) el.potionBar.addEventListener('pointerdown', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('.potion-btn[data-potion]') : null;
+    if (!btn) return;
+    ev.preventDefault();
+    initAudio();
+    usePotion(btn.getAttribute('data-potion'));
   });
   el.stageWrap.addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
@@ -13372,6 +13867,8 @@ G.__SR_UI__ = {
   enterGame: enterGame, openSheet: openSheet, closeSheet: closeSheet, renderTotemSheet: renderTotemSheet, renderInfoSheet: renderInfoSheet,
   renderStatusSheet: renderStatusSheet, renderEnding: renderEnding, copyShareText: copyShareText, toggleShareText: toggleShareText,
   renderMenuSheet: renderMenuSheet, updateHud: updateHud, renderSkillBar: renderSkillBar, updateSkillBarFrame: updateSkillBarFrame,
+  renderPotionBar: renderPotionBar, updatePotionBarFrame: updatePotionBarFrame, updateBuffRow: updateBuffRow,
+  usePotion: usePotion, potionBlockReason: potionBlockReason, hasDebuffs: hasDebuffs,
   B: B, FX: FX,
   drawStage: drawStage, drawTitle: drawTitle, computeStats: computeStats, battleStats: battleStats,
   buildShareCard: buildShareCard, shareText: shareText, showBirth: showBirth, confirmBirthName: confirmBirthName,
