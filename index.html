@@ -928,6 +928,7 @@ h1, h2, h3, p { margin: 0; }
 .chal-btn.boss { background: linear-gradient(180deg, #8a2b38 0%, #441824 100%); }
 .chal-btn.excav { background: linear-gradient(180deg, #775522 0%, #3f2c15 100%); }
 .chal-btn.gacha { background: linear-gradient(180deg, #432f91 0%, #211953 100%); }
+.chal-btn.dung { background: linear-gradient(180deg, #1f6a52 0%, #0f3529 100%); }
 .chal-ico {
   width: 58px; height: 58px; border-radius: 19px; flex: none; display: grid; place-items: center;
   background: rgba(0, 0, 0, 0.26); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
@@ -1115,7 +1116,7 @@ h1, h2, h3, p { margin: 0; }
 .shop-flash { border-radius: 14px; padding: 9px 12px; background: rgba(140, 255, 180, 0.12); color: #c9ffdd; font-size: 12.5px; font-weight: 700; line-height: 1.5; margin-bottom: 9px; }
 .shop-flash b { color: #fff; }
 
-.buff-row { position: absolute; left: 8px; top: 54px; z-index: 3; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; pointer-events: none; max-width: 62%; }
+.buff-row { position: absolute; left: 8px; top: 54px; z-index: 3; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; pointer-events: none; max-width: 76%; }
 .buff-chip {
   font-size: 11px; font-weight: 800; color: #1c1506; white-space: nowrap;
   background: linear-gradient(90deg, #ffe9a8, #efc766); border-radius: 999px; padding: 4px 9px;
@@ -1134,6 +1135,14 @@ h1, h2, h3, p { margin: 0; }
 .buff-chip.enemy-debuff b { color: #2a0620; }
 .buff-chip.enemy-debuff.db-burn { background: linear-gradient(90deg, #ffb38a 0%, #ff6f8f 100%); }
 .buff-chip.enemy-debuff.db-slow { background: linear-gradient(90deg, #a9e6ff 0%, #b68cff 100%); }
+.dung-exit {
+  position: absolute; top: 58px; right: 8px; z-index: 5; min-width: 38px; height: 38px; padding: 0 10px;
+  border: 0; border-radius: 999px; background: rgba(4, 18, 12, 0.78); color: #f0e6c4;
+  font-size: 14px; font-weight: 800; display: grid; place-items: center;
+  box-shadow: inset 0 0 0 1px rgba(239, 199, 102, 0.36), 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+.dung-exit[hidden] { display: none; }
+.dung-exit.armed { width: auto; background: #ff5d7a; color: #2a0009; font-size: 12px; }
 .hunt-buff { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
 .hunt-buff[hidden] { display: none; }
 
@@ -1434,6 +1443,7 @@ body {
 .chal-btn.boss { background: linear-gradient(180deg, #7c2336 0%, #3d1522 100%); }
 .chal-btn.excav { background: linear-gradient(180deg, #6f5220 0%, #3a2a13 100%); }
 .chal-btn.gacha { background: linear-gradient(180deg, #422b86 0%, #1f1748 100%); }
+.chal-btn.dung { background: linear-gradient(180deg, #1c5c49 0%, #0d2c22 100%); }
 .chal-ico { background: rgba(4, 16, 11, 0.42); box-shadow: inset 0 0 0 1px rgba(239, 199, 102, 0.34); }
 .chal-title { color: #fff8e2; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
 .chal-sub { color: #efe9d3; }
@@ -2038,6 +2048,7 @@ body {
       </div>
       <div class="top-actions">
         <button id="btnSound" class="icon-btn" aria-label="소리 켜기/끄기"></button>
+        <button id="btnHelp" class="icon-btn" aria-label="도움말"></button>
         <button id="btnMenu" class="icon-btn" aria-label="메뉴"></button>
         <button id="btnEnding" hidden aria-label="엔딩 보기">👑 엔딩 보기</button>
       </div>
@@ -2061,6 +2072,7 @@ body {
         <div class="enemy-top"><span id="enemyName"></span><span id="enemyTag" class="enemy-tag"></span></div>
         <div class="ehp" id="ehpWrap"><div id="ehpFill"></div><span id="ehpText"></span></div>
       </div>
+      <button id="dungExit" class="dung-exit" hidden aria-label="던전 나가기">✕</button>
       <div id="banner" class="banner"><div id="bannerMain"></div><div id="bannerSub"></div></div>
       <div id="dropToast" class="drop-toast"></div>
       <div id="tapHint" class="tap-hint">화면을 콕콕 눌러 공격!</div>
@@ -2221,10 +2233,11 @@ body {
 <!-- ============================= DEATH OVERLAY ======================== -->
 <div id="deathOverlay" class="overlay" hidden>
   <div class="death-inner">
-    <h2 class="death-title">기절했다…</h2>
-    <p class="death-sub">정령은 금방 다시 일어나요.<br>이번 장의 첫 전투(X-1)로 돌아가 하트·MP를 가득 채우고 다시 도전!<br>경험치·레벨·금화·토템은 그대로 이어져요.</p>
+    <h2 class="death-title" id="deathTitle">기절했다…</h2>
+    <p class="death-sub" id="deathSub">정령은 금방 다시 일어나요.<br>이번 장의 첫 전투(X-1)로 돌아가 하트·MP를 가득 채우고 다시 도전!<br>경험치·레벨·금화·토템은 그대로 이어져요.</p>
     <p id="deathBuff" class="death-buff"></p>
     <button id="deathBtn" class="btn-primary">다시 일어서기</button>
+    <button id="deathQuitBtn" class="btn-primary" hidden>던전 나가기 (기회 유지)</button>
   </div>
 </div>
 
@@ -2321,6 +2334,15 @@ body {
   <div class="sheet-panel">
     <div class="sheet-head"><h2>상점</h2><button class="sheet-close" data-close="shopSheet" aria-label="닫기"></button></div>
     <div id="shopBody" class="sheet-body"></div>
+  </div>
+</div>
+
+<!-- ================================ HELP SHEET (도움말) ============== -->
+<div id="helpSheet" class="sheet" hidden>
+  <div class="sheet-backdrop" data-close="helpSheet"></div>
+  <div class="sheet-panel">
+    <div class="sheet-head"><h2>도움말</h2><button class="sheet-close" data-close="helpSheet" aria-label="닫기"></button></div>
+    <div id="helpBody" class="sheet-body"></div>
   </div>
 </div>
 
@@ -2482,11 +2504,25 @@ var POTION_STAGE_CAP = 2;     /* max potions used per stage */
    periodically; Ch.4+ (mid/late game) mobs do too. A fair telegraph announces each cast
    and the HUD shows the active debuff pills so the player knows when to pop 정화 물약. */
 var DEBUFFS = {
-  burn:   { key: 'burn',   name: '맹독 저주', short: '맹독', icon: '🔥', color: '#ff9a4d', dur: 4, desc: '4초간 초당 지속 피해' },
-  weaken: { key: 'weaken', name: '마력 침식', short: '침식', icon: '🌀', color: '#c48bff', dur: 5, atkPct: -0.20, desc: '5초간 공격력 -20%' },
-  slow:   { key: 'slow',   name: '빙결 둔화', short: '둔화', icon: '❄️', color: '#8fe0ff', dur: 5, asPct: -0.25, desc: '5초간 공격속도 -25%' },
-  curse:  { key: 'curse',  name: '갑옷 파쇄', short: '파쇄', icon: '🪨', color: '#d9b07a', dur: 5, dmgTaken: 0.20, desc: '5초간 받는 피해 +20%' }
+  burn:   { key: 'burn',   name: '맹독 저주', short: '맹독', fx: '초당 피해 -1',   icon: '🔥', color: '#ff9a4d', dur: 4, desc: '4초간 초당 지속 피해' },
+  weaken: { key: 'weaken', name: '마력 침식', short: '침식', fx: '공격력 -20%',   icon: '🌀', color: '#c48bff', dur: 5, atkPct: -0.20, desc: '5초간 공격력 -20%' },
+  slow:   { key: 'slow',   name: '빙결 둔화', short: '둔화', fx: '공격속도 -25%', icon: '❄️', color: '#8fe0ff', dur: 5, asPct: -0.25, desc: '5초간 공격속도 -25%' },
+  curse:  { key: 'curse',  name: '갑옷 파쇄', short: '파쇄', fx: '받는 피해 +20%', icon: '🪨', color: '#d9b07a', dur: 5, dmgTaken: 0.20, desc: '5초간 받는 피해 +20%' }
 };
+/* v5.6 — HUD 알약 문구: 버프 스킬(✨ 바람의 축복 공격속도 +12% · 스킬 피해 +10%)과 같은 풀네임 스타일로 통일
+   e.g. 🔥 맹독 저주 초당 피해 -1 · 4초 · 🌀 마력 침식 공격력 -20% · 5초 · 타오르는 투지 공격력 +35% · 8초 */
+function debuffPillText(dk, dd) {
+  var D = DEBUFFS[dk]; if (!D) return '';
+  var eff = D.fx;
+  if (dk === 'burn') eff = '초당 피해 -' + ((dd && dd.dps) ? dd.dps : 1);
+  return D.icon + ' ' + D.name + ' ' + eff + ' · <b>' + Math.max(1, Math.ceil(dd.t)) + '초</b>';
+}
+function debuffEffectText(dk, dd) {
+  var D = DEBUFFS[dk]; if (!D) return '';
+  if (dk === 'burn') return D.desc + (dd && dd.dps ? ' (초당 피해 ' + dd.dps + ')' : '');
+  return D.desc;
+}
+var DEBUFF_CLEANSE_TIP = '🌿 정화 물약으로 즉시 해제';
 var DEBUFF_ORDER = ['burn', 'weaken', 'slow', 'curse'];
 var DEBUFF_TELEGRAPH = 0.85;   /* seconds between the cast announcement and the debuff landing */
 /* v5.2 — thematic debuff per monster: each monster casts the debuff that matches its own
@@ -2935,7 +2971,7 @@ var CHAPTERS = [
     boss: { name: '협곡의 폭군 이그나르', sprite: 'b_ignar', shape: 'golem', colors: { a: '#ffd7a0', b: '#d2522a', c: '#3a1210' }, size: 1.78, crown: true }
   },
   {
-    id: 4, name: '바람의 봉우리', theme: 'peak', xp: 62, bxp: 240, hp: 3300, bhp: 8800, atk: 7.4, batk: 5.6, int: 2.15, bint: 1.95, gold: 16,
+    id: 4, name: '바람의 봉우리', theme: 'peak', xp: 62, bxp: 240, hp: 3150, bhp: 8400, atk: 6.7, batk: 5.2, int: 2.15, bint: 1.95, gold: 16,   /* v5.6 — 4-1 Lv.11 막힘 해소: hp 3300→3150 · atk 7.4→6.7 · bhp 8800→8400 · batk 5.6→5.2 */
     mobs: [
       { name: '암흑 박쥐령', sprite: 'm_bat', shape: 'winged', colors: { a: '#e0c4ff', b: '#7a35d4', c: '#22103f' }, size: 0.88 },
       { name: '오염 덩굴꽃', sprite: 'm_vine', shape: 'imp', colors: { a: '#ead6ff', b: '#9a3fd6', c: '#2e1245' }, size: 0.9 },
@@ -2944,8 +2980,9 @@ var CHAPTERS = [
     boss: { name: '타락한 폭풍의 눈', sprite: 'b_storm', shape: 'eye', colors: { a: '#e8d0ff', b: '#9b3fe8', c: '#1c0a40' }, size: 1.72 }
   },
   {
-    /* v5.5 — NEW Chapter 5 얼어붙은 빙하: frost-blue/cyan tinted old mob sprites, boss 혹한의 수호자 (b_glacier, slow) */
-    id: 5, name: '얼어붙은 빙하', theme: 'glacier', xp: 95, bxp: 420, hp: 5300, bhp: 14500, atk: 9.2, batk: 6.8, int: 2.13, bint: 1.93, gold: 18,
+    /* v5.5 — NEW Chapter 5 얼어붙은 빙하: frost-blue/cyan tinted old mob sprites, boss 혹한의 수호자 (b_glacier, slow)
+       v5.6 — 5-1 Lv.14 2차 진화 막힘 해소: hp 5300→5000 · atk 9.2→8.6 · bhp 14500→13800 · batk 6.8→6.4 */
+    id: 5, name: '얼어붙은 빙하', theme: 'glacier', xp: 95, bxp: 420, hp: 5000, bhp: 13800, atk: 8.6, batk: 6.4, int: 2.13, bint: 1.93, gold: 18,
     mobs: [
       { name: '서리 골렘', sprite: 'm_golem', shape: 'golem', colors: { a: '#d4f0ff', b: '#4a9fe8', c: '#12305a' }, size: 0.95 },
       { name: '빙결 슬라임', sprite: 'm_slime', shape: 'slime', colors: { a: '#e0f8ff', b: '#4ab8f0', c: '#123a66' }, size: 0.92 },
@@ -2954,8 +2991,9 @@ var CHAPTERS = [
     boss: { name: '혹한의 수호자', sprite: 'b_glacier', shape: 'golem', colors: { a: '#d8f6ff', b: '#48b6f0', c: '#0e2c54' }, size: 1.82 }
   },
   {
-    /* v5.5 — NEW Chapter 6 안개 낀 독늪: toxic emerald-violet tinted old mob sprites, boss 심연의 망령군주 (b_swamp, burn/curse) */
-    id: 6, name: '안개 낀 독늪', theme: 'swamp', xp: 110, bxp: 520, hp: 6600, bhp: 18500, atk: 9.7, batk: 7.3, int: 2.11, bint: 1.91, gold: 20,
+    /* v5.5 — NEW Chapter 6 안개 낀 독늪: toxic emerald-violet tinted old mob sprites, boss 심연의 망령군주 (b_swamp, burn/curse)
+       v5.6 — 장비 던전·스테이지 장비 드랍으로 늘어난 전력 상쇄를 위해 Ch.6–8 소폭 강화 (hp/atk +15%) */
+    id: 6, name: '안개 낀 독늪', theme: 'swamp', xp: 110, bxp: 520, hp: 7600, bhp: 21500, atk: 11.2, batk: 8.4, int: 2.11, bint: 1.91, gold: 20,
     mobs: [
       { name: '독안개 덩굴꽃', sprite: 'm_vine', shape: 'imp', colors: { a: '#dcffd0', b: '#4bb85a', c: '#1e3a22' }, size: 0.9 },
       { name: '맹독 슬라임', sprite: 'm_slime', shape: 'slime', colors: { a: '#e6ffd8', b: '#6ac84a', c: '#2a3420' }, size: 0.92 },
@@ -2965,7 +3003,7 @@ var CHAPTERS = [
     boss: { name: '심연의 망령군주', sprite: 'b_swamp', shape: 'golem', colors: { a: '#d8ffe0', b: '#4aa05a', c: '#1a1030' }, size: 1.86 }
   },
   {
-    id: 7, name: '별의 성채', theme: 'citadel', xp: 165, bxp: 760, hp: 7980, bhp: 21700, atk: 10.3, batk: 7.9, int: 2.1, bint: 1.9, gold: 23,
+    id: 7, name: '별의 성채', theme: 'citadel', xp: 165, bxp: 760, hp: 9300, bhp: 25200, atk: 12.0, batk: 9.2, int: 2.1, bint: 1.9, gold: 23,
     mobs: [
       { name: '오염 덩굴꽃', sprite: 'm_vine', shape: 'imp', colors: { a: '#ead6ff', b: '#9a3fd6', c: '#2e1245' }, size: 0.9 },
       { name: '암흑 박쥐령', sprite: 'm_bat', shape: 'winged', colors: { a: '#e0c4ff', b: '#7a35d4', c: '#22103f' }, size: 0.88 },
@@ -2976,7 +3014,7 @@ var CHAPTERS = [
   {
     /* v5.5 — former Ch.6 (now Chapter 8) 타락한 성역: high-HP, gentler-ATK corrupted spirits.
        mobs: 8-1 불꽃령 · 8-2 바위령 · 8-3 정예 덩굴령 · 8-4 바람령(+점액령 연전), 8-5 타락한 정령왕 */
-    id: 8, name: '타락한 성역', theme: 'corrupt', xp: 230, bxp: 1050, hp: 12500, bhp: 35000, atk: 5.8, batk: 5.1, int: 2.2, bint: 2.05, gold: 30,
+    id: 8, name: '타락한 성역', theme: 'corrupt', xp: 230, bxp: 1050, hp: 14600, bhp: 41000, atk: 6.8, batk: 5.9, int: 2.2, bint: 2.05, gold: 30,
     mobs: [
       { name: '타락한 불꽃령', sprite: 'm_corrupt_fire', shape: 'imp', colors: { a: '#ffd0ff', b: '#b45cff', c: '#2a0f4a' }, size: 0.95 },
       { name: '타락한 바위령', sprite: 'm_corrupt_rock', shape: 'golem', colors: { a: '#d8c2ff', b: '#7a48d8', c: '#1e1038' }, size: 0.98 },
@@ -3307,6 +3345,7 @@ function freshState(run) {
     potions: { hp: 1, mp: 1, cure: 0 },   /* v5.2 — starter potions so players can try the potion quick-bar early */
     bossClears: [false, false], bossWins: 0,
     excavClears: [false, false], excav: null,
+    dung: { done: [false, false, false] },   /* v5.6 — 🗡️ 장비 던전 1·2·3차 돌파 여부 */
     dig: { artIdx: -1 },
     shop: null,
     chBuff: null, stageBuff: null, crossDone: 0, lastCrossNode: -1, bond: 0, slotNotice: 0
@@ -3515,8 +3554,14 @@ function normalizeState(o) {
   }
   s.potions = potFix;
   s.bossWins = Math.max(0, s.bossWins | 0);
+  /* v5.6 — safe hunt-clears migration: S.bossClears is always rebuilt as [slot0, slot1] (1차·3차 보스토벌 2회),
+     so any legacy array length from older saves is simply clamped to the 2 boss hunts. */
   s.bossClears = [!!(o.bossClears && o.bossClears[0]), !!(o.bossClears && o.bossClears[1])];
   s.excavClears = [!!(o.excavClears && o.excavClears[0]), !!(o.excavClears && o.excavClears[1])];
+  /* v5.6 — 🗡️ 장비 던전 save migration: S.dung = { done: [false,false,false] } (old saves without it start fresh) */
+  var dg = (o.dung && typeof o.dung === 'object' && !Array.isArray(o.dung)) ? o.dung : null;
+  var dgDone = (dg && Array.isArray(dg.done)) ? dg.done : [];
+  s.dung = { done: [!!dgDone[0], !!dgDone[1], !!dgDone[2]] };
   if (s.tier >= 2 && !s.gachaGranted) { s.gachaGranted = true; s.gachaFree += GACHA_FREE_ON_UNLOCK; }
   if (s.tier < 2) s.gachaGranted = false;
   /* active excavation piece-assembly puzzle (persists until solved) */
@@ -4094,23 +4139,22 @@ var GEAR_SHOP_N = 3;
 var GEAR_SHOP_W = [[70, 28, 2, 0], [50, 38, 11, 1], [25, 42, 28, 5], [5, 30, 45, 20]];
 var GEAR_TICKET_RAR_W = [20, 40, 30, 10];   /* 장비 획득권: [일반, 희귀, 에픽, 전설] */
 
-/* Boss Hunt — 2 charges per run: slot 0 unlocks at 1st evo, slot 1 at 3rd evo. */
+/* Boss Hunt — 2 charges per run: slot 0 unlocks at 1st evo, slot 1 at 3rd evo.
+   v5.6 — reward is GOLD ONLY (equipment is the 🗡️ 장비 던전's job; 장비 던전이 추가되면서 보스토벌은 금화 사냥으로 정리). */
 var BOSS_HUNT = [
   {
     slot: 0, tier: 1, name: '협곡의 폭군', sub: '이그나르', sprite: 'b_ignar', shape: 'golem',
     colors: { a: '#ffd7a0', b: '#d2522a', c: '#3a1210' }, size: 1.72, crown: true, theme: 'canyon',
     hp: 6800, atk: 5.5, int: 3.4, time: 60,
     weakInt: 2.3, weakLife: 2.0, weakR: 0.085, weakNeed: 3, weakMult: 2.2,
-    staggerT: 4.5, activeMult: 0.20, staggerMult: 2.4, winGold: 150, loseGold: 0,
-    gearChance: 0.70, gearRarW: [40, 42, 15, 3]
+    staggerT: 4.5, activeMult: 0.20, staggerMult: 2.4, winGold: 150, loseGold: 0
   },
   {
     slot: 1, tier: 3, name: '심연의 군주', sub: '아비소스', sprite: 'b_abyss', shape: 'dragon',
     colors: { a: '#ffd0f4', b: '#a03cff', c: '#16042e' }, size: 1.95, crown: false, theme: 'void',
     hp: 48000, atk: 9, int: 3.0, time: 70,
     weakInt: 1.75, weakLife: 1.45, weakR: 0.068, weakNeed: 3, weakMult: 2.4,
-    staggerT: 4.0, activeMult: 0.18, staggerMult: 2.4, winGold: 450, loseGold: 0,
-    gearChance: 1.0, gearRarW: [0, 30, 48, 22]
+    staggerT: 4.0, activeMult: 0.18, staggerMult: 2.4, winGold: 450, loseGold: 0
   }
 ];
 function bossHuntAvailable(slot) {
@@ -4135,6 +4179,65 @@ var EXCAV_CFG = [
   { slot: 0, tier: 2, name: '2차 진화 발굴', size: 4, par: 16, rarityW: [16, 44, 33, 7], chapter: 2, gearRarW: [50, 38, 11, 1] },
   { slot: 1, tier: 3, name: '3차 진화 발굴', size: 6, par: 40, rarityW: [0, 22, 48, 30], chapter: 6, gearRarW: [0, 32, 48, 20] }
 ];
+/* =======================================================================
+   v5.6 — 🗡️ 장비 던전 (Equipment Dungeon)
+   3-wave mini dungeon per evolution tier (1차·2차·3차, 1 run each — 3 total):
+   1-1 쫄몹 → 1-2 쫄몹 → 1-3 미니 보스. Failure keeps the entry (retry anytime).
+   Rewards: gold + 1 gear scaled by tier (1차 일반~희귀 · 2차 희귀~에픽 · 3차 에픽~전설).
+   Reuses the existing mob/boss sprites and arena backdrops (no new art).
+   ======================================================================= */
+var DUNG_WAVE_COUNT = 3;
+var DUNG_CFG = [
+  {
+    slot: 0, tier: 1, name: '1차 장비 던전', sub: '수련의 숲', theme: 'meadow',
+    winGold: 120, gearRarW: [45, 55, 0, 0],
+    waves: [
+      { name: '타락 슬라임', sprite: 'm_slime', shape: 'slime', colors: { a: '#e2ccff', b: '#8a3fe0', c: '#28104a' }, size: 0.92, hp: 520, atk: 3.3, int: 2.35, tag: '쫄몹' },
+      { name: '오염 덩굴꽃', sprite: 'm_vine', shape: 'imp', colors: { a: '#ead6ff', b: '#9a3fd6', c: '#2e1245' }, size: 0.9, hp: 680, atk: 3.5, int: 2.25, tag: '쫄몹' },
+      { name: '고목 수호자', sprite: 'b_tree', shape: 'golem', colors: { a: '#d8b6ff', b: '#7a3ac8', c: '#1f0a38' }, size: 1.3, hp: 1900, atk: 4.1, int: 2.15, tag: '미니 보스', boss: true }
+    ]
+  },
+  {
+    slot: 1, tier: 2, name: '2차 장비 던전', sub: '달빛 호수 유적', theme: 'lake',
+    winGold: 240, gearRarW: [0, 55, 45, 0],
+    waves: [
+      { name: '암흑 박쥐령', sprite: 'm_bat', shape: 'winged', colors: { a: '#e0c4ff', b: '#7a35d4', c: '#22103f' }, size: 0.88, hp: 1485, atk: 4.93, int: 2.2, tag: '쫄몹' },
+      { name: '타락 바위골렘', sprite: 'm_golem', shape: 'golem', colors: { a: '#d4c2ee', b: '#6f4bb8', c: '#1d1238' }, size: 0.95, hp: 1925, atk: 5.32, int: 2.12, tag: '쫄몹' },
+      { name: '호수 비늘룡', sprite: 'b_drake', shape: 'dragon', colors: { a: '#e4c6ff', b: '#8a3ce0', c: '#1e0b3c' }, size: 1.34, hp: 5060, atk: 6.04, int: 2.05, tag: '미니 보스', boss: true }
+    ]
+  },
+  {
+    slot: 2, tier: 3, name: '3차 장비 던전', sub: '폭풍의 성채', theme: 'peak',
+    winGold: 420, gearRarW: [0, 0, 55, 45],
+    waves: [
+      { name: '타락 바위골렘', sprite: 'm_golem', shape: 'golem', colors: { a: '#d4c2ee', b: '#6f4bb8', c: '#1d1238' }, size: 0.95, hp: 6840, atk: 8.28, int: 2.15, tag: '쫄몹' },
+      { name: '암흑 박쥐령', sprite: 'm_bat', shape: 'winged', colors: { a: '#e0c4ff', b: '#7a35d4', c: '#22103f' }, size: 0.88, hp: 8360, atk: 8.74, int: 2.1, tag: '쫄몹' },
+      { name: '폭풍의 눈', sprite: 'b_storm', shape: 'eye', colors: { a: '#e8d0ff', b: '#9b3fe8', c: '#1c0a40' }, size: 1.36, hp: 20900, atk: 9.54, int: 2.0, tag: '미니 보스', boss: true }
+    ]
+  }
+];
+function dungeonCleared(slot) { return !!(S && S.dung && S.dung.done && S.dung.done[slot]); }
+function dungeonAvailable(slot) {
+  var c = DUNG_CFG[slot];
+  return !!c && !!S && S.tier >= c.tier && !dungeonCleared(slot);
+}
+function dungeonChargeCount() {
+  var n = 0;
+  for (var i = 0; i < DUNG_CFG.length; i++) if (dungeonAvailable(i)) n++;
+  return n;
+}
+function dungeonRarityFor(slot) {
+  var c = DUNG_CFG[slot];
+  if (!c) return 'std';
+  return GEAR_RAR_ORDER[weightedIndex(c.gearRarW)];
+}
+/* reward: 1 gear scaled by tier (1차 일반~희귀 · 2차 희귀~에픽 · 3차 에픽~전설) */
+function rollDungeonGear(slot) {
+  var c = DUNG_CFG[slot];
+  if (!c || !S) return null;
+  var key = rollGearKeyByRarity(dungeonRarityFor(slot));
+  return grantGearKey(key);
+}
 /* v5.1 — 토템발굴 그림 풀: index 0 = 기존 절차적 고대 토템 유물 그림(drawTotemIllustration),
    index 1..6 = 새 일러스트 6종(DIG_ART, part3_dig_data.js). 새 퍼즐을 시작할 때마다
    직전 그림과 다른 그림을 골라 같은 그림이 연속으로 나오지 않는다. */
@@ -4395,13 +4498,29 @@ function useGearTicket() {
   autoEquipGearIfOn();
   return inst;
 }
-/* v5.4 — 보스토벌 승리 시 장비 드랍 (높은 단계 보스일수록 고등급) */
-function rollBossHuntGear(slot) {
-  var cfg = BOSS_HUNT[slot];
-  if (!cfg || !S) return null;
-  var ch = (cfg.gearChance === undefined) ? 1 : cfg.gearChance;
-  if (Math.random() >= ch) return null;
-  var key = rollGearKeyByRarity(GEAR_RAR_ORDER[weightedIndex(cfg.gearRarW)]);
+/* v5.6 — Lv.1부터 스테이지(일반·정예·보스)에서 랜덤 장비 드랍: 1랩부터 열린 장비칸을 바로 쓸 수 있게!
+   확률: 일반 7% · 정예 14% · 보스 25% / 등급은 챕터별 엄격 가중:
+     Ch.1–2 일반 90%+ · 희귀 8~10% · 에픽/전설 0% / Ch.3–4 일반·희귀 위주 + 에픽 ~5% · 전설 0%
+     Ch.5–6 일반·희귀·에픽 · 전설 0% / Ch.7–8 에픽 비중↑ + 아주 낮은 전설 확률.
+   토템 드랍은 그대로 2차 진화(S.tier >= 2)부터. */
+var GEAR_DROP_CHANCE = { mob: 0.07, elite: 0.14, boss: 0.25 };
+var GEAR_DROP_W = [
+  [92, 8, 0, 0],    /* Ch.1 — 일반 92% · 희귀 8% (에픽/전설 0%) */
+  [90, 10, 0, 0],   /* Ch.2 — 일반 90% · 희귀 10% (에픽/전설 0%) */
+  [70, 25, 5, 0],   /* Ch.3 — 에픽 5% · 전설 0% */
+  [55, 40, 5, 0],   /* Ch.4 — 에픽 5% · 전설 0% */
+  [40, 42, 18, 0],  /* Ch.5 — 에픽 18% · 전설 0% */
+  [28, 42, 30, 0],  /* Ch.6 — 에픽 30% · 전설 0% */
+  [18, 38, 40, 4],  /* Ch.7 — 전설 4% */
+  [8, 30, 54, 8]    /* Ch.8 — 전설 8% */
+];
+function rollStageGearDrop(chapter, kind) {
+  if (!S) return null;
+  var ch = clamp(chapter | 0, 1, GEAR_DROP_W.length);
+  var chance = GEAR_DROP_CHANCE[kind] || 0;
+  if (chance <= 0 || Math.random() >= chance) return null;
+  var rar = GEAR_RAR_ORDER[weightedIndex(GEAR_DROP_W[ch - 1])];
+  var key = rollGearKeyByRarity(rar);
   return grantGearKey(key);
 }
 function useElementTicket(grade) {
@@ -4757,7 +4876,7 @@ var CROSS_EVENTS = [
 ];
 /* v3.9 — crossroads gamble setbacks are light next-chapter debuffs instead of heart loss,
    so a bad roll never triggers a (risk-free) defeat/revive. Any negative mod = debuff. */
-var BUFF_MOD_LABEL = { atkPct: '공격력', asPct: '공격속도', crit: '치명타 확률', dmgRed: '받는 피해', skillDmg: '스킬 피해', def: '방어력', mpRegenPct: 'MP 회복', hearts: '하트' };
+var BUFF_MOD_LABEL = { atkPct: '공격력', asPct: '공격속도', crit: '치명타 확률', critMult: '치명타 피해', dmgRed: '받는 피해', skillDmg: '스킬 피해', def: '방어력', mpRegenPct: 'MP 회복', hearts: '하트', lifesteal: '흡혈' };
 function buffIsDebuff(mods) {
   if (!mods) return false;
   for (var k in mods) if (typeof mods[k] === 'number' && mods[k] < 0) return true;
@@ -4769,6 +4888,7 @@ function buffSummary(mods) {
   for (k in mods) {
     v = mods[k];
     if (typeof v !== 'number' || !v) continue;
+    if (k === 'lifesteal') { out.push('흡혈'); continue; }
     lab = BUFF_MOD_LABEL[k] || k;
     if (k === 'dmgRed') txt = (v > 0 ? '-' : '+') + Math.round(Math.abs(v) * 100) + '%';
     else if (k === 'def' || k === 'hearts') txt = (v > 0 ? '+' : '') + Math.round(v);
@@ -4904,18 +5024,19 @@ G.__SR_CORE__ = {
   TOTEM_UNLOCK_TIER: TOTEM_UNLOCK_TIER, totemUnlocked: totemUnlocked,
   makeGearInst: makeGearInst, findGear: findGear, equippedGearList: equippedGearList, gearBagSorted: gearBagSorted,
   autoEquipGearBest: autoEquipGearBest, autoEquipGearIfOn: autoEquipGearIfOn, equipGear: equipGear, unequipGear: unequipGear, sellGear: sellGear,
-  grantGearKey: grantGearKey, rollGearKeyByRarity: rollGearKeyByRarity, rollGearDrop: rollGearDrop, rollBossHuntGear: rollBossHuntGear,
+  grantGearKey: grantGearKey, rollGearKeyByRarity: rollGearKeyByRarity, rollGearDrop: rollGearDrop, rollStageGearDrop: rollStageGearDrop, GEAR_DROP_CHANCE: GEAR_DROP_CHANCE, GEAR_DROP_W: GEAR_DROP_W,
   GEAR_SHOP_N: GEAR_SHOP_N, GEAR_SHOP_W: GEAR_SHOP_W, GEAR_TICKET_RAR_W: GEAR_TICKET_RAR_W, genShopGearStock: genShopGearStock, buyShopGear: buyShopGear, useGearTicket: useGearTicket,
   BASE_MP: BASE_MP, MP_PER_TIER: MP_PER_TIER, MP_REGEN_TIME: MP_REGEN_TIME, MP_AUTO_GAIN: MP_AUTO_GAIN, MP_TAP_GAIN: MP_TAP_GAIN, MP_CLEAR_GAIN: MP_CLEAR_GAIN, STAGE_REST_HEAL: STAGE_REST_HEAL, STAGE_REST_MP_PCT: STAGE_REST_MP_PCT, STAGE_REST_SKILL_PCT: STAGE_REST_SKILL_PCT, STAGE_REST_ATK_PCT: STAGE_REST_ATK_PCT,
   TAP_CD: TAP_CD, TAP_CD_MIN: TAP_CD_MIN, tapCooldownFor: tapCooldownFor, REST_GUARD_MS: REST_GUARD_MS, CROSS_GUARD_MS: CROSS_GUARD_MS, TIER_RATE_LINE: TIER_RATE_LINE, goldRewardFor: goldRewardFor, ELITE_ATK_MULT: ELITE_ATK_MULT, tapCooldownFor: tapCooldownFor,
   SET_CHANCE_MOB: SET_CHANCE_MOB, SET_CHANCE_BOSS: SET_CHANCE_BOSS, autoEquipIfOn: autoEquipIfOn, setAutoEquip: setAutoEquip, setCombatSfx: setCombatSfx, SETTINGS: SETTINGS,
   TOTEM_PRICE: TOTEM_PRICE, SET_PRICE_MULT: SET_PRICE_MULT, SHOP_REFRESH_COST: SHOP_REFRESH_COST, SHOP_RAR_W: SHOP_RAR_W,
-  BOSS_HUNT: BOSS_HUNT, EXCAV_CFG: EXCAV_CFG, GACHA_REWARDS: GACHA_REWARDS, GACHA_FREE_ON_UNLOCK: GACHA_FREE_ON_UNLOCK,
+  BOSS_HUNT: BOSS_HUNT, EXCAV_CFG: EXCAV_CFG, DUNG_CFG: DUNG_CFG, DUNG_WAVE_COUNT: DUNG_WAVE_COUNT,
+  GACHA_REWARDS: GACHA_REWARDS, GACHA_FREE_ON_UNLOCK: GACHA_FREE_ON_UNLOCK,
   GACHA_COST_BASE: GACHA_COST_BASE, GACHA_COST_STEP: GACHA_COST_STEP, GACHA_COST_CAP: GACHA_COST_CAP, GACHA_GOLD_MIN: GACHA_GOLD_MIN, GACHA_GOLD_MAX: GACHA_GOLD_MAX,
   LS_HEAL_CAP_NORMAL: LS_HEAL_CAP_NORMAL, LS_HEAL_CAP_SKILL: LS_HEAL_CAP_SKILL, LS_PASSIVE_CD: LS_PASSIVE_CD, LS_PASSIVE_CAP: LS_PASSIVE_CAP,
   TICKET_SELL: TICKET_SELL, ELEMENT_TICKET: ELEMENT_TICKET, TOTEM_TICKET_RAR_W: TOTEM_TICKET_RAR_W,
   POTION_ORDER: POTION_ORDER, POTIONS: POTIONS, POTION_CD: POTION_CD, POTION_STAGE_CAP: POTION_STAGE_CAP, buyPotion: buyPotion,
-  DEBUFFS: DEBUFFS, DEBUFF_ORDER: DEBUFF_ORDER, DEBUFF_TELEGRAPH: DEBUFF_TELEGRAPH, debuffCfgFor: debuffCfgFor, DEBUFF_THEME_BY_SPRITE: DEBUFF_THEME_BY_SPRITE,
+  DEBUFFS: DEBUFFS, DEBUFF_ORDER: DEBUFF_ORDER, DEBUFF_TELEGRAPH: DEBUFF_TELEGRAPH, DEBUFF_CLEANSE_TIP: DEBUFF_CLEANSE_TIP, debuffPillText: debuffPillText, debuffEffectText: debuffEffectText, debuffCfgFor: debuffCfgFor, DEBUFF_THEME_BY_SPRITE: DEBUFF_THEME_BY_SPRITE,
   GACHA_POTION_PACK_N: GACHA_POTION_PACK_N, GACHA_POTION_OVERFLOW_GOLD: GACHA_POTION_OVERFLOW_GOLD, grantPotionPack: grantPotionPack,
   skillSlotFor: skillSlotFor, skillLockLabel: skillLockLabel, tierSkillIndex: tierSkillIndex, tierSkill: tierSkill,
   nodeInfo: nodeInfo, xpNeed: xpNeed, computeStats: computeStats, STAGES_PER_CHAPTER: STAGES_PER_CHAPTER, CHAPTER_COUNT: CHAPTER_COUNT, FINAL_NODE: FINAL_NODE, NODE_END: NODE_END,
@@ -4926,6 +5047,7 @@ G.__SR_CORE__ = {
   mitigatedDamage: mitigatedDamage, totemName: totemName, totemStat: totemStat, heartTotemStats: heartTotemStats, totemPrice: totemPrice, totemSellPrice: totemSellPrice,
   equipValueOf: equipValueOf, totemScore: totemScore, findTotem: findTotem,
   bossHuntAvailable: bossHuntAvailable, bossHuntChargeCount: bossHuntChargeCount,
+  dungeonCleared: dungeonCleared, dungeonAvailable: dungeonAvailable, dungeonChargeCount: dungeonChargeCount, dungeonRarityFor: dungeonRarityFor, rollDungeonGear: rollDungeonGear,
   excavAvailable: excavAvailable, excavTap: excavTap, excavSolvedCount: excavSolvedCount, excavSolvedByOrder: excavSolvedByOrder, excavShuffle: excavShuffle, excavAbandon: excavAbandon, startExcav: startExcav,
   DIG_ART_COUNT: DIG_ART_COUNT, DIG_ART_NAMES: DIG_ART_NAMES, pickDigArt: pickDigArt,
   gachaCost: gachaCost, rollGachaReward: rollGachaReward, rollElementByGrade: rollElementByGrade, gachaPull: gachaPull,
@@ -5109,6 +5231,8 @@ var B = {
   evoQueue: [], shakeT: 0, shakeDur: 0.2, shakeMag: 0, hintHidden: false,
   holdVisual: null,
   buffs: [], waves: [],
+  /* v5.6 — 🗡️ 장비 던전: { slot, wave, total } while inside the dungeon, null otherwise */
+  dung: null,
   spirit: { lunge: 0, hurt: 0, happy: 0 }
 };
 /* v4.1 — evolution spoiler guard. When a stage clear (or a crossroads XP reward) queues an
@@ -5259,6 +5383,9 @@ function iconShopNav() { return ico('<path d="M5 8.5h14l1.2 10.2a1.8 1.8 0 0 1-1
 function iconBossNav() { return ico('<path d="M12 2.8 20 6.2v6c0 4.6-3.2 7.8-8 9.2-4.8-1.4-8-4.6-8-9.2v-6z" fill="currentColor"/><path d="M8.4 10.6h7.2M12 7.8v6.4" stroke="rgba(20,20,50,.55)" stroke-width="2.1" stroke-linecap="round"/>'); }
 function iconExcavNav() { return ico('<path d="M4 20 14.2 9.8" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M12.4 4.6c3-.4 6 1 7 4-2.4-.4-4.6.2-6.4 1.8z" fill="currentColor"/><path d="M7 12.5 11.5 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'); }
 function iconGachaNav() { return ico('<path d="M12 2.6c1 5.4 3 7.4 8.4 8.4-5.4 1-7.4 3-8.4 8.4-1-5.4-3-7.4-8.4-8.4 5.4-1 7.4-3 8.4-8.4z" fill="currentColor"/><circle cx="18.6" cy="17.6" r="2" fill="currentColor"/><circle cx="6" cy="18.2" r="1.4" fill="currentColor"/>'); }
+/* v5.6 — 🗡️ 장비 던전 (sword) + 도움말 (?) icons */
+function iconDungNav() { return ico('<path d="M19.4 4.6 9.2 14.8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M19.4 4.6l-.7 3.2-2.5.7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M6.4 11.6 12.4 17.6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M7.6 16.4 4 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="4" cy="20" r="1.5" fill="currentColor"/>'); }
+function iconHelpNav() { return ico('<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9.3 9.5a2.8 2.8 0 1 1 4.2 2.4c-.9.5-1.5 1.1-1.5 2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="12" cy="17.1" r="1.35" fill="currentColor"/>'); }
 function iconTotemType(type) {
   if (type === 'atk') return ico('<path d="M12 2.2c1 5.4 3 7.4 8.6 8.6-5.6 1.2-7.6 3.2-8.6 8.6-1-5.4-3-7.4-8.6-8.6C8.9 9.6 10.9 7.6 12 2.2z" fill="currentColor"/>');
   if (type === 'def') return ico('<path d="M12 2.6 20 5.5v6.2c0 4.6-3.2 8-8 9.8-4.8-1.8-8-5.2-8-9.8V5.5z" fill="currentColor"/>');
@@ -5492,6 +5619,7 @@ function bgmTrackFor() {
   if (bgmVisible('birthOverlay')) return 'forest';
   if (bgmVisible('cutOverlay') || bgmVisible('endingOverlay')) return 'ending';
   if (B.phase === 'victory') return 'ending';
+  if (B.dung) return B.dung.wave >= 2 ? 'boss' : 'battle';
   if (typeof H !== 'undefined' && H && H.active && !H.ended && bgmVisible('huntOverlay')) return 'battle';
   if (S.finished && S.node >= NODE_END) return 'ending';
   /* v4.4 — evolution prelude comic + level-up evolution cutscene: play the tier's own cue
@@ -5928,6 +6056,140 @@ function beginFight() {
   if (el.readyPrompt) el.readyPrompt.hidden = true;
   return true;
 }
+
+/* =======================================================================
+   v5.6 — 🗡️ 장비 던전 (Equipment Dungeon) — 3-wave mini dungeon on the clean
+   battle stage: 던전 1-1 쫄몹 → 던전 1-2 쫄몹 → 던전 1-3 미니 보스.
+   One run per evolution tier (1차 · 2차 · 3차); defeat keeps the entry.
+   ======================================================================= */
+var dungExitArmed = false;
+function makeDungEnemy(w) {
+  return {
+    name: w.name, sprite: w.sprite || '', shape: w.shape, colors: w.colors, size: w.size, crown: !!w.crown, final: false,
+    tag: w.tag || '', hp: w.hp, maxHp: w.hp, atk: w.atk, int: w.int, atkTimer: w.int,
+    hitFlash: 0, lunge: 0, knock: 0, dying: 0, enter: 0, phase: Math.random() * 6, enraged: false, x: 0, y: 0, r: 0,
+    boss: !!w.boss, debuffCfg: null, debuffTimer: 0, castT: 0, castKey: '', debuffIdx: 0
+  };
+}
+function setDungeonExitVisible(on) {
+  if (!el.dungExit) return;
+  el.dungExit.hidden = !on;
+  el.dungExit.classList.remove('armed');
+  el.dungExit.textContent = '✕';
+  el.dungExit.setAttribute('aria-label', '던전 나가기');
+  dungExitArmed = false;
+}
+function startDungeonWave(slot, wave) {
+  var cfg = DUNG_CFG[slot], w = cfg && cfg.waves[wave];
+  if (!w) return false;
+  ensureLayout();
+  clearHoldVisual();
+  if (el.skillBar) { el.skillBar.style.display = ''; el.skillBar.classList.remove('rest-suppressed'); }
+  if (el.potionBar) { el.potionBar.style.display = ''; el.potionBar.classList.remove('rest-suppressed'); }
+  if (typeof leaveVictoryStageUI === 'function') leaveVictoryStageUI();
+  FX.parts.length = 0; FX.texts.length = 0; FX.shots.length = 0; FX.rings.length = 0; FX.lines.length = 0; FX.slashes.length = 0;
+  B.dung = { slot: slot, wave: wave, total: cfg.waves.length };
+  if (typeof speech !== 'undefined') { speech.text = ''; speech.t = 0; }
+  if (typeof speechCache !== 'undefined') speechCache = '';
+  if (el.speechBar) { el.speechBar.hidden = true; el.speechBar.classList.remove('show'); }
+  B.node = S.node;
+  B.info = { node: S.node, kind: 'dung', chapter: cfg.tier, stage: wave, theme: cfg.theme, xp: 0, chapterName: cfg.name, dungSlot: slot, dungWave: wave };
+  B.enemy = makeDungEnemy(w);
+  B.phase = 'intro'; B.phaseT = 0.7; B.autoT = 0; B.tapCd = 0; B.cds = [0, 0, 0, 0];
+  layoutKey = '';
+  if (el.readyPrompt) el.readyPrompt.hidden = true;
+  B.dot = null; B.dotTick = 0; B.hasteT = 0; B.hastePct = 0; B.enemyHitT = 0; B.pending.length = 0; B.dmgDealt = 0; B.buffs.length = 0;
+  B.lsPool = 0; B.passiveLsCd = 0;
+  B.potCd = 0; B.potUsed = 0; B.debuffs = {}; B.enemyWeak = null;
+  B.waves = [];
+  B.spirit.lunge = 0; B.spirit.hurt = 0; B.spirit.happy = 0;
+  if (S) { var st0 = battleStats(); S.mp = clamp(S.mp, 0, st0.maxMp); }
+  ensureLayout();
+  showBanner('던전 1-' + (wave + 1), w.name + (w.tag === '미니 보스' ? ' · 미니 보스' : ''));
+  ehpCache = '';
+  setDungeonExitVisible(true);
+  renderSkillBar(); renderPotionBar(); updateHud(); updateEnemyBar(true);
+  if (el.enemyBar) el.enemyBar.hidden = false;
+  if (el.tapHint) el.tapHint.style.opacity = B.hintHidden ? '0' : '1';
+  return true;
+}
+function dungeonStart(slot) {
+  if (B.dung) return false;
+  if (!dungeonAvailable(slot)) return false;
+  var st = computeStats();
+  S.hp = st.maxHp; S.mp = st.maxMp;
+  saveState();
+  if (el.challengeSheet) el.challengeSheet.hidden = true;
+  recomputePaused();
+  return startDungeonWave(slot, 0);
+}
+/* final-dungeon defeat: grant gold + tier-scaled gear, mark the tier as cleared */
+function killDungeonEnemy() {
+  var d = B.dung; if (!d) return;
+  var cfg = DUNG_CFG[d.slot], e = B.enemy;
+  if (B.phase !== 'fight' || !e) return;
+  B.pending.length = 0; B.dot = null; B.enemyHitT = 0; B.debuffs = {}; B.enemyWeak = null;
+  e.hp = 0; e.dying = 1;
+  burst(e.x, e.y, e.colors.b, 22, 1.7, 5.5);
+  burst(e.x, e.y, e.colors.a, 12, 1.3, 4);
+  ring(e.x, e.y, e.colors.a, e.r * 0.5, e.r * 2.4, 0.45, 4);
+  shake(7, 0.3);
+  S.kills += 1;
+  var last = d.wave >= cfg.waves.length - 1;
+  if (!last) {
+    sfx('clear');
+    addText(e.x, e.y - e.r - 14, '처치!', '#ffe27a', 20);
+    var stc = battleStats();
+    var c = (d.wave === 1) ? HEART_PICKUP_ELITE : HEART_PICKUP_MOB;
+    if (Math.random() < c && S.hp < stc.maxHp) healPlayer(10, true, false);
+    healPlayer(stc.stageHeal || STAGE_CLEAR_HEAL, false, true);
+    gainMp(MP_CLEAR_GAIN);
+    B.phase = 'clear'; B.phaseT = 0.95;
+    updateHud(); updateEnemyBar(true);
+    return;
+  }
+  /* 1-3 미니 보스 격파 — 보상 지급: 금화 + 차수별 등급 장비 1개 */
+  sfx('ultra');
+  addText(e.x, e.y - e.r - 14, '돌파!', '#ffe27a', 22);
+  var stK = battleStats();
+  var goldGain = Math.round(cfg.winGold * (1 + (stK.goldBonus || 0)));
+  S.gold = (S.gold || 0) + goldGain;
+  addText(e.x - 24, e.y - e.r - 60, '+' + goldGain + ' 금화', '#ffe27a', 13);
+  var gearInst = rollDungeonGear(d.slot);
+  var gd = gearInst ? GEAR_DEFS[gearInst.key] : null;
+  if (gd) addText(e.x + 24, e.y - e.r - 82, '장비 획득!', '#ffe27a', 14);
+  if (!S.dung) S.dung = { done: [false, false, false] };
+  S.dung.done[d.slot] = true;
+  S.retry = 0;
+  dungLast = { slot: d.slot, win: true, gold: goldGain, gearUid: gearInst ? gearInst.uid : 0 };
+  B.phase = 'clear'; B.phaseT = 1.15;
+  updateHud(); updateEnemyBar(true);
+}
+/* leave the dungeon (win or exit): restore full HP/MP and return to the adventure stage,
+   then reopen the challenge hub on the 장비 던전 view (shows the reward card after a win). */
+function finishDungeon(win) {
+  var d = B.dung; if (!d) return -1;
+  var slot = d.slot;
+  B.dung = null;
+  setDungeonExitVisible(false);
+  if (el.deathOverlay) el.deathOverlay.hidden = true;
+  if (typeof resetDeathOverlayText === 'function') resetDeathOverlayText();
+  if (!win) dungLast = null;
+  var st = computeStats();
+  S.hp = st.maxHp; S.mp = st.maxMp;
+  saveState();
+  if (typeof leaveVictoryStageUI === 'function') leaveVictoryStageUI();
+  if (S.node >= NODE_END || S.finished) { if (typeof enterVictoryStage === 'function') enterVictoryStage(); }
+  else startNode(S.node);
+  updateHud(); renderSkillBar(); renderPotionBar(); recomputePaused();
+  if (view === 'game' && S.started) openSheet('challengeSheet', 'dung');
+  return slot;
+}
+function exitDungeon() {
+  if (!B.dung) return false;
+  finishDungeon(false);
+  return true;
+}
 function autoAttack() {
   if (B.phase !== 'fight' || !B.enemy) return;
   var st = battleStats();
@@ -6269,6 +6531,7 @@ function nextWave() {
 
 function killEnemy() {
   if (B.phase !== 'fight') return;
+  if (B.dung) { killDungeonEnemy(); return; }
   var e = B.enemy, info = B.info;
   if (B.waves && B.waves.length) { nextWave(); return; }
   B.pending.length = 0; B.dot = null; B.enemyHitT = 0;
@@ -6313,6 +6576,17 @@ function killEnemy() {
       if (typeof showSpiritSpeech === 'function') showSpiritSpeech(spiritLine('thanks', S.element, info.chapter));
     }
   }
+  /* v5.6 — Lv.1부터 스테이지 랜덤 장비 드랍 (일반 12% · 정예 22% · 보스 35%, 챕터별 등급 가중) */
+  if (info.kind !== 'final' && typeof rollStageGearDrop === 'function') {
+    var stageGear = rollStageGearDrop(info.chapter, info.kind);
+    if (stageGear) {
+      var gEqNow = false;
+      if (S.gearEq) { for (var gq in S.gearEq) if (S.gearEq[gq] && S.gearEq[gq].uid === stageGear.uid) gEqNow = true; }
+      if (typeof showGearDropToast === 'function') showGearDropToast(stageGear, gEqNow);
+      addText(e.x + 22, e.y - e.r - 78, '장비 획득!', '#ffe27a', 14);
+      sfx('drop');
+    }
+  }
   var prevLv = S.level;
   /* v4.1 — capture the form BEFORE gainXp mutates S.tier/S.element, so the clear pause and
      the evolution cutscene's pre-reveal spin never spoil the evolved spirit */
@@ -6347,6 +6621,12 @@ function stageRestPending() {
   return !!(S && !S.finished && S.node > 0 && S.node < FINAL_NODE && (S.node % STAGES_PER_CHAPTER) !== 0);
 }
 function afterClear() {
+  if (B.dung) {
+    var dd = B.dung, dcfg = DUNG_CFG[dd.slot];
+    if (dcfg && dd.wave < dcfg.waves.length - 1) { startDungeonWave(dd.slot, dd.wave + 1); return; }
+    finishDungeon(true);
+    return;
+  }
   if (B.evoQueue && B.evoQueue.length) { beginEvolve(B.evoQueue.shift()); return; }
   /* v3.7 — defeating the final boss no longer jumps straight into the ending cutscene:
      enter the peaceful post-victory stage (정화된 성역) with the 👑 엔딩 보기 button. */
@@ -6389,6 +6669,18 @@ function playerDie() {
   B.phase = 'dead';
   B.debuffs = {}; B.enemyWeak = null; B.pending.length = 0;
   S.hp = 0;
+  /* v5.6 — 장비 던전 패배: 도전 기회는 그대로! 던전 전용 기절 안내를 띄운다 */
+  if (B.dung) {
+    if (typeof setDeathOverlayDungeon === 'function') setDeathOverlayDungeon();
+    if (L) burst(L.sp.x, L.sp.y, '#aab6ff', 16, 1.2, 3.5);
+    shake(9, 0.35);
+    sfx('death');
+    syncHearts(battleStats());
+    setTimeout(function () {
+      if (view === 'game' && B.phase === 'dead') { el.deathOverlay.hidden = false; recomputePaused(); }
+    }, 480);
+    return;
+  }
   S.deaths += 1;
   S.retry = 0;                       /* v3.1: no 의지 보정 buff — defeat restarts the chapter at X-1 */
   if (el.deathBuff) {
@@ -11733,12 +12025,10 @@ function huntEnd(win) {
   H.goldGain = win ? Math.round(cfg.winGold * (1 + (winSt.goldBonus || 0))) : 0;
   H.gearDrop = null;
   if (win) {
-    /* only a victory claims the Gold reward and spends the entry charge */
+    /* only a victory claims the Gold reward and spends the entry charge (v5.6: gold only — no gear drop) */
     S.gold = (S.gold || 0) + H.goldGain;
     S.bossClears[H.slot] = true;
     S.bossWins = (S.bossWins || 0) + 1;
-    /* v5.4 — 보스토벌 장비 드랍: 높은 단계 보스가 더 높은 등급을 떨어뜨린다 */
-    if (typeof rollBossHuntGear === 'function') H.gearDrop = rollBossHuntGear(H.slot);
     H.spirit.happy = 1;
     hfxBurst(H.boss.x, H.boss.y, H.boss.colors.b, 22);
     sfx('ultra');
@@ -11755,22 +12045,15 @@ function huntEnd(win) {
 function showHuntResult() {
   if (!el.huntResult) return;
   var win = H.result === 'win', cfg = H.cfg;
-  var gd = (win && H.gearDrop) ? GEAR_DEFS[H.gearDrop.key] : null;
-  var gearHtml = '';
-  if (gd) {
-    var grr = GEAR_RAR[gd.rarity];
-    gearHtml = '<div class="hr-gear" style="--gc:' + grr.color + '"><span class="gear-ico" style="color:' + grr.color + '">' + iconGearSlot(gd.slot) + '</span>' +
-      '<span>장비 획득 · <b style="color:' + grr.color + '">' + esc(gd.name) + '</b> <small>' + grr.label + ' · ' + esc(gearSlotName(gd.slot)) + '</small><br><span class="hr-gstat">' + esc(gearStatText(gd)) + '</span></span></div>';
-  }
   var html = '<div class="hunt-result-card">' +
     '<div class="hr-kicker">' + (win ? '사냥 성공!' : '사냥 실패…') + '</div>' +
     '<h3>' + esc(cfg.name) + (win ? ' 격파!' : '에게 당했다') + '</h3>' +
     (win ? '<div class="hr-gold">금화 +' + H.goldGain + '</div>' : '') +
-    gearHtml +
     '<p class="hr-sub">' +
-    (win ? (H.slot === 0 ? '첫 번째 보스토벌 기회를 멋지게 해냈어요! 기회 1회를 사용했어요.' : '최강의 3차 진화 보스를 쓰러뜨렸어요! 기회 1회를 사용했어요.') : '패배해도 도전 기회는 그대로 남아 있어요. 토템을 모으고 레벨을 올려 다시 도전해 보세요!') +
+    (win ? (H.slot === 0 ? '첫 번째 보스토벌 기회를 멋지게 해냈어요! 기회 1회를 사용해 금화를 받았어요.' : '최강의 3차 진화 보스를 쓰러뜨렸어요! 기회 1회를 사용해 금화를 받았어요.') : '패배해도 도전 기회는 그대로 남아 있어요. 토템을 모으고 레벨을 올려 다시 도전해 보세요!') +
     '<br>' + (win ? '남은 시간 ' + Math.max(0, H.timeLeft).toFixed(1) + '초 · 가한 피해 ' + fmtNum(H.dmgDealt) : '가한 피해 ' + fmtNum(H.dmgDealt) + ' · 기회 소모 없음') +
     '</p>' +
+    '<p class="hr-sub">보스토벌 보상은 <b>금화뿐</b>! 장비는 🗡️ 장비 던전과 스테이지 드랍에서 얻어요.</p>' +
     '<button class="mode-btn hr-btn" data-hact="close">도전으로 돌아가기</button>' +
     '</div>';
   el.huntResult.innerHTML = html;
@@ -11923,6 +12206,7 @@ function recomputePaused() {
   paused = !el.evolveOverlay.hidden || !el.deathOverlay.hidden || !el.endingOverlay.hidden ||
     !el.birthOverlay.hidden || !el.statusSheet.hidden || !el.totemSheet.hidden || !el.infoSheet.hidden || !el.menuSheet.hidden ||
     !el.challengeSheet.hidden || !el.shopSheet.hidden || !el.huntOverlay.hidden ||
+    !!(el.helpSheet && !el.helpSheet.hidden) ||
     !!((el.cutOverlay && !el.cutOverlay.hidden) || (el.crossOverlay && !el.crossOverlay.hidden) || (el.restOverlay && !el.restOverlay.hidden) ||
        (el.introOverlay && !el.introOverlay.hidden) || (el.evoPreludeOverlay && !el.evoPreludeOverlay.hidden));
 }
@@ -12020,8 +12304,16 @@ function updateHud() {
     el.xpText.textContent = 'XP ' + Math.floor(S.xp) + ' / ' + need;
   }
   var info = B.info || nodeInfo(Math.min(S.node, FINAL_NODE));
-  var chTxt = chapterText(info); if (hudC.chapter !== chTxt) { hudC.chapter = chTxt; el.chapterLabel.textContent = chTxt; }
-  var stTxt = stageText(info); if (hudC.stage !== stTxt) { hudC.stage = stTxt; el.stageLabel.textContent = stTxt; }
+  var chTxt, stTxt;
+  if (B.dung && typeof DUNG_CFG !== 'undefined' && DUNG_CFG[B.dung.slot]) {
+    /* v5.6 — 🗡️ 장비 던전 HUD: 1차 장비 던전 · 던전 1-1 / 1-2 / 1-3 */
+    chTxt = '🗡️ ' + DUNG_CFG[B.dung.slot].name;
+    stTxt = '던전 1-' + (B.dung.wave + 1);
+  } else {
+    chTxt = chapterText(info); stTxt = stageText(info);
+  }
+  if (hudC.chapter !== chTxt) { hudC.chapter = chTxt; el.chapterLabel.textContent = chTxt; }
+  if (hudC.stage !== stTxt) { hudC.stage = stTxt; el.stageLabel.textContent = stTxt; }
   var bagTxt = String((S.gearBag || []).length); if (hudC.bag !== bagTxt) { hudC.bag = bagTxt; el.bagCount.textContent = bagTxt; }   /* v5.5 — ⚔️ 장비 button badge = gear bag count */
   var goldTxt = '금화 ' + (S.gold || 0); if (el.goldChip && hudC.gold !== goldTxt) { hudC.gold = goldTxt; el.goldChip.textContent = goldTxt; }
 }
@@ -12067,6 +12359,18 @@ function showDropToast(t, equipped) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function () { el.dropToast.classList.remove('show'); }, 2600);
 }
+/* v5.6 — 스테이지 클리어 시 랜덤 장비 드랍 알림 (토템 알림과 같은 형태의 반짝 토스트) */
+function showGearDropToast(inst, equipped) {
+  var d = inst ? GEAR_DEFS[inst.key] : null;
+  if (!d || !el.dropToast) return;
+  var rr = GEAR_RAR[d.rarity], sd = d.set ? GEAR_SETS[d.set] : null;
+  el.dropToast.innerHTML = '<span class="t-ico" style="color:' + rr.color + '">' + iconGearSlot(d.slot) + '</span>' +
+    '<span class="t-main"><span class="t-name" style="color:' + rr.color + '">장비 획득 · ' + esc(d.name) + '</span><br>' +
+    '<span class="t-sub">' + rr.label + ' · ' + esc(gearSlotName(d.slot)) + ' · ' + esc(gearStatText(d)) + (sd ? ' · ' + sd.icon + ' ' + esc(sd.tag) + ' 세트' : '') + (equipped ? ' · 자동 장착!' : ' · 장비 가방에 보관') + '</span></span>';
+  el.dropToast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.dropToast.classList.remove('show'); }, 3000);
+}
 
 /* ------------------------------------------------------ active buff chips */
 var buffCache = '';
@@ -12089,14 +12393,18 @@ function updateBuffRow() {
   if (!b.length && !dkeys.length && !cb) { el.buffRow.innerHTML = ''; el.buffRow.hidden = true; return; }
   el.buffRow.hidden = false;
   var h = '';
-  /* v5.2 — enemy debuffs on the spirit come first as red/purple pills with remaining seconds */
+  /* v5.2 — enemy debuffs on the spirit come first as red/purple pills with remaining seconds
+     v5.6 — 버프·디버프 모두 이름 옆에 효과를 바로 붙여 한눈에 읽히게: 🔥 맹독(-1HP/s) 4초 · 🌀 침식(공-20%) 5초 · 공+35% 등 */
   for (i = 0; i < dkeys.length; i++) {
     var dk = dkeys[i], dd = db[dk], D = DEBUFFS[dk];
     if (!dd || dd.t <= 0 || !D) continue;
-    h += '<span class="buff-chip enemy-debuff db-' + dk + '" data-debuff="' + dk + '">' + D.icon + ' ' + esc(D.short) + ' <b>' + Math.ceil(dd.t) + '초</b></span>';
+    h += '<span class="buff-chip enemy-debuff db-' + dk + '" data-debuff="' + dk + '" title="' + esc(D.name) + ' — ' + esc(debuffEffectText(dk, dd)) + ' · ' + DEBUFF_CLEANSE_TIP + '">' + debuffPillText(dk, dd) + '</span>';
   }
   if (cb) h += '<span class="buff-chip ch-buff' + (buffIsDebuff(cb.mods) ? ' debuff' : '') + '" title="숲의 갈림길">' + (buffIsDebuff(cb.mods) ? '💧 ' : '✨ ') + esc(cb.name) + ' <b>' + esc(buffSummary(cb.mods)) + '</b></span>';
-  for (i = 0; i < b.length; i++) h += '<span class="buff-chip">' + esc(b[i].name) + ' <b>' + Math.ceil(b[i].t) + '초</b></span>';
+  for (i = 0; i < b.length; i++) {
+    var bfx = buffSummary(b[i].mods);
+    h += '<span class="buff-chip">' + esc(b[i].name) + (bfx ? ' ' + esc(bfx) : '') + ' · <b>' + Math.ceil(b[i].t) + '초</b></span>';
+  }
   el.buffRow.innerHTML = h;
 }
 
@@ -12340,7 +12648,8 @@ function openSheet(id, arg) {
   else if (id === 'menuSheet') { menuResetArmed = false; renderMenuSheet(); }
   else if (id === 'challengeSheet') { chalView = arg || 'menu'; chalHelp = null; if (chalView === 'excav') excavDropArmed = false; renderChallengeSheet(); }
   else if (id === 'shopSheet') { shopFlash = ''; elTicketArmed = ''; hideTicketPick(); ensureShopStock(); renderShopSheet(); }
-  if (el[id] && (id === 'menuSheet' || id === 'infoSheet' || id === 'totemSheet' || id === 'statusSheet' || id === 'challengeSheet' || id === 'shopSheet')) el[id].hidden = false;
+  else if (id === 'helpSheet') { if (el.helpBody) el.helpBody.innerHTML = renderHelp(); }
+  if (el[id] && (id === 'menuSheet' || id === 'infoSheet' || id === 'totemSheet' || id === 'statusSheet' || id === 'challengeSheet' || id === 'shopSheet' || id === 'helpSheet')) el[id].hidden = false;
   recomputePaused();
 }
 function closeSheet(id) {
@@ -12348,7 +12657,7 @@ function closeSheet(id) {
   el[id].hidden = true;
   if (id === 'menuSheet') menuResetArmed = false;
   if (id === 'shopSheet') { elTicketArmed = ''; hideTicketPick(); }
-  if (id === 'challengeSheet') { chalView = 'menu'; chalHelp = null; gachaLast = null; gearLast = null; excavDropArmed = false; }
+  if (id === 'challengeSheet') { chalView = 'menu'; chalHelp = null; gachaLast = null; gearLast = null; dungLast = null; excavDropArmed = false; }
   recomputePaused();
   updateHud();
 }
@@ -12359,13 +12668,14 @@ function closeSheet(id) {
    (visibility:hidden + pointer-events:none) so the stage height never changes. */
 function canOpenBottomSheet() {
   if (view !== 'game') return false;
+  if (B.dung) return false;   /* v5.6 — inside the 장비 던전 the only exit is its ✕ button (two-tap) */
   /* v4.1 — no menus during the short clear pause that leads into an evolution cutscene */
   if (B.phase === 'clear' && B.evoQueue && B.evoQueue.length) return false;
   if (!paused) return true;
   if (!el.restOverlay || el.restOverlay.hidden) return false;
   return el.evolveOverlay.hidden && el.deathOverlay.hidden && el.endingOverlay.hidden && el.birthOverlay.hidden &&
     el.statusSheet.hidden && el.totemSheet.hidden && el.infoSheet.hidden && el.menuSheet.hidden &&
-    el.challengeSheet.hidden && el.shopSheet.hidden && el.huntOverlay.hidden &&
+    el.challengeSheet.hidden && el.shopSheet.hidden && el.huntOverlay.hidden && (el.helpSheet ? el.helpSheet.hidden : true) &&
     (!el.cutOverlay || el.cutOverlay.hidden) && (!el.crossOverlay || el.crossOverlay.hidden) &&
     (!el.evoPreludeOverlay || el.evoPreludeOverlay.hidden);
 }
@@ -12429,12 +12739,12 @@ function gearSheetHTML() {
     }
   }
   h += '</div>';
-  h += '<div class="note-line">장비는 <b>보스토벌 · 토템발굴 · 상점 · 가챠(장비 획득권)</b>에서 얻어요. 정령의 외형은 바뀌지 않고 능력치만 강해져요!</div>';
+  h += '<div class="note-line">장비는 <b>스테이지 랜덤 드랍(Lv.1부터) · 🗡️ 장비 던전 · 토템발굴 · 상점 · 가챠(장비 획득권)</b>에서 얻어요. 정령의 외형은 바뀌지 않고 능력치만 강해져요!</div>';
   h += '<div class="sec-title"><span>장신구 2세트 시너지</span><span>목걸이 + 귀걸이 같은 시리즈</span></div>';
   h += gearSetRowsHTML(geq);
   h += '<div class="sec-title"><span>장비 가방</span><span>' + S.gearBag.length + '개</span></div>';
   if (!S.gearBag.length) {
-    h += '<div class="empty-box">보관 중인 장비가 없어요.<br>보스토벌 · 토템발굴 · 상점 · 가챠에서 장비를 모아 보세요!</div>';
+    h += '<div class="empty-box">보관 중인 장비가 없어요.<br>스테이지 랜덤 드랍 · 장비 던전 · 토템발굴 · 상점 · 가챠에서 장비를 모아 보세요!</div>';
   } else {
     var bag = gearBagSorted();
     for (i = 0; i < bag.length; i++) {
@@ -12546,15 +12856,31 @@ function onTotemAction(ev) {
 }
 
 /* =======================================================================
-   v3 — CHALLENGE (도전): 보스토벌 · 토템발굴 · 가챠
+   v3 — CHALLENGE (도전): 장비 던전 · 보스토벌 · 토템발굴 · 가챠
    ======================================================================= */
 var chalView = 'menu';
 var gachaLast = null;
 var gearLast = null;
+var dungLast = null;   /* v5.6 — 마지막 장비 던전 돌파 보상 { slot, win, gold, gearUid } */
 var excavDropArmed = false;
 var chalHelp = null;
 var chalHelpFrom = 'menu';
+/* v5.6 — 상태이상(디버프) 안내 문구는 HUD 알약에 바로 표시된다: 🔥 맹독(-1HP/s) 4초 · 🌀 침식(공-20%) 5초 · ❄️ 둔화(공속-25%) 5초 · 🪨 파쇄(피해+20%) 5초 (별도 도움말 목록 없음) */
 var CHALLENGE_HELP = {
+  dung: {
+    title: '장비 던전 도움말', ico: '🗡️', color: '#9fe8c0', showDebuffs: true,
+    how: [
+      '<b>던전 1-1 쫄몹 → 던전 1-2 쫄몹 → 던전 1-3 미니 보스</b> 3연전을 차례로 격파하는 미니 던전이에요. 일반 스테이지처럼 자동 공격·터치·스킬·전투 물약을 모두 사용해요.',
+      '진화 차수마다 던전이 하나씩 열려요: <b>1차 장비 던전</b>(Lv.5~8) · <b>2차 장비 던전</b>(Lv.10~13) · <b>3차 장비 던전</b>(Lv.15~18). 각 던전은 <b>여정당 1회</b> 돌파할 수 있어요.',
+      '미니 보스를 쓰러뜨리면 <b>금화</b>와 <b>차수에 맞는 장비 1개</b>를 받아요. 1차는 일반~희귀, 2차는 희귀~에픽, 3차는 에픽~전설 장비!'
+    ],
+    rules: [
+      '<b>패배하거나 언제든 ✕로 나가도 도전 기회는 그대로</b>예요. 돌파해야 기회 1회를 사용하고 보상을 받아요.',
+      '1-1·1-2 쫄몹을 처치하면 다음 웨이브로 넘어가고, 하트·MP는 이어져요 (스테이지처럼 웨이브 클리어 회복은 있어요).',
+      '차수가 높을수록 던전도 훨씬 강해요. 장비·스킬·물약을 챙기고, 힘들면 레벨을 올려 다시 도전하세요!'
+    ],
+    rewards: '보상: 1차 <b>금화 ' + DUNG_CFG[0].winGold + ' + 일반~희귀 장비 1개</b> · 2차 <b>금화 ' + DUNG_CFG[1].winGold + ' + 희귀~에픽 장비 1개</b> · 3차 <b>금화 ' + DUNG_CFG[2].winGold + ' + 에픽~전설 장비 1개</b>'
+  },
   boss: {
     title: '보스토벌 도움말', ico: '🛡️', color: '#ff9fb1',
     how: [
@@ -12565,10 +12891,11 @@ var CHALLENGE_HELP = {
     rules: [
       '여정당 2번 도전: 1차 진화(Lv.5) 보스 1회 · 3차 진화(Lv.16) 보스 1회. 3차 진화 보스는 체력과 공격력이 훨씬 강해요.',
       '<b>패배하거나 포기해도 기회는 그대로</b>예요. 승리해야 기회 1회를 사용하고 금화를 받아요.',
+      '보스토벌 보상은 <b>금화만</b>! 장비는 🗡️ 장비 던전·스테이지 드랍·토템발굴·상점·가챠에서 모아요.',
       '보스토벌에서는 재도전 보정(의지 보정)이 적용되지 않아요. 토템·레벨·속성으로 힘을 키워 도전하세요!',
       '약점은 잠깐 나타났다 사라져요. 보스의 공격은 하트를 깎으니 방어·회복·지연 스킬도 챙기면 든든해요.'
     ],
-    rewards: '승리 보상: 협곡의 폭군 <b>금화 ' + BOSS_HUNT[0].winGold + '개</b> · 심연의 군주 <b>금화 ' + BOSS_HUNT[1].winGold + '개</b> — 금화는 상점과 가챠에서 큰 힘이 돼요!'
+    rewards: '승리 보상: 협곡의 폭군 <b>금화 ' + BOSS_HUNT[0].winGold + '개</b> · 심연의 군주 <b>금화 ' + BOSS_HUNT[1].winGold + '개</b> — 보스토벌은 <b>금화만</b>! 장비는 🗡️ 장비 던전과 스테이지 드랍에서 얻어요!'
   },
   excav: {
     title: '토템발굴 도움말', ico: '⛏️', color: '#ffe08a',
@@ -12620,10 +12947,11 @@ function renderChallengeSheet() {
   else if (chalHelp) { h = renderChallengeHelp(chalHelp); head = CHALLENGE_HELP[chalHelp].title; }
   else {
     if (chalView === 'menu') h = renderChallengeMenu();
+    else if (chalView === 'dung') h = renderChallengeDung();
     else if (chalView === 'boss') h = renderChallengeBoss();
     else if (chalView === 'excav') h = renderChallengeExcav();
     else h = renderChallengeGacha();
-    head = chalView === 'menu' ? '도전' : (chalView === 'boss' ? '보스토벌' : chalView === 'excav' ? '토템발굴' : '가챠');
+    head = chalView === 'menu' ? '도전' : (chalView === 'dung' ? '장비 던전' : chalView === 'boss' ? '보스토벌' : chalView === 'excav' ? '토템발굴' : '가챠');
   }
   el.challengeBody.innerHTML = h;
   el.challengeHead.textContent = head;
@@ -12667,6 +12995,8 @@ function renderGachaOdds() {
 }
 function renderChallengeMenu() {
   var i, h = '';
+  var dungLeft = dungeonChargeCount();
+  var dungLocked = S.tier < DUNG_CFG[0].tier;
   var bossLeft = bossHuntChargeCount();
   var bossLocked = S.tier < BOSS_HUNT[0].tier;
   var exLeft = 0;
@@ -12676,6 +13006,13 @@ function renderChallengeMenu() {
   var gachaLocked = S.tier < 2;
   h += '<div class="chal-goldline"><span>보유 금화</span><b>금화 ' + (S.gold || 0) + '</b></div>';
   h += '<div class="chal-stack">';
+  /* v5.6 — 🗡️ 장비 던전 (1차·2차·3차 진화, 각 1회 도전) */
+  h += '<button class="chal-btn dung' + (dungLocked ? ' locked' : '') + '" data-cact="view:dung">' +
+    '<span class="chal-ico">' + iconDungNav() + '</span>' +
+    '<span class="chal-main"><span class="chal-title">장비 던전</span>' +
+    '<span class="chal-sub">' + (dungLocked ? '🔒 1차 진화(Lv.5) 후 해금 · 3연전을 뚫고 차수별 장비 획득!' : '던전 1-1 → 1-2 쫄몹 · 1-3 미니 보스 3연전! 차수별 장비 획득') + '</span></span>' +
+    '<span class="chal-badge' + (dungLocked || dungLeft <= 0 ? ' off' : '') + '">' + (dungLocked ? '잠김' : '기회 ' + dungLeft + '/3') + '</span>' +
+    '<span class="chal-help" data-cact="help:dung" role="button" aria-label="장비 던전 도움말">?</span></button>';
   h += '<button class="chal-btn boss' + (bossLocked ? ' locked' : '') + '" data-cact="view:boss">' +
     '<span class="chal-ico">' + iconBossNav() + '</span>' +
     '<span class="chal-main"><span class="chal-title">보스토벌</span>' +
@@ -12691,16 +13028,67 @@ function renderChallengeMenu() {
   h += '<button class="chal-btn gacha' + (gachaLocked ? ' locked' : '') + '" data-cact="view:gacha">' +
     '<span class="chal-ico">' + iconGachaNav() + '</span>' +
     '<span class="chal-main"><span class="chal-title">가챠</span>' +
-    '<span class="chal-sub">' + (gachaLocked ? '2차 진화(Lv.10)에 해금 · 무료 3회와 금화 뽑기!' : '토템·장비 뽑기권 · 전투 물약 꾸러미 · 속성 변경권 · 금화 주머니 · 꽝!') + '</span></span>' +
-    '<span class="chal-badge' + (gachaLocked ? ' off' : '') + '">' + (gachaLocked ? '잠김' : '무료 ' + (S.gachaFree || 0) + '회') + '</span>' +
+    '<span class="chal-sub">' + (gachaLocked ? '🔒 2차 진화(Lv.10) 후 해금 · 무료 3회와 금화 뽑기!' : '토템·장비 뽑기권 · 전투 물약 꾸러미 · 속성 변경권 · 금화 주머니 · 꽝!') + '</span></span>' +
+    '<span class="chal-badge' + (gachaLocked ? ' off' : '') + '">' + (gachaLocked ? '🔒 2차 진화 후 해금' : '무료 ' + (S.gachaFree || 0) + '회') + '</span>' +
     '<span class="chal-help" data-cact="help:gacha" role="button" aria-label="가챠 도움말">?</span></button>';
   h += '</div>';
-  h += '<div class="note-line">보스토벌과 토템발굴은 여정당 각각 2번(2차 진화 1회 · 3차 진화 1회)만 도전할 수 있어요. 보스토벌은 <b>승리해야 기회 1회를 사용</b>해요. 토템발굴과 가챠는 2차 진화(Lv.10)에 열려요.</div>';
+  h += '<div class="note-line">차수별 해금: <b>1차 진화</b> 🗡️ 장비 던전 · 🐉 보스토벌 → <b>2차 진화</b> ⛏️ 토템발굴 · 🎰 가챠 → <b>3차 진화</b> 2회차 도전! 장비 던전 1·2·3차(각 1회) · 보스토벌 2회(1·3차) · 토템발굴 2회(2·3차) — <b>패배해도 기회는 소모되지 않아요</b>.</div>';
+  return h;
+}
+/* v5.6 — 🗡️ 장비 던전 view: 3 tier cards + reward result card */
+function dungeonGearRangeLabel(slot) {
+  var c = DUNG_CFG[slot]; if (!c) return '';
+  var names = [];
+  for (var i = 0; i < c.gearRarW.length; i++) if (c.gearRarW[i] > 0) names.push(GEAR_RAR[GEAR_RAR_ORDER[i]].label);
+  return names.join('~');
+}
+function renderDungeonResult(dr) {
+  var cfg = DUNG_CFG[dr.slot]; if (!cfg) return '';
+  var h = '<div class="mode-card dung-result" data-dungres="1"><div class="mode-head"><span class="mode-name">🗡️ ' + esc(cfg.name) + ' 돌파!</span><span class="mode-tag done">돌파 완료</span></div>' +
+    '<div class="mode-desc">던전 1-1 → 1-2 → 1-3 3연전을 모두 격파했어요! <b>돌파 기회 1회</b>를 사용했고, 자동 장착까지 완료했어요.</div>' +
+    '<div class="hr-gold">금화 +' + dr.gold + '</div>';
+  var gFound = dr.gearUid ? findGear(dr.gearUid) : null;
+  var gd = gFound ? GEAR_DEFS[gFound.inst.key] : null;
+  if (gd) {
+    var grr = GEAR_RAR[gd.rarity], gsd = gd.set ? GEAR_SETS[gd.set] : null;
+    h += '<div class="hr-gear" data-dunggear="1" style="--gc:' + grr.color + '"><span class="gear-ico" style="color:' + grr.color + '">' + iconGearSlot(gd.slot) + '</span>' +
+      '<span>장비 획득 · <b style="color:' + grr.color + '">' + esc(gd.name) + '</b> <small>' + grr.label + ' · ' + esc(gearSlotName(gd.slot)) + '</small><br><span class="hr-gstat">' + esc(gearStatText(gd)) + (gsd ? ' · ' + gsd.icon + ' ' + esc(gsd.name) + ' (' + esc(gsd.two) + ')' : ' · 무세트') + '</span></span></div>';
+  }
+  h += '</div>';
+  h += '<button class="mode-btn" data-cact="dungClose">확인</button>';
+  return h;
+}
+function renderChallengeDung() {
+  var h = '<div class="chal-tools"><button class="chal-back" data-cact="back">← 도전 목록</button><button class="chal-tool" data-cact="help:dung">? 도움말</button></div>';
+  if (dungLast && dungLast.win) return h + renderDungeonResult(dungLast);
+  h += '<div class="note-line"><b>던전 1-1 쫄몹 → 던전 1-2 쫄몹 → 던전 1-3 미니 보스</b> 3연전! 차수별 장비 던전은 여정당 <b>1회</b> 돌파할 수 있고, <b>패배하거나 ✕로 나가도 기회는 그대로</b> 남아요.</div>';
+  h += '<div class="mode-list">';
+  var lvTxt = ['5~8', '10~13', '15~18'];
+  for (var i = 0; i < DUNG_CFG.length; i++) {
+    var cfg = DUNG_CFG[i];
+    var cleared = dungeonCleared(i);
+    var locked = S.tier < cfg.tier;
+    var cls = cleared ? ' done' : (locked ? ' locked' : '');
+    var tag;
+    if (cleared) tag = '<span class="mode-tag done">돌파 완료</span>';
+    else if (locked) tag = '<span class="mode-tag">' + cfg.tier + '차 진화 해금</span>';
+    else tag = '<span class="mode-tag gold">도전 가능</span>';
+    var wv = cfg.waves;
+    h += '<div class="mode-card dung-card" data-dung="' + i + '">' +
+      '<div class="mode-head"><span class="mode-name">🗡️ ' + esc(cfg.name) + '</span>' + tag + '</div>' +
+      '<div class="mode-desc">' + esc(cfg.sub) + ' · <b>1-1 ' + esc(wv[0].name) + ' → 1-2 ' + esc(wv[1].name) + ' → 1-3 ' + esc(wv[2].name) + ' (미니 보스)</b></div>' +
+      '<div class="mode-meta">3연전 · 추천 Lv.' + lvTxt[i] + ' · 보상: <b>금화 ' + cfg.winGold + '개 + ' + dungeonGearRangeLabel(i) + ' 장비 1개</b><br>제한 시간 없음 · 스테이지처럼 자동 공격·터치·스킬·물약 모두 사용!</div>';
+    if (cleared) h += '<button class="mode-btn soft" disabled>이미 돌파한 던전이에요</button>';
+    else if (locked) h += '<button class="mode-btn soft" disabled>' + cfg.tier + '차 진화에 해금</button>';
+    else h += '<button class="mode-btn" data-cact="dung:' + i + '">던전 입장</button>';
+    h += '</div>';
+  }
+  h += '</div>';
   return h;
 }
 function renderChallengeBoss() {
   var h = '<div class="chal-tools"><button class="chal-back" data-cact="back">← 도전 목록</button><button class="chal-tool" data-cact="help:boss">? 도움말</button></div>';
-  h += '<div class="note-line">보스토벌은 <b>자동 공격 불가</b>예요. 보스의 보호 자세 중에는 피해가 크게 줄어들고, 빛나는 <b>약점</b>을 직접 터치해 ' + BOSS_HUNT[0].weakNeed + '번 맞히면 균열이 열려 피해가 커져요. MP를 아껴 스킬을 써야 해요!<br><b>패배하거나 포기해도 기회는 소모되지 않아요</b> — 승리해야 기회 1회를 사용하고 금화를 받아요. 진화 직후엔 힘드니 토템과 레벨을 키우고 다시 도전하세요!</div>';
+  h += '<div class="note-line">보스토벌은 <b>자동 공격 불가</b>예요. 보스의 보호 자세 중에는 피해가 크게 줄어들고, 빛나는 <b>약점</b>을 직접 터치해 ' + BOSS_HUNT[0].weakNeed + '번 맞히면 균열이 열려 피해가 커져요. MP를 아껴 스킬을 써야 해요!<br><b>패배하거나 포기해도 기회는 소모되지 않아요</b> — 승리해야 기회 1회를 사용하고 <b>금화만</b> 받아요. (장비는 🗡️ 장비 던전에서!)</div>';
   h += '<div class="mode-list">';
   for (var i = 0; i < BOSS_HUNT.length; i++) {
     var cfg = BOSS_HUNT[i];
@@ -12913,7 +13301,7 @@ function onChallengeAction(ev) {
   var b = ev.target.closest ? ev.target.closest('[data-cact]') : null;
   if (!b || b.disabled) return;
   var act = b.getAttribute('data-cact');
-  if (act === 'back') { chalView = 'menu'; chalHelp = null; sfx('click'); renderChallengeSheet(); return; }
+  if (act === 'back') { chalView = 'menu'; chalHelp = null; dungLast = null; sfx('click'); renderChallengeSheet(); return; }
   if (act.indexOf('help:') === 0) {
     chalHelp = act.slice(5);
     chalHelpFrom = chalView;
@@ -12936,6 +13324,12 @@ function onChallengeAction(ev) {
     if (bossHuntAvailable(slot)) { sfx('evolve'); huntStart(slot); }
     return;
   }
+  if (act.indexOf('dung:') === 0) {
+    var dslot = act.slice(5) | 0;
+    if (dungeonAvailable(dslot)) { sfx('evolve'); dungeonStart(dslot); }
+    return;
+  }
+  if (act === 'dungClose') { dungLast = null; chalView = 'dung'; chalHelp = null; sfx('click'); renderChallengeSheet(); return; }
   if (act.indexOf('startExcav:') === 0) {
     var sl = act.slice(11) | 0;
     if (startExcav(sl)) { sfx('click'); saveState(); renderChallengeSheet(); }
@@ -13548,10 +13942,69 @@ function renderTotemDex() {
   h += '<div class="note-line">토템은 사냥 드랍·토템발굴 퍼즐·보스토벌·가챠(토템 뽑기권)·상점에서 얻을 수 있어요. 같은 세트 2·3개를 장착하면 세트 효과가 발동해요!</div>';
   return h;
 }
+/* v5.6 — ? 도움말 모달(#helpSheet): 전투 기본 · 물약 · 도전 해금 일정 (버프·디버프 효과는 HUD 알약에 바로 표시) */
+function renderHelp() {
+  var h = '';
+  h += '<div class="help-card" style="--helpCol:#ffe08a">' +
+    '<div class="help-head"><span class="help-ico">🫧</span><span class="help-title">정령의 숲 도움말</span></div>' +
+    '<div class="help-sec">전투 기본</div><ul class="help-list">' +
+    '<li>정령은 <b>자동으로 공격</b>해요. 화면을 콕콕 누르면 <b>터치 공격</b>으로 추가 피해!</li>' +
+    '<li>스킬은 <b>기본기(1차) → 보조 버프(2차) → 전술(2차·Lv.12) → 궁극기(3차)</b> 순으로 열려요. MP는 평타·터치·마력 버프 스킬로 채워요.</li>' +
+    '<li>버프·디버프는 전투 화면 왼쪽 <b>알약</b>에 이름과 효과가 함께 떠요 — 예: <b>🌀 마력 침식 공격력 -20% · 5초</b> · <b>공격력 +35% · 8초</b>. ' + DEBUFF_CLEANSE_TIP + '!</li>' +
+    '</ul>' +
+    '<div class="help-sec">전투 물약 3종</div><ul class="help-list">' +
+    '<li>' + potionIconHtml('hp', 'sm') + ' <b>HP 물약</b> 하트 1.5칸 회복 · ' + potionIconHtml('mp', 'sm') + ' <b>MP 물약</b> MP +35 · ' + potionIconHtml('cure', 'sm') + ' <b>정화 물약</b> 상태이상 즉시 정화</li>' +
+    '<li>공용 ' + POTION_CD + '초 쿨타임 · 스테이지당 최대 ' + POTION_STAGE_CAP + '회 · 상점에서 금화로 구매!</li>' +
+    '</ul>' +
+    '<div class="help-sec">도전 콘텐츠 해금 일정</div><ul class="help-list">' +
+    '<li><b>1차 진화(Lv.5)</b> — 🗡️ 장비 던전(3연전 · 일반~희귀 장비) · 🐉 보스토벌 1회차(금화) · ⚔️ 장비는 처음부터 오픈!</li>' +
+    '<li><b>2차 진화(Lv.10)</b> — 🔮 토템 해금 · ⛏️ 토템발굴 4×4 · 🎰 가챠(무료 3회) · 🗡️ 2차 장비 던전(희귀~에픽)</li>' +
+    '<li><b>3차 진화(Lv.15)</b> — 🐉 보스토벌 2회차(금화) · ⛏️ 토템발굴 6×6 · 🗡️ 3차 장비 던전(에픽~전설)</li>' +
+    '<li>장비는 <b>스테이지 랜덤 드랍(Lv.1부터)</b>으로도 얻어요! 장비 던전·보스토벌·토템발굴은 <b>패배하거나 포기해도 기회가 그대로</b> 남아요.</li>' +
+    '</ul>' +
+    '</div>';
+  return h;
+}
+/* v5.6 — 기절(패배) 오버레이 문구: 장비 던전 전용/기본 전환 */
+var DEATH_DEFAULT = {
+  title: '기절했다…',
+  sub: '정령은 금방 다시 일어나요.<br>이번 장의 첫 전투(X-1)로 돌아가 하트·MP를 가득 채우고 다시 도전!<br>경험치·레벨·금화·토템은 그대로 이어져요.',
+  btn: '다시 일어서기'
+};
+function setDeathOverlayDungeon() {
+  if (el.deathTitle) el.deathTitle.textContent = '던전에서 쓰러졌다…';
+  if (el.deathSub) el.deathSub.innerHTML = '장비 던전은 <b>패배해도 도전 기회가 그대로</b> 남아 있어요.<br>하트·MP를 가득 채우고 1-1부터 다시 도전하거나,<br>나가서 장비·레벨을 키워 다시 오세요.';
+  if (el.deathBtn) el.deathBtn.textContent = '1-1부터 다시 도전';
+  if (el.deathQuitBtn) el.deathQuitBtn.hidden = false;
+  if (el.deathBuff) el.deathBuff.textContent = '도전 기회 유지 · 던전에서 나가도 기회는 그대로 남아요!';
+}
+function resetDeathOverlayText() {
+  if (el.deathTitle) el.deathTitle.textContent = DEATH_DEFAULT.title;
+  if (el.deathSub) el.deathSub.innerHTML = DEATH_DEFAULT.sub;
+  if (el.deathBtn) el.deathBtn.textContent = DEATH_DEFAULT.btn;
+  if (el.deathQuitBtn) el.deathQuitBtn.hidden = true;
+}
+function onDungeonExitTap() {
+  if (!B.dung) return;
+  if (!dungExitArmed) {
+    dungExitArmed = true;
+    if (el.dungExit) { el.dungExit.classList.add('armed'); el.dungExit.textContent = '한 번 더 누르면 나가기'; }
+    sfx('click');
+    return;
+  }
+  dungExitArmed = false;
+  exitDungeon();
+}
+function quitDungeonFromDeath() {
+  if (!B.dung) return;
+  sfx('click');
+  if (el.deathOverlay) el.deathOverlay.hidden = true;
+  finishDungeon(false);
+}
 function renderMenuSheet() {
   if (!S) return;
   var info = B.info || nodeInfo(Math.min(S.node, FINAL_NODE));
-  var progressTxt = S.finished ? '여정 완료!' : (chapterText(info) + ' · ' + stageText(info));
+  var progressTxt = S.finished ? '여정 완료!' : (B.dung && DUNG_CFG[B.dung.slot] ? ('🗡️ ' + DUNG_CFG[B.dung.slot].name + ' · 던전 1-' + (B.dung.wave + 1)) : (chapterText(info) + ' · ' + stageText(info)));
   var mm = Math.floor(S.playMs / 60000), ss = Math.floor((S.playMs % 60000) / 1000);
   var E = ELEMENTS[S.element] || ELEMENTS.none;
   var h = '';
@@ -13562,6 +14015,7 @@ function renderMenuSheet() {
   h += '<div class="menu-row"><div><div class="mr-main">전투 효과음</div><div class="mr-sub">' + (combatOnM ? '켜짐 · 타격/피격음' : '꺼짐 · 부드러운 프레임 (BGM/연출음 유지)') + '</div></div><button class="switch' + (combatOnM ? ' on' : '') + '" data-act="combatSfx" role="switch" aria-checked="' + (combatOnM ? 'true' : 'false') + '" aria-label="전투 효과음 켜기/끄기"></button></div>';
   var autoOnM = SETTINGS.autoEquip !== false;
   h += '<div class="menu-row"><div><div class="mr-main">토템 자동 장착</div><div class="mr-sub">' + (autoOnM ? '켜짐 · 새 토템을 최강 조합으로 자동 교체' : '꺼짐 · 새 토템은 가방에만 보관 (기존 장착 유지)') + '</div></div><button class="switch' + (autoOnM ? ' on' : '') + '" data-act="autoEquip" role="switch" aria-checked="' + (autoOnM ? 'true' : 'false') + '" aria-label="토템 자동 장착 켜기/끄기"></button></div>';
+  h += '<button class="mode-btn soft" data-act="help">? 도움말 · 전투 기초 &amp; 해금 일정</button>';
   h += '<div class="sec-title">여정 관리</div>';
   h += '<button class="danger-btn' + (menuResetArmed ? ' armed' : '') + '" data-act="reset">' + (menuResetArmed ? '한 번 더 누르면 새 정령을 만나요' : '현재 여정 처음부터 다시 시작') + '</button>';
   h += '<div class="note-line">다시 시작하면 지금 레벨·속성·토템이 모두 사라지고, 새 무속성 아기 정령이 태어나 이름을 다시 지어요.</div>';
@@ -13586,13 +14040,17 @@ function onMenuAction(ev) {
   } else if (act === 'reset') {
     if (!menuResetArmed) { menuResetArmed = true; renderMenuSheet(); sfx('click'); }
     else doResetRun();
+  } else if (act === 'help') {
+    sfx('click'); closeSheet('menuSheet'); openSheet('helpSheet');
   }
 }
 function resetBattleState() {
   heartCache = ''; mpCache = ''; ehpCache = ''; B.hintHidden = false;
   B.info = null; B.enemy = null; B.phase = 'idle'; B.evoQueue = []; B.holdVisual = null; B.t = 0; B.cds = [0, 0, 0, 0]; B.buffs = []; B.waves = []; buffCache = '';
   B.debuffs = {}; B.enemyWeak = null; B.potCd = 0; B.potUsed = 0;
-  B.lsPool = 0; B.passiveLsCd = 0;
+  B.lsPool = 0; B.passiveLsCd = 0; B.dung = null; dungExitArmed = false;
+  if (el.dungExit) el.dungExit.hidden = true;
+  if (el.deathQuitBtn) el.deathQuitBtn.hidden = true;
   FX.parts.length = 0; FX.texts.length = 0; FX.shots.length = 0; FX.rings.length = 0; FX.lines.length = 0; FX.slashes.length = 0;
 }
 function doResetRun() {
@@ -14591,6 +15049,15 @@ function revivePlayer() {
   sfx('click');
   el.deathOverlay.hidden = true;
   recomputePaused();
+  /* v5.6 — 장비 던전 패배: 도전 기회를 유지한 채 1-1부터 다시 도전 */
+  if (B.dung) {
+    var dslot = B.dung.slot;
+    B.dung = null;
+    resetDeathOverlayText();
+    if (el.deathBuff) el.deathBuff.textContent = '';
+    dungeonStart(dslot);
+    return;
+  }
   var st = computeStats();
   /* v3.1 — defeat checkpoint: back to this chapter's X-1 with full hearts & MP,
      keeping every bit of XP, level, gold and totems earned. */
@@ -14612,7 +15079,11 @@ function hideAllOverlays() {
   el.statusSheet.hidden = true; el.totemSheet.hidden = true; el.infoSheet.hidden = true; el.menuSheet.hidden = true;
   if (el.challengeSheet) el.challengeSheet.hidden = true;
   if (el.shopSheet) el.shopSheet.hidden = true;
+  if (el.helpSheet) el.helpSheet.hidden = true;
   if (el.huntOverlay) el.huntOverlay.hidden = true;
+  if (el.dungExit) { el.dungExit.hidden = true; el.dungExit.classList.remove('armed'); }
+  if (typeof resetDeathOverlayText === 'function') resetDeathOverlayText();
+  B.dung = null; dungExitArmed = false;
   if (el.cutOverlay) el.cutOverlay.hidden = true;
   if (el.crossOverlay) el.crossOverlay.hidden = true;
   if (el.restOverlay) el.restOverlay.hidden = true;
@@ -14806,14 +15277,14 @@ function frame(now) {
 /* ------------------------------------------------------------------ boot */
 function cacheEl() {
   var ids = ['titleScreen', 'titleCanvas', 'btnContinue', 'btnStart', 'btnResetTitle', 'gameScreen', 'chapterLabel', 'stageLabel',
-    'btnSound', 'btnMenu', 'hearts', 'hpText', 'mpBarWrap', 'mpFill', 'mpText', 'lvBadge', 'spiritName', 'tierBadge', 'xpFill', 'xpText', 'stageWrap', 'stageCanvas',
-    'enemyBar', 'enemyName', 'enemyTag', 'ehpWrap', 'ehpFill', 'ehpText', 'banner', 'bannerMain', 'bannerSub', 'dropToast', 'tapHint', 'readyPrompt', 'buffRow', 'crossOverlay', 'crossProg', 'crossArt', 'crossTitle', 'crossText', 'crossVoice', 'crossChoices', 'restOverlay', 'restProg', 'restArt', 'restTitle', 'restText', 'restVoice', 'restChoices', 'cutOverlay', 'cutCanvas', 'cutCrown', 'cutName', 'cutMsg', 'cutSkip', 'cutNext', 'speechBar', 'speechName', 'speechText', 'evoLine',
+    'btnSound', 'btnHelp', 'btnMenu', 'hearts', 'hpText', 'mpBarWrap', 'mpFill', 'mpText', 'lvBadge', 'spiritName', 'tierBadge', 'xpFill', 'xpText', 'stageWrap', 'stageCanvas',
+    'enemyBar', 'enemyName', 'enemyTag', 'ehpWrap', 'ehpFill', 'ehpText', 'banner', 'bannerMain', 'bannerSub', 'dropToast', 'tapHint', 'readyPrompt', 'buffRow', 'dungExit', 'crossOverlay', 'crossProg', 'crossArt', 'crossTitle', 'crossText', 'crossVoice', 'crossChoices', 'restOverlay', 'restProg', 'restArt', 'restTitle', 'restText', 'restVoice', 'restChoices', 'cutOverlay', 'cutCanvas', 'cutCrown', 'cutName', 'cutMsg', 'cutSkip', 'cutNext', 'speechBar', 'speechName', 'speechText', 'evoLine',
     'skillBar', 'potionBar', 'btnStatus', 'icoStatus', 'btnTotems', 'icoTotem', 'bagCount', 'btnInfo', 'icoInfo',
     'birthOverlay', 'birthCanvas', 'birthUi', 'nameInput', 'btnRandomName', 'btnNameConfirm',
     'evolveOverlay', 'evoStep', 'evoSpin', 'evoKicker', 'evoRoulette', 'evoRouletteWrap', 'evoRouletteTier', 'evoMystery', 'evoReveal', 'evoUltra', 'evoCanvas', 'evoOwner', 'evoRarity', 'evoJob', 'evoName', 'evoPassive', 'evoSkill', 'evoNote', 'evoBtn', 'jobPop', 'jobPopIco', 'jobPopName', 'jobPopDesc', 'jobPopClose', 'deathOverlay', 'btnEnding', 'victoryMsg',
-    'deathBtn', 'deathBuff', 'endingOverlay', 'endingStory', 'endingStats', 'endingNewBtn', 'sharePreview', 'endingShareLink', 'endingCopyBtn', 'shareTextBox',
+    'deathBtn', 'deathBuff', 'deathTitle', 'deathSub', 'deathQuitBtn', 'endingOverlay', 'endingStory', 'endingStats', 'endingNewBtn', 'sharePreview', 'endingShareLink', 'endingCopyBtn', 'shareTextBox',
     'statusSheet', 'statusBody', 'totemSheet', 'totemBody', 'infoSheet', 'infoBody', 'menuSheet', 'menuBody',
-    'goldChip', 'btnChallenge', 'icoChallenge', 'btnShop', 'icoShop', 'challengeSheet', 'challengeHead', 'challengeBody', 'shopSheet', 'shopBody',
+    'goldChip', 'btnChallenge', 'icoChallenge', 'btnShop', 'icoShop', 'challengeSheet', 'challengeHead', 'challengeBody', 'shopSheet', 'shopBody', 'helpSheet', 'helpBody',
     'huntOverlay', 'huntCanvas', 'huntTitle', 'huntTimer', 'huntHpFill', 'huntHpText', 'huntStance', 'huntForfeit', 'huntHearts', 'huntMpFill', 'huntMpText', 'huntSkills', 'huntTip', 'huntResult', 'huntBuff', 'ticketPick', 'ticketPickHead', 'ticketPickBody',
     'introOverlay', 'introPanel', 'introFrame', 'introArt', 'introCount', 'introSkip', 'introNext', 'introDots', 'introKicker', 'introTitle', 'introText', 'introCaption',
     'evoPreludeOverlay', 'evoPreludeCount', 'evoPreludeSkip', 'evoPreludePanel', 'evoPreludeFrame', 'evoPreludeArt', 'evoPreludeCaption', 'evoPreludeKicker', 'evoPreludeTitle', 'evoPreludeText', 'evoPreludeNext', 'evoPreludeFlash', 'bootLoading'];
@@ -14849,6 +15320,11 @@ function bindEvents() {
     useHuntSkill(btn.getAttribute('data-hskill') | 0);
   });
   el.huntForfeit.addEventListener('click', onHuntForfeit);
+  /* v5.6 — 장비 던전 ✕ 나가기(두 번 눌러 확정) + 장비 던전 패배 오버레이의 '나가기' 버튼 */
+  if (el.dungExit) el.dungExit.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); initAudio(); onDungeonExitTap(); });
+  if (el.deathQuitBtn) el.deathQuitBtn.addEventListener('click', quitDungeonFromDeath);
+  /* v5.6 — 도움말 모달(? 버튼) */
+  if (el.btnHelp) el.btnHelp.addEventListener('click', function () { if (canOpenBottomSheet()) { sfx('click'); openSheet('helpSheet'); } });
   el.huntResult.addEventListener('click', function (ev) {
     var btn = ev.target.closest ? ev.target.closest('[data-hact="close"]') : null;
     if (!btn) return;
@@ -15031,6 +15507,7 @@ function hideBootOverlay() {
 function boot() {
   cacheEl();
   el.btnSound.innerHTML = iconSound(true);
+  if (el.btnHelp) el.btnHelp.innerHTML = iconHelpNav();
   el.btnMenu.innerHTML = iconMenu();
   el.icoStatus.innerHTML = iconStatusNav();
   el.icoTotem.innerHTML = iconGearSlot('weapon');   /* v5.5 — bottom tab은 ⚔️ 장비 (첫 탭) */
@@ -15101,6 +15578,12 @@ G.__SR_UI__ = {
   /* v3 */
   H: H, huntStart: huntStart, huntTap: huntTap, useHuntSkill: useHuntSkill, updateHunt: updateHunt, drawHunt: drawHunt,
   closeHuntOverlay: closeHuntOverlay, onHuntForfeit: onHuntForfeit, huntEnd: huntEnd,
+  /* v5.6 — 🗡️ 장비 던전 · 상태이상 팝오버 · ? 도움말 */
+  dungeonStart: dungeonStart, exitDungeon: exitDungeon, finishDungeon: finishDungeon, onDungeonExitTap: onDungeonExitTap, quitDungeonFromDeath: quitDungeonFromDeath,
+  startDungeonWave: startDungeonWave, renderChallengeDung: renderChallengeDung, renderDungeonResult: renderDungeonResult, dungeonGearRangeLabel: dungeonGearRangeLabel,
+  getDungLast: function () { return dungLast; }, getDungExit: function () { return { hidden: !!(el.dungExit && el.dungExit.hidden), armed: !!dungExitArmed, text: el.dungExit ? el.dungExit.textContent : '' }; },
+  renderHelp: renderHelp, showDropToast: showDropToast, showGearDropToast: showGearDropToast,
+  getDebuffPillHTML: function () { return el.buffRow ? el.buffRow.innerHTML : ''; },
   renderChallengeSheet: renderChallengeSheet, onChallengeAction: onChallengeAction, doGachaPull: doGachaPull,
   excavArtIdx: excavArtIdx, excavArtName: excavArtName, getExcavArt: getExcavArt, digArtState: digArtState, digArtPreload: digArtPreload, paintExcavBoard: paintExcavBoard,
   DIG_ART: (typeof DIG_ART !== 'undefined' ? DIG_ART : []),
