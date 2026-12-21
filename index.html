@@ -2887,6 +2887,8 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
 .sheet-panel .bag-ticket-row.zero, .sheet-panel .ticket-row.zero { background: rgba(4, 18, 12, 0.42) !important; box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.13) !important; }
 .bag-ticket-row.zero .btr-ico, .ticket-row.zero .tk-ico { opacity: 0.42; filter: grayscale(0.55); }
 .bag-ticket-row.zero .btr-name, .ticket-row.zero .tk-name { color: #8eaa96 !important; }
+/* v7.0 — IMG_0241/0242: shop 🎒 가방(판매)의 0장 변경권도 등급 이름색(파랑/보라/금색)까지 꺼서 ⚔️ 장비 → 🎒 가방과 통일 */
+.ticket-row.zero .tk-name .tk-elname, .bag-ticket-row.zero .btr-name .tk-elname { color: #8eaa96 !important; }
 .bag-ticket-row.zero .btr-desc, .ticket-row.zero .tk-desc { color: #7f9a88 !important; }
 .bag-ticket-row .btr-none { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; border-radius: 12px; font-size: 12px; font-weight: 800; color: #86a08d; background: rgba(4, 18, 12, 0.55); box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.12); }
 .bag-ticket-row .btr-btn.none { min-height: 40px; padding: 0 14px; }
@@ -14248,8 +14250,6 @@ function gearSheetHTML() {
   }
   h += '</div>';
   h += '<div class="note-line">장비는 <b>스테이지 랜덤 드랍(Lv.1부터) · 🗡️ 장비 던전 · 토템발굴 · 상점 · 가챠(장비 뽑기권)</b>에서 얻어요. 정령의 외형은 바뀌지 않고 능력치만 강해져요!</div>';
-  h += '<div class="sec-title"><span>장신구 2세트 시너지</span><span>목걸이 + 귀걸이 같은 시리즈</span></div>';
-  h += gearSetRowsHTML(geq);
   h += '<div class="sec-title"><span>장비 가방</span><span>' + S.gearBag.length + '개</span></div>';
   h += '<div class="note-line">여기서는 장착만 해요. 안 쓰는 장비 판매는 <b>🏪 상점 → 🎒 가방(판매)</b>에서 할 수 있어요!</div>';
   if (!S.gearBag.length) {
@@ -14265,6 +14265,9 @@ function gearSheetHTML() {
         '<span class="gear-btns"><button class="pill-btn gear-act-btn" data-act="gequip" data-uid="' + bi.uid + '">장착</button></span></div>';
     }
   }
+  /* v7.0 — IMG_0243: 장착 칸·가방을 붙여 놓고 세트 시너지는 맨 아래로 */
+  h += '<div class="sec-title"><span>장신구 2세트 시너지</span><span>목걸이 + 귀걸이 같은 시리즈</span></div>';
+  h += gearSetRowsHTML(geq);
   return h;
 }
 function setRowsHTML(eq) {
@@ -14320,8 +14323,6 @@ function renderTotemSheet() {
   }
   h += '</div>';
   h += '<div class="note-line">토템은 종류 상관없이 최대 ' + MAX_TOTEM_SLOTS + '칸까지만 장착할 수 있어요. (2차 진화에 3번째, 3차 진화에 4번째, 3차 진화 Lv.18에 5번째 칸이 열려 3세트+2세트 조합을 노릴 수 있어요!)</div>';
-  h += '<div class="sec-title"><span>세트 시너지</span><span>같은 세트 2개 / 3개</span></div>';
-  h += setRowsHTML(eq);
   h += '<div class="sec-title"><span>가방</span><span>' + S.bag.length + '개</span></div>';
   if (!S.bag.length) {
     h += '<div class="empty-box">가방이 비어 있어요.<br>몬스터를 사냥해 토템을 모아 보세요!</div>';
@@ -14335,6 +14336,9 @@ function renderTotemSheet() {
       h += totemRowHTML(bag[i], '<button class="pill-btn" data-act="equip" data-id="' + bag[i].id + '">장착</button>');
     }
   }
+  /* v7.0 — IMG_0243: 장착 슬롯·가방을 붙여 놓고 세트 시너지는 맨 아래로 */
+  h += '<div class="sec-title"><span>세트 시너지</span><span>같은 세트 2개 / 3개</span></div>';
+  h += setRowsHTML(eq);
   el.totemBody.innerHTML = h;
 }
 function onTotemAction(ev) {
@@ -15307,7 +15311,7 @@ function shopBagSellHTML() {
   var elKeys = ['elStd', 'elEpic', 'elLegend'];
   for (i = 0; i < elKeys.length; i++) {
     var ek = elKeys[i], ecfg = ELEMENT_TICKET[ek], ecnt = (tk[ek] | 0) || 0;
-    h += ticketRowHTML(ek, ticketIconHtml(ek), '<span style="color:' + ecfg.color + '">' + esc(ecfg.label) + '</span>', ecnt, ecfg.desc, TICKET_SELL[ek], false, false, true);
+    h += ticketRowHTML(ek, ticketIconHtml(ek), '<span class="tk-elname" style="color:' + ecfg.color + '">' + esc(ecfg.label) + '</span>', ecnt, ecfg.desc, TICKET_SELL[ek], false, false, true);
   }
   h += '<div class="note-line">속성 변경권을 <b>사용</b>하려면 <b>⚔️ 장비 → 🎒 가방</b>에서 바로 사용해요. 토템·장비 뽑기권은 <b>🎰 가챠</b>의 각 탭에서 사용해요.</div>';
   return h;
