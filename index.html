@@ -7250,7 +7250,10 @@ function ensureLayout() {
   var W = Math.max(220, stageSize.w), H = Math.max(160, stageSize.h);
   var tier = S ? visualTier() : 0;
   var eSize = B.enemy ? (B.enemy.size || 1) : 0;
-  var key = W + '|' + H + '|' + tier + '|' + eSize;
+  /* v7.5 — the sprite key is part of the cache key: the enemy's shadow line (enemyShadowY) depends on
+     the sprite's visible content bottom (SPR_MON_BOTTOM), and two mobs of the same size share a size. */
+  var monKey = B.enemy ? ((B.enemy.sprite || '') + (B.enemy.final ? 'F' : ((B.enemy.tag === '보스' || B.enemy.crown) ? 'B' : ''))) : '';
+  var key = W + '|' + H + '|' + tier + '|' + eSize + '|' + monKey;
   if (L && key === layoutKey) return L;
   layoutKey = key;
   /* v3: a roomier stage — larger fighters and more vertical depth */
@@ -7272,6 +7275,7 @@ function ensureLayout() {
      the gold frame. Projectiles, hit FX and taps all read B.enemy.x/y / L.en.x/y, so they follow. */
   var enemyGroundY = groundY - clamp(H * 0.085, 32, 44);
   var enX = ox + fw * 0.76, enY = enemyGroundY - enR - H * 0.095;
+  var enemyShadowY = enemyGroundY + 3;
   /* large bosses: keep the sprite inside the gold frame (shift inward) and below the top HP bar area */
   if (B.enemy) {
     var monSc = (typeof SPR_MON_SCALE !== 'undefined' ? SPR_MON_SCALE : 2.7) * (B.enemy.final ? 1.12 : ((B.enemy.tag === '보스' || B.enemy.crown) ? 1.04 : 1));
@@ -7280,10 +7284,19 @@ function ensureLayout() {
     if (enX > maxEnX) enX = Math.max(ox + fw * 0.55, maxEnX);
     var minTop = Math.max(H * 0.24, 96 * u);
     if (enY - enHalf < minTop) enY = minTop + enHalf;
+    /* v7.5 — the ground shadow sits right under the sprite's visible bottom (per-sprite content bottom
+       baked in SPR_MON_BOTTOM) instead of 45–55px lower on enemyGroundY, so the enemy stands on its own
+       shadow instead of hanging in mid-air. The 2.5D staging (enemyGroundY above groundY) is unchanged;
+       full-body sprites are anchored by their canvas bottom (enemyGroundY + 3u) exactly like drawEnemySprite. */
+    var enFull = (typeof SPR_FULLBODY !== 'undefined' && SPR_FULLBODY[B.enemy.sprite]) ? SPR_FULLBODY[B.enemy.sprite] : 0;
+    var enS = enR * monSc * (enFull || 1);
+    var monBot = (typeof SPR_MON_BOTTOM !== 'undefined' && SPR_MON_BOTTOM[B.enemy.sprite]) || 0.88;
+    var enVisBottom = enFull ? ((enemyGroundY + 3 * u) - enS * (1 - monBot)) : (enY + enS * (monBot - 0.5));
+    enemyShadowY = enVisBottom + Math.max(4, 6 * u);
   }
   /* reuse the L object so the per-frame ensureLayout() does not allocate every frame */
   if (!L) L = {};
-  L.W = W; L.H = H; L.u = u; L.ox = ox; L.fw = fw; L.groundY = groundY; L.enemyGroundY = enemyGroundY;
+  L.W = W; L.H = H; L.u = u; L.ox = ox; L.fw = fw; L.groundY = groundY; L.enemyGroundY = enemyGroundY; L.enemyShadowY = enemyShadowY;
   L.sp = L.sp || {}; L.sp.x = spX; L.sp.y = spY; L.sp.r = spR;
   L.en = L.en || {}; L.en.x = enX; L.en.y = enY; L.en.r = enR;
   if (B.enemy) { B.enemy.x = enX; B.enemy.y = enY; B.enemy.r = enR; }
@@ -8399,6 +8412,23 @@ var SPR_MON_SCALE = 2.7;                          /* monster / boss sprite size 
    (the stage floor / hunt magic circle) instead of floating around the enemy centre. */
 var SPR_FULLBODY = { gob_grunt: 1, gob_thrower: 1, gob_boss1: 1, gob_warrior: 1, gob_shaman: 1, gob_charger: 1,
   gob_boss2: 1, gob_assassin: 1, gob_mage: 1, gob_breaker: 1, gob_boss3: 1, b_hunt_drake1: 1, b_hunt_drake2: 1 };
+/* v7.5 — visible content bottom of every monster / boss sprite, as a fraction of the square canvas
+   (measured from the embedded sprite alpha: last row carrying >= 1% of the peak row). ensureLayout()
+   puts the enemy's ground shadow right below this line so the monster stands on its shadow. */
+var SPR_MON_BOTTOM = {
+  gob_grunt: 0.915, gob_thrower: 0.897, gob_boss1: 0.918, gob_warrior: 0.955, gob_shaman: 0.964, gob_charger: 0.906,
+  gob_boss2: 0.977, gob_assassin: 0.978, gob_mage: 0.978, gob_breaker: 0.853, gob_boss3: 0.91, b_hunt_drake1: 0.995,
+  b_hunt_drake2: 0.995, c1_sprout_slime: 0.891, c1_leaf_rabbit: 0.927, c1_thorn_vine: 0.906, c1_mushroom_rock: 0.896,
+  c2_drop_slime: 0.911, c2_lotus_turtle: 0.859, c2_lake_piranha: 0.844, c2_moon_ray: 0.849, c3_lava_slime: 0.854,
+  c3_flame_lizard: 0.859, c3_fire_goblin: 0.891, c3_lava_golem: 0.885, c4_wind_slime: 0.891, c4_peak_raptor: 0.885,
+  c4_cyclone_spirit: 0.938, c4_windstone_golem: 0.901, c5_frost_slime: 0.875, c5_snowfox: 0.896,
+  c5_penguin_mage: 0.953, c5_glacier_golem: 0.922, c6_swamp_slime: 0.844, c6_swamp_toad: 0.854,
+  c6_venom_plant: 0.917, c6_poison_wasp: 0.969, c7_star_slime: 0.854, c7_constellation_fox: 0.901,
+  c7_star_priest: 0.922, c7_citadel_golem: 0.911, c8_corrupt_slime: 0.844, c8_corrupt_wolf: 0.901,
+  c8_corrupt_treant: 0.917, c8_corrupt_mage: 0.906, b1_sprout_guardian: 0.975, b2_crystal_drake: 0.941,
+  b3_flame_dragon: 0.869, b4_sky_griffin: 0.806, b5_frost_dragon: 0.862, b6_basilisk: 0.978, b7_star_guardian: 0.978,
+  b8_corrupt_king: 0.978
+};
 var SPR_BG_FOR_THEME = {
   title: 'bg_title', meadow: 'bg_arena_1', lake: 'bg_arena_2', canyon: 'bg_arena_3',
   peak: 'bg_arena_4', citadel: 'bg_arena_5', corrupt: 'bg_corrupt', void: 'bg_final', ending: 'bg_ending',
@@ -11962,7 +11992,9 @@ function drawStage() {
   var spY = vic ? (L.groundY - L.sp.r * 1.2 - H * 0.17) : (L.sp.y - stageLift);
   var spRt = vic ? L.sp.r * 1.15 : L.sp.r;
   drawSpiritShadow(ctx, spX, L.groundY + 3, spRt * (vic ? 1.16 : 1.28), vic ? 0.5 : 0.6);
-  if (B.enemy && B.phase !== 'clear' && B.phase !== 'dead') drawSoftShadow(ctx, L.en.x, L.enemyGroundY + 3, L.en.r * 0.96, L.en.r * 0.25, 0.62);
+  /* v7.5 — the enemy's shadow sits right under the sprite's visible bottom (L.enemyShadowY), not down on
+     enemyGroundY, so the monster reads as standing on its shadow instead of floating in mid-air. */
+  if (B.enemy && B.phase !== 'clear' && B.phase !== 'dead') drawSoftShadow(ctx, L.en.x, (typeof L.enemyShadowY === 'number' ? L.enemyShadowY : L.enemyGroundY + 3), L.en.r * 1.04, L.en.r * 0.29, 0.78);
   if (B.phase === 'dead') {
     drawSparkle(ctx, L.sp.x, L.groundY - 12 * L.u, 9 * L.u, 'rgba(220,228,255,.6)');
   } else {
@@ -17624,7 +17656,7 @@ G.__SR_UI__ = {
     overlayHidden: !!(el.bootLoading && el.bootLoading.hidden), overlayClass: el.bootLoading ? el.bootLoading.className : '', startedAt: BOOT.startedAt, readyAt: BOOT.readyAt }; },
   getLastDraw: function () { return { titleBg: LAST_DRAW.titleBg, stageBg: LAST_DRAW.stageBg, spirit: LAST_DRAW.spirit, enemy: LAST_DRAW.enemy }; },
   getCut: function () { return cut; }, getCross: function () { return crossState; }, crossroadsPending: crossroadsPending, beginFight: beginFight,
-  enemyTintFor: enemyTintFor, enemyTintString: enemyTintString, enemyTintColor: enemyTintColor, ENEMY_NO_TINT: (typeof ENEMY_NO_TINT !== 'undefined' ? ENEMY_NO_TINT : {}), getTintedSprite: getTintedSprite, clearTintCache: clearTintCache, setTintPath: setTintPath, getTintPath: function () { return TINT_PATH; }, tintSpritePixel: tintSpritePixel, tintSpriteComposite: tintSpriteComposite, CHAPTER_ENEMY_TINT: CHAPTER_ENEMY_TINT, CHAPTER_TINT_COLOR: CHAPTER_TINT_COLOR, getLayout: function () { return L; },
+  enemyTintFor: enemyTintFor, enemyTintString: enemyTintString, enemyTintColor: enemyTintColor, ENEMY_NO_TINT: (typeof ENEMY_NO_TINT !== 'undefined' ? ENEMY_NO_TINT : {}), getTintedSprite: getTintedSprite, clearTintCache: clearTintCache, setTintPath: setTintPath, getTintPath: function () { return TINT_PATH; }, tintSpritePixel: tintSpritePixel, tintSpriteComposite: tintSpriteComposite, CHAPTER_ENEMY_TINT: CHAPTER_ENEMY_TINT, CHAPTER_TINT_COLOR: CHAPTER_TINT_COLOR, getLayout: function () { return L; }, relayout: function () { return ensureLayout(); },
   enterVictoryStage: enterVictoryStage, onVictoryTap: onVictoryTap, victoryInfo: victoryInfo, leaveVictoryStageUI: leaveVictoryStageUI,
   openElementReveal: openElementReveal,
   /* v4.2 audio (BGM + <audio> SFX pool) */
