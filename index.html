@@ -2356,6 +2356,32 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
 .gacha-tab:active { transform: scale(0.97); }
 .gacha-tab.on { color: #1c1506; background: linear-gradient(180deg, #fff0b8 0%, #e0b357 100%); box-shadow: inset 0 0 0 1px rgba(255, 246, 214, 0.85), 0 3px 10px rgba(0, 0, 0, 0.35); }
 
+/* v7.6 — IMG_0259·IMG_0260: 가챠 시트를 단일 '가챠 머신' 화면으로.
+   하단 3탭(가챠/장비 뽑기/토템 뽑기)은 없애고(뽑기권 사용은 ⚔️ 장비 → 🎒 가방), 가챠 머신 원화를
+   시트 패널 풀 배경으로 깔았다. 상단 제목·보유 금화, 하단 뽑기 버튼·확률표·도움말이 그림 위에 선명하게 뜨게 비네트 처리. */
+.gacha-sheet .sheet-panel { position: relative; overflow: hidden; background: #07140e; }
+.gacha-sheet .gacha-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 48%; z-index: 0; display: block; pointer-events: none; }
+.gacha-sheet .gacha-bg-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(3, 12, 8, 0.86) 0%, rgba(3, 12, 8, 0.5) 13%, rgba(3, 12, 8, 0.06) 26%, rgba(3, 12, 8, 0) 46%, rgba(3, 12, 8, 0.42) 68%, rgba(3, 12, 8, 0.88) 88%, rgba(3, 12, 8, 0.96) 100%); }
+.gacha-sheet .sheet-head { position: relative; z-index: 3; border-bottom-color: transparent !important; background-image: none !important; margin-bottom: 0; padding-left: 18px; }
+.gacha-sheet .sheet-head h2 { font-size: 21px; white-space: nowrap; letter-spacing: -0.01em; }
+.gacha-sheet .sheet-head::after { display: none; }
+.gacha-sheet .sheet-head h2 { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92), 0 0 18px rgba(255, 214, 102, 0.4); }
+.gacha-sheet .sheet-close { position: relative; z-index: 4; background: rgba(3, 12, 8, 0.55); box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.4); }
+.gacha-sheet .gacha-body { position: relative; z-index: 2; padding: 0 14px 10px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.gacha-sheet .gacha-body.gacha-scroll { padding: 2px 14px 12px; }
+.gacha-sheet .gacha-body.gacha-scroll::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(5, 18, 13, 0.9); }
+.gacha-pane.gacha-full { flex: 1 1 auto; min-height: 0; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; overflow: hidden; }
+.gacha-full .gf-top { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; position: relative; text-align: center; padding: 2px 6px 0; }
+.gacha-full .gf-gold { font-size: 12.5px; font-weight: 800; letter-spacing: 0.01em; color: #ffe9a8; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.7);
+  background: rgba(4, 16, 11, 0.55); border-radius: 999px; padding: 3px 12px; box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.36); }
+.gacha-full .gf-gold b { color: #fff6dc; font-size: 14.5px; }
+.gacha-full .gf-free { position: absolute; right: 0; top: -24px; font-size: 11px; font-weight: 900; color: #1c1506; background: linear-gradient(180deg, #ffeeb4, #e0b357); border-radius: 999px; padding: 3px 10px; box-shadow: 0 2px 9px rgba(0, 0, 0, 0.45); }
+.gacha-full .gf-spacer { flex: 1 1 auto; min-height: 0; }
+.gacha-full .gf-bottom { flex: none; display: flex; flex-direction: column; gap: 6px; }
+.gacha-full .gacha-main-note { color: #f3ecd2; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95); }
+.gacha-full .gacha-result { background: rgba(9, 26, 19, 0.94); }
+
 /* --- v5.9 🎒 equipment bag overview & shop tab split --- */
 .bag-tabs .bag-tab { padding: 10px 4px; font-size: 13px; }
 .bag-overview { display: flex; flex-direction: column; gap: 8px; }
@@ -2871,7 +2897,7 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
    가로 물약줄을 없애고 그만큼 전투 스테이지를 넓힘. 터치 버블링은 JS에서 stopPropagation으로 차단. */
 /* v7.2 — 물약 바를 좌측 하단으로 내리고, 전투창 금테두리·좌측 나뭇잎 코너 안쪽(14px 여백)에 깔끔히 */
 .stage-wrap .potion-bar {
-  position: absolute; left: 14px; right: auto; bottom: 14px; z-index: 5;
+  position: absolute; left: auto; right: 8px; top: 54px; bottom: auto; z-index: 5;
   width: auto; max-width: none; margin: 0; padding: 4px 6px 4px 5px; gap: 4px;
   display: flex; align-items: center; justify-content: flex-start;
   border-radius: 16px;
@@ -2879,6 +2905,14 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
   box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.42), inset 0 1px 0 rgba(255, 240, 190, 0.14), 0 4px 12px rgba(0, 0, 0, 0.42);
   touch-action: manipulation;
 }
+/* v7.6 — 물약 바를 스테이지 우측 상단(적 이름/HP 바 바로 아래, top 54·right 8)으로 옮겼다.
+   좌상단 top 54의 버프/디버프 칩 줄과 겹치지 않게 버프 줄 폭을 제한하고, 던전 ✕ 버튼(top 58·right 8·38px,
+   두 번 누르면 넓어지는 '한 번 더 누르면 나가기' 포함)이 보일 때는 그 아래(top 102)로 내려 겹침·터치 가로채기를 막는다.
+   좌측 하단이 비은 만큼 내 정령을 스테이지 하단 금테두리 바로 위 근경까지 내린다. */
+.stage-wrap:has(#dungExit:not([hidden])) .potion-bar { right: 8px; top: 102px; }
+.stage-wrap .buff-row { max-width: calc(100% - 176px); }
+.stage-wrap:has(#dungExit:not([hidden])) .buff-row { max-width: calc(100% - 54px); }
+.stage-wrap .buff-row .buff-chip { white-space: normal; line-height: 1.25; max-width: 100%; box-sizing: border-box; }
 /* v7.4 — IMG_0246: 스테이지 대화가 열려 있는 동안(정령과의 대화 #restOverlay · 정령 말풍선 #speechBar)에는
    물약 바와 터치 안내를 절대 위에 겹쳐 띄우지 않는다. JS의 .rest-suppressed 동기화 + CSS :has() 이중 보장. */
 .stage-wrap .potion-bar.rest-suppressed,
@@ -3317,13 +3351,10 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
 <div id="gachaSheet" class="sheet gacha-sheet" hidden>
   <div class="sheet-backdrop" data-close="gachaSheet"></div>
   <div class="sheet-panel">
-    <div class="sheet-head gacha-head"><h2 id="gachaHead">가챠</h2><button class="sheet-close" data-close="gachaSheet" aria-label="닫기"></button></div>
+    <img class="gacha-bg" data-bg="gacha_machine" alt="" aria-hidden="true" draggable="false">
+    <div class="gacha-bg-shade" aria-hidden="true"></div>
+    <div class="sheet-head gacha-head"><h2 id="gachaHead">✨ 숲의 가챠 머신</h2><button class="sheet-close" data-close="gachaSheet" aria-label="닫기"></button></div>
     <div id="gachaBody" class="sheet-body gacha-body"></div>
-    <div id="gachaTabs" class="gacha-tabs" role="tablist" aria-label="가챠 종류">
-      <button class="gacha-tab on" data-gact="tab:gacha" data-tab="gacha" role="tab" aria-selected="true">🎰 가챠</button>
-      <button class="gacha-tab" data-gact="tab:gear" data-tab="gear" role="tab" aria-selected="false">🎁 장비 뽑기</button>
-      <button class="gacha-tab" data-gact="tab:totem" data-tab="totem" role="tab" aria-selected="false">🔮 토템 뽑기</button>
-    </div>
   </div>
 </div>
 
@@ -7253,46 +7284,62 @@ function ensureLayout() {
   /* v7.5 — the sprite key is part of the cache key: the enemy's shadow line (enemyShadowY) depends on
      the sprite's visible content bottom (SPR_MON_BOTTOM), and two mobs of the same size share a size. */
   var monKey = B.enemy ? ((B.enemy.sprite || '') + (B.enemy.final ? 'F' : ((B.enemy.tag === '보스' || B.enemy.crown) ? 'B' : ''))) : '';
-  var key = W + '|' + H + '|' + tier + '|' + eSize + '|' + monKey;
+  /* v7.6 — 테마(배경)·던전 여부도 캐시 키에 넣는다: 적 발밑은 그 맵 배경의 원형 발판(BG_DAIS)을 따라가므로
+     같은 스프라이트/크기라도 맵이 바뀌면 발판 맞춤 위치가 달라진다. */
+  var isDung = !!B.dung;
+  var theme = (B.info && B.info.theme) || 'meadow';
+  var key = W + '|' + H + '|' + tier + '|' + eSize + '|' + monKey + '|' + theme + (isDung ? ('|D' + B.dung.slot + '-' + B.dung.wave) : '');
   if (L && key === layoutKey) return L;
   layoutKey = key;
   /* v3: a roomier stage — larger fighters and more vertical depth */
   var u = clamp(Math.min(W, H * 1.5) / 345, 0.76, 1.5);
   var fw = Math.min(W, H * 2.05), ox = (W - fw) / 2;
   var spR = (33 + tier * 4.4) * u;
-  /* v7.2 — 좌측 하단 플로팅 물약 바(캡슐 52px + 14px 여백 + 갯수 배지 5px) 위로 전투 라인을 올린다.
-     정령 스프라이트의 보이는 하단(오로라)이 캡슐 상단 위로 8px 이상 뜨도록 바닥선 groundY를 맞춘다:
-     spY + 0.48·S + 4(부유·호흡) <= H - 79  (S = spR × SPR_SPIRIT_SCALE[tier], 0.48 = 보수적 하단 여유).
-     긴 스테이지(844)에서는 살짝만, 짧은 스테이지(723)에서는 캡슐 높이에 맞춰 더 올라간다. */
   var spScale = (typeof SPR_SPIRIT_SCALE !== 'undefined' ? SPR_SPIRIT_SCALE : [2.75, 3.3, 3.6, 3.95])[Math.min(3, Math.max(0, tier | 0))];
-  var groundY = Math.min(H * 0.88, 1.075 * H - 82.9 - 0.48 * spR * spScale + spR);
-  var spX = ox + fw * 0.255, spY = groundY - spR - H * 0.075;
+  /* v7.6 — 물약 바가 우측 상단으로 옮겨 좌측 하단이 비었다. 물약 캡슐 안전선(v7.2)을 없애고,
+     내 정령과 발밑 그림자를 스테이지 하단 금테두리 바로 위까지 내려 좌측 하단 근경에 크게 세운다
+     (가까이 있어서 큰 거다 — 라는 2.5D 원근 효과). 스프라이트 하단(오른·호흡 포함)이 groundY 에 닿는다. */
+  var groundY = H - clamp(H * 0.04, 14, 22);
+  var spX = ox + fw * 0.27, spY = groundY - 0.5 * spR * spScale;
   var enR = B.enemy ? (37.5 * (B.enemy.size || 1)) * u : 0;
-  /* v7.4 — 2.5D diagonal staging (IMG_0248 · IMG_0249): the spirit stands in the near bottom-left
-     at groundY (potion-capsule safety line kept intact), while the enemy stands further back in the
-     upper-right — its own ground line enemyGroundY is raised by 7–10% of the stage height
-     (32–44px) above groundY, and X is nudged slightly inward/right so even large bosses stay inside
-     the gold frame. Projectiles, hit FX and taps all read B.enemy.x/y / L.en.x/y, so they follow. */
-  var enemyGroundY = groundY - clamp(H * 0.085, 32, 44);
-  var enX = ox + fw * 0.76, enY = enemyGroundY - enR - H * 0.095;
-  var enemyShadowY = enemyGroundY + 3;
-  /* large bosses: keep the sprite inside the gold frame (shift inward) and below the top HP bar area */
+  var enX = ox + fw * 0.76, enY = 0, enemyShadowY = 0, enemyGroundY = 0;
   if (B.enemy) {
+    var isBoss = !!(B.enemy.final || B.enemy.tag === '보스' || B.enemy.tag === '최종 보스' || B.enemy.crown);
     var monSc = (typeof SPR_MON_SCALE !== 'undefined' ? SPR_MON_SCALE : 2.7) * (B.enemy.final ? 1.12 : ((B.enemy.tag === '보스' || B.enemy.crown) ? 1.04 : 1));
-    var enHalf = enR * monSc * 0.5;
+    var enFull = (typeof SPR_FULLBODY !== 'undefined' && SPR_FULLBODY[B.enemy.sprite]) ? SPR_FULLBODY[B.enemy.sprite] : 0;
+    /* v7.6 — 아주 작은 화면(폰 브라우저)에서 거대 보스 스프라이트가 스테이지보다 커지지 않게 살짝 줄인다 */
+    var rawS = enR * monSc * (enFull || 1);
+    if (rawS > H * 0.58) enR *= (H * 0.58) / rawS;
+    var enS = enR * monSc * (enFull || 1);
+    var enHalf = enS * 0.5;
+    var monBot = (typeof SPR_MON_BOTTOM !== 'undefined' && SPR_MON_BOTTOM[B.enemy.sprite]) || 0.88;
+    /* v7.6 — 각 맵 배경의 원형 발판(BG_DAIS) 위에 적을 세운다.
+       · 졸몹·정예·던전 고블린: 발판 안쪽 우측(약간 앞, +0.30 ry)에 발이 닿게
+       · 챕터 보스(보스·최종 보스): 발판 우상단(−0.30 ry)으로 올려 위엄 있게(내 정령과 같은 수평선에 붙지 않게)
+       발끝(footY) 기준으로 스프라이트 하단(SPR_MON_BOTTOM)을 맞추므로 그림자도 늘 발밑에 밀착한다. */
+    var dais = (typeof stageDais === 'function') ? stageDais(W, H, theme) : null;
+    var bossHigh = isBoss && !isDung;
+    var footY;
+    if (dais) {
+      var fxD = bossHigh ? 0.30 : (isDung ? 0.0 : 0.45);
+      var fyD = bossHigh ? -0.30 : 0.30;
+      enX = isDung ? (W * 0.76) : (dais.cx + dais.rx * fxD);
+      footY = dais.cy + dais.ry * fyD;
+    } else {
+      footY = groundY - 20;
+    }
     var maxEnX = W - enHalf - 4;
     if (enX > maxEnX) enX = Math.max(ox + fw * 0.55, maxEnX);
-    var minTop = Math.max(H * 0.24, 96 * u);
+    if (enX < enHalf + 4) enX = enHalf + 4;
+    enY = footY - enS * (monBot - 0.5);
+    /* 상단 HUD(적 HP 바·버프 줄·우측 상단 물약 바)와 겹치지 않게 스프라이트 캔버스 윗선을 minTop 아래로 */
+    var minTop = 76;
     if (enY - enHalf < minTop) enY = minTop + enHalf;
-    /* v7.5 — the ground shadow sits right under the sprite's visible bottom (per-sprite content bottom
-       baked in SPR_MON_BOTTOM) instead of 45–55px lower on enemyGroundY, so the enemy stands on its own
-       shadow instead of hanging in mid-air. The 2.5D staging (enemyGroundY above groundY) is unchanged;
-       full-body sprites are anchored by their canvas bottom (enemyGroundY + 3u) exactly like drawEnemySprite. */
-    var enFull = (typeof SPR_FULLBODY !== 'undefined' && SPR_FULLBODY[B.enemy.sprite]) ? SPR_FULLBODY[B.enemy.sprite] : 0;
-    var enS = enR * monSc * (enFull || 1);
-    var monBot = (typeof SPR_MON_BOTTOM !== 'undefined' && SPR_MON_BOTTOM[B.enemy.sprite]) || 0.88;
-    var enVisBottom = enFull ? ((enemyGroundY + 3 * u) - enS * (1 - monBot)) : (enY + enS * (monBot - 0.5));
-    enemyShadowY = enVisBottom + Math.max(4, 6 * u);
+    footY = enY + enS * (monBot - 0.5);
+    enemyShadowY = footY + Math.max(4, 6 * u);
+    /* 풀바디(고블린·드래곤)는 drawEnemySprite 가 캔버스 하단을 enemyGroundY + 3u 에 앵커한다.
+       enY 는 스프라이트의 실제 중심(탭 판정·히트 이펙트가 몸통에 오도록)으로 맞춘다. */
+    enemyGroundY = enFull ? (enY + enHalf - 3 * u) : footY;
   }
   /* reuse the L object so the per-frame ensureLayout() does not allocate every frame */
   if (!L) L = {};
@@ -8624,6 +8671,35 @@ function drawCoverImage(ctx, img, x, y, w, h, anchorY) {
   var sw = Math.min(iw, w / s), sh = Math.min(ih, h / s);
   var sx = (iw - sw) * 0.5, sy = (ih - sh) * (anchorY == null ? 0.5 : anchorY);
   ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+/* =======================================================================
+   v7.6 — 배경별 원형 발판(마법진/돌바닥)의 위치 (배경 이미지 기준 비율)
+   cx, cy = 중심 · rx, ry = 반지름(이미지 폭/높이 대비) · iw, ih = 배경 이미지 크기.
+   스테이지 배경은 drawCoverImage(anchorY=1)로 그려지므로, 같은 투영으로 발판을
+   스테이지 좌표로 옮겨 적·보스의 발밑(enemyShadowY)과 X 를 그 위에 맞춘다.
+   (1장 새삿 들판과 6장 안개 낌 독늪은 같은 bg_arena_1, 2장 달빛 호수와 5장 얼어붙은 빙하는 같은 bg_arena_2)
+   ======================================================================= */
+var BG_DAIS = {
+  meadow:  { cx: 0.505, cy: 0.805, rx: 0.305, ry: 0.095, iw: 1152, ih: 864 },   /* bg_arena_1 — 1장 · 6장 */
+  lake:    { cx: 0.490, cy: 0.768, rx: 0.315, ry: 0.118, iw: 1152, ih: 864 },   /* bg_arena_2 — 2장 · 5장 */
+  glacier: { cx: 0.490, cy: 0.768, rx: 0.315, ry: 0.118, iw: 1152, ih: 864 },   /* 5장 = bg_arena_2 색보정 */
+  swamp:   { cx: 0.505, cy: 0.805, rx: 0.305, ry: 0.095, iw: 1152, ih: 864 },   /* 6장 = bg_arena_1 색보정 */
+  canyon:  { cx: 0.480, cy: 0.788, rx: 0.285, ry: 0.103, iw: 1152, ih: 864 },   /* bg_arena_3 — 3장 */
+  peak:    { cx: 0.512, cy: 0.758, rx: 0.252, ry: 0.122, iw: 1152, ih: 864 },   /* bg_arena_4 — 4장 */
+  citadel: { cx: 0.500, cy: 0.758, rx: 0.240, ry: 0.098, iw: 1152, ih: 864 },   /* bg_arena_5 — 7장 */
+  corrupt: { cx: 0.505, cy: 0.760, rx: 0.250, ry: 0.095, iw: 1152, ih: 864 },   /* bg_corrupt — 8장 */
+  void:    { cx: 0.360, cy: 0.725, rx: 0.210, ry: 0.095, iw: 1152, ih: 864 },   /* bg_final */
+  goblin:  { cx: 0.490, cy: 0.755, rx: 0.340, ry: 0.120, iw: 726, ih: 369 },    /* bg_goblin_cave — 장비 던전 */
+  ruins:   { cx: 0.480, cy: 0.760, rx: 0.300, ry: 0.105, iw: 716, ih: 369 },    /* bg_hunt_ruins — 보스토벌 */
+  lava:    { cx: 0.480, cy: 0.760, rx: 0.300, ry: 0.105, iw: 716, ih: 369 }     /* bg_hunt_lava — 보스토벌 */
+};
+function stageDais(W, H, theme) {
+  var d = BG_DAIS[theme] || BG_DAIS.meadow;
+  if (!d) return null;
+  var s = Math.max(W / d.iw, H / d.ih);
+  var sw = Math.min(d.iw, W / s), sh = Math.min(d.ih, H / s);
+  var sx = (d.iw - sw) * 0.5, sy = (d.ih - sh);   /* drawCoverImage(c, bg, 0, 0, W, H, 1) 과 동일한 하단 앵커 크롭 */
+  return { cx: (d.cx * d.iw - sx) * s, cy: (d.cy * d.ih - sy) * s, rx: d.rx * d.iw * s, ry: d.ry * d.ih * s };
 }
 /* subtle drifting firefly / light-mote particles drawn over the backdrops */
 var __flyData = {};
@@ -13185,18 +13261,42 @@ function huntLayout() {
   var W = Math.max(260, huntSize.w || 360);
   var Ht = Math.max(400, huntSize.h || 640);
   var bs = (H.cfg && H.cfg.size) || 1, tr = (S && S.tier) || 0;
-  var key = W + '|' + Ht + '|' + bs + '|' + tr;
+  var bsp = (H.cfg && H.cfg.sprite) || '';
+  var key = W + '|' + Ht + '|' + bs + '|' + tr + '|' + bsp;
   if (H.layout && key === huntLayoutKey) return H.layout;
   huntLayoutKey = key;
   var u = clamp(Math.min(W, Ht * 0.62) / 390, 0.72, 1.2);
-  var groundY = Ht * 0.80;
+  var groundY = Ht * 0.80;                      /* 근경(내 정령)의 발밑 바닥선 */
   var bossR = 44 * (H.cfg ? H.cfg.size : 1) * u;
   var spR = (30 + tr * 3.6) * u;
-  var spX = W * 0.23, spY = groundY - spR - Ht * 0.10;
-  var bossX = W * 0.68, bossY = groundY - bossR - Ht * 0.10;
+  /* v7.6 — 내 정령은 하단 왼쪽 근경에 발밑(스프라이트 보이는 하단)을 groundY 에 딱 맞춰 세운다.
+     예전 spY = groundY - spR - Ht*0.10 은 화면 높이(Ht)에 비례한 0.10·Ht 가 커서(844 화면에서 84px)
+     정령이 자기 그림자 위로 60px 넘게 떠 있었다. 메인 전투 ensureLayout 과 같은 0.48·spR·spScale
+     기준으로 스프라이트 하단을 groundY 에 앵커한다. */
+  var spScale = (typeof SPR_SPIRIT_SCALE !== 'undefined' ? SPR_SPIRIT_SCALE : [2.75, 3.3, 3.6, 3.95])[Math.min(3, Math.max(0, tr | 0))];
+  var spHalf = 0.48 * spR * spScale;
+  var spX = W * 0.23, spY = groundY - spHalf;
+  /* v7.6 — 보스 토벌도 메인 전투(v7.4)·고블린 던전과 같은 2.5D 대각선 원근 구도:
+     드래곤의 바닥선 bossGroundY 를 정령의 바닥선 groundY 보다 화면 높이의 8.5%(32~44px) 위로 올린다.
+     예전에는 정령과 같은 groundY 를 써서 드래곤이 하단 MP 바 바로 위에 너무 낮게 박혀 있었다. */
+  var bossGroundY = groundY - clamp(Ht * 0.085, 32, 44);
+  var bossX = W * 0.68;
+  var bossFull = (typeof SPR_FULLBODY !== 'undefined' && H.cfg && SPR_FULLBODY[H.cfg.sprite]) ? SPR_FULLBODY[H.cfg.sprite] : 0;
+  var bossS = bossR * (typeof SPR_MON_SCALE !== 'undefined' ? SPR_MON_SCALE : 2.7) * 1.04 * (bossFull || 1);
+  /* 풀바디 드래곤 스프라이트는 캔버스 아래 끝이 bossGroundY + 3u 에 닿는다(drawEnemySprite).
+     그래서 중심(bossY)은 스프라이트의 실제 중심 = (bossGroundY + 3u) - bossS/2 로 잡아
+     탭 판정 · 히트 링 · 데미지 팝업이 올라간 드래곤 몸통 한가운데에 정확히 오게 한다. */
+  var bossY = bossFull ? ((bossGroundY + 3 * u) - bossS * 0.5) : (bossGroundY - bossR - Ht * 0.095);
+  /* v7.5 와 같은 규칙: 그림자는 스프라이트의 실제 보이는 하단(SPR_MON_BOTTOM) 바로 아래에 밀착 */
+  var bossBot = (typeof SPR_MON_BOTTOM !== 'undefined' && H.cfg && SPR_MON_BOTTOM[H.cfg.sprite]) || 0.88;
+  var bossVisBottom = bossFull ? ((bossGroundY + 3 * u) - bossS * (1 - bossBot)) : (bossY + bossS * (bossBot - 0.5));
+  var bossShadowY = bossVisBottom + Math.max(4, 6 * u);
   if (H.boss) { H.boss.x = bossX; H.boss.y = bossY; H.boss.r = bossR; }
   var lay = H.layout || {};
-  lay.W = W; lay.H = Ht; lay.u = u; lay.groundY = groundY; lay.spX = spX; lay.spY = spY; lay.spR = spR; lay.bossX = bossX; lay.bossY = bossY; lay.bossR = bossR;
+  lay.W = W; lay.H = Ht; lay.u = u; lay.groundY = groundY; lay.spX = spX; lay.spY = spY; lay.spR = spR;
+  lay.spHalf = spHalf; lay.spTop = spY - spHalf;
+  lay.bossX = bossX; lay.bossY = bossY; lay.bossR = bossR; lay.bossS = bossS; lay.bossTop = bossY - bossS * 0.5;
+  lay.bossGroundY = bossGroundY; lay.bossShadowY = bossShadowY;
   H.layout = lay;
   return lay;
 }
@@ -13409,7 +13509,7 @@ function updateHunt(dt) {
       if (H.weak.life <= 0) {
         H.weak = null;
         H.weakTimer = cfg.weakInt * 0.72;
-        hfxText(lay.bossX, lay.bossY - lay.bossR - 24, '약점 놓침…', '#aab1da', 13);
+        hfxText(lay.bossX, lay.bossTop - 14, '약점 놓침…', '#aab1da', 13);
       }
     } else {
       H.weakTimer -= dt;
@@ -13433,7 +13533,7 @@ function huntBossHit() {
   var taken = mitigatedDamage(H.boss.atk, st);
   S.hp -= taken;
   H.spirit.hurt = 1;
-  hfxText(lay.spX, lay.spY - lay.spR - 14, '-' + taken, '#ff8b9d', 19);
+  hfxText(lay.spX, lay.spTop - 14, '-' + taken, '#ff8b9d', 19);
   hfxBurst(lay.spX, lay.spY, '#ff8b9d', 6);
   shakeHunt(5, 0.18);
   sfx('hurt');
@@ -13487,14 +13587,14 @@ function huntWeakHit(lay, w) {
   if (H.weakHits >= cfg.weakNeed) {
     H.weakHits = 0;
     H.staggerT = cfg.staggerT;
-    hfxText(H.boss.x, H.boss.y - H.boss.r - 28, '균열! 보호 자세 붕괴', '#ffd35c', 18, true);
+    hfxText(lay.bossX, lay.bossTop - 24, '균열! 보호 자세 붕괴', '#ffd35c', 18, true);
     hfxRing(H.boss.x, H.boss.y, '#ffd35c', H.boss.r * 0.4, H.boss.r * 2.6, 0.6, 6);
     shakeHunt(8, 0.3);
     sfx('ultra');
     updateHuntHud(true);
   } else {
     H.weakTimer = Math.min(H.weakTimer, cfg.weakInt * 0.55);
-    hfxText(H.boss.x, H.boss.y - H.boss.r - 26, '약점 파괴 ' + H.weakHits + ' / ' + cfg.weakNeed, '#9fe8ff', 14);
+    hfxText(lay.bossX, lay.bossTop - 20, '약점 파괴 ' + H.weakHits + ' / ' + cfg.weakNeed, '#9fe8ff', 14);
   }
 }
 
@@ -13508,22 +13608,22 @@ function useHuntSkill(i) {
   var lay = H.layout || huntLayout();
   if (S.mp < cost) {
     sfx('mpfail');
-    hfxText(lay.spX, lay.spY - lay.spR - 14, 'MP 부족!', '#9fe8ff', 14);
+    hfxText(lay.spX, lay.spTop - 14, 'MP 부족!', '#9fe8ff', 14);
     return;
   }
   S.mp -= cost;
   H.cds[i] = sk.cd * (1 - st.cdr);
   /* v5.2 — tactical skill extras in boss hunt: MP 순환 · 확정 치명타 */
-  if (sk.mpRestore) { S.mp = Math.min(st.maxMp, S.mp + sk.mpRestore); hfxText(lay.spX, lay.spY - lay.spR - 30, 'MP +' + sk.mpRestore, '#9fe8ff', 13); }
+  if (sk.mpRestore) { S.mp = Math.min(st.maxMp, S.mp + sk.mpRestore); hfxText(lay.spX, lay.spTop - 30, 'MP +' + sk.mpRestore, '#9fe8ff', 13); }
   if (sk.buff) {
     for (var bi = 0; bi < H.buffs.length; bi++) if (H.buffs[bi].name === sk.name) { H.buffs.splice(bi, 1); break; }
     H.buffs.push({ name: sk.name, mods: sk.buff, t: sk.dur || 8, dur: sk.dur || 8 });
-    if (sk.heal) { var hst = huntStats(); var hb = S.hp; S.hp = Math.min(hst.maxHp, S.hp + sk.heal); if (S.hp > hb) hfxText(lay.spX, lay.spY - lay.spR - 24, '+' + Math.round(S.hp - hb), '#8ff0b6', 15); }
+    if (sk.heal) { var hst = huntStats(); var hb = S.hp; S.hp = Math.min(hst.maxHp, S.hp + sk.heal); if (S.hp > hb) hfxText(lay.spX, lay.spTop - 24, '+' + Math.round(S.hp - hb), '#8ff0b6', 15); }
     var CBf = (ELEMENTS[S.element] || ELEMENTS.none).colors;
     hfxRing(lay.spX, lay.spY, CBf.accent, lay.spR * 0.5, lay.spR * 2.4, 0.45, 5);
     hfxRing(lay.spX, lay.spY, '#ffe27a', lay.spR * 0.3, lay.spR * 1.8, 0.35, 3);
     hfxBurst(lay.spX, lay.spY, CBf.accent, 10);
-    hfxText(lay.spX, lay.spY - lay.spR - 16, sk.name + '!', '#ffe27a', 15, true);
+    hfxText(lay.spX, lay.spTop - 16, sk.name + '!', '#ffe27a', 15, true);
     H.spirit.happy = 1;
     sfx('skill');
     updateHuntHud(true);
@@ -13538,7 +13638,7 @@ function useHuntSkill(i) {
     var mx = huntStats().maxHp;
     var before = S.hp;
     S.hp = Math.min(mx, S.hp + sk.heal);
-    if (S.hp > before) hfxText(lay.spX, lay.spY - lay.spR - 24, '+' + Math.round(S.hp - before), '#8ff0b6', 15);
+    if (S.hp > before) hfxText(lay.spX, lay.spTop - 24, '+' + Math.round(S.hp - before), '#8ff0b6', 15);
   }
   var C = (ELEMENTS[S.element] || ELEMENTS.none).colors;
   H.spirit.lunge = 1;
@@ -13699,15 +13799,18 @@ function drawHunt(t) {
     ctx.translate(rand(-m, m), rand(-m, m));
   }
   drawStageBackdrop(ctx, W, Ht, H.cfg.theme, H.t, th, dpr);
-  drawShadow(ctx, lay.spX, lay.groundY + 4, lay.spR * 0.95, 0.28);
-  drawShadow(ctx, lay.bossX, lay.groundY + 4, lay.bossR * 0.9, 0.3);
+  /* v7.6 — 2.5D 그림자: 근경의 정령은 발밑(groundY + 3)에 넓고 진한 접지 그림자,
+     뒤쪽 드래곤은 올라간 자기 바닥선(bossGroundY) 기준 스프라이트 보이는 하단 바로 아래
+     (bossShadowY)에 부드러운 타원 그림자 — 메인 전투 drawStage 와 같은 방식. */
+  drawSpiritShadow(ctx, lay.spX, lay.groundY + 3, lay.spR * 1.28, 0.6);
+  drawSoftShadow(ctx, lay.bossX, lay.bossShadowY, lay.bossR * 1.04, lay.bossR * 0.29, 0.78);
   drawSpirit(ctx, lay.spX, lay.spY, lay.spR, S.element, S.tier, H.t, {
     lunge: H.spirit.lunge, hurt: H.spirit.hurt, happy: H.spirit.happy,
     mouthOpen: H.spirit.lunge > 0.35, look: 1
   });
   /* reuse the monster painter by lending it the stage globals for this call */
   var savedL = L, savedPhase = B.phase;
-  L = { W: W, H: Ht, u: lay.u, ox: 0, fw: W, groundY: lay.groundY, sp: { x: lay.spX, y: lay.spY, r: lay.spR }, en: { x: lay.bossX, y: lay.bossY, r: lay.bossR } };
+  L = { W: W, H: Ht, u: lay.u, ox: 0, fw: W, groundY: lay.groundY, enemyGroundY: lay.bossGroundY, enemyShadowY: lay.bossShadowY, sp: { x: lay.spX, y: lay.spY, r: lay.spR }, en: { x: lay.bossX, y: lay.bossY, r: lay.bossR } };
   B.phase = 'fight';
   drawMonster(ctx, H.boss, H.t);
   L = savedL; B.phase = savedPhase;
@@ -14242,7 +14345,7 @@ function openSheet(id, arg) {
   else if (id === 'menuSheet') { menuResetArmed = false; renderMenuSheet(); }
   else if (id === 'challengeSheet') { chalView = arg || 'menu'; chalHelp = null; if (chalView === 'excav') excavDropArmed = false; renderChallengeSheet(); }
   else if (id === 'shopSheet') { shopTab = 'shop'; shopFlash = ''; elTicketArmed = ''; hideTicketPick(); ensureShopStock(); renderShopSheet(); }
-  else if (id === 'gachaSheet') { gachaTab = (arg === 'gear' || arg === 'totem') ? arg : 'gacha'; gachaHelp = null; gachaLast = null; gearLast = null; gearLastTicket = ''; totemLast = null; hideTicketPick(); renderGachaSheet(); }
+  else if (id === 'gachaSheet') { gachaTab = 'gacha'; gachaHelp = null; gachaLast = null; gearLast = null; gearLastTicket = ''; totemLast = null; hideTicketPick(); renderGachaSheet(); }
   else if (id === 'helpSheet') { if (el.helpBody) el.helpBody.innerHTML = renderHelp(); }
   if (el[id] && (id === 'menuSheet' || id === 'infoSheet' || id === 'totemSheet' || id === 'statusSheet' || id === 'challengeSheet' || id === 'shopSheet' || id === 'gachaSheet' || id === 'helpSheet')) { el[id].hidden = false; resetSheetScroll(id); }
   recomputePaused();
@@ -14367,7 +14470,7 @@ function bagOverviewHTML() {
       '<span class="btr-desc">' + esc(gcfg.desc) + '</span></span>' +
       (gz ? '<span class="btr-none">없음</span>' : '<button class="btr-btn" data-act="bagpull:' + gtk + '">사용하기</button>') + '</div>';
   }
-  h += '<div class="note-line">속성 변경권은 여기서 바로 사용하거나 <b>🏪 상점 → 🎒 가방(판매)</b>에서 금화로 팔 수 있어요. 뽑기권은 여기서 <b>사용하기</b>로 바로 뽑거나 <b>🎰 가챠</b>의 🎁 장비 뽑기 · 🔮 토템 뽑기 탭에서 사용해요!</div>';
+  h += '<div class="note-line">속성 변경권은 여기서 바로 사용하거나 <b>🏪 상점 → 🎒 가방(판매)</b>에서 금화로 팔 수 있어요. 뽑기권은 여기서 <b>사용하기</b>로 바로 뽑아요!</div>';
   h += '</div>';
   return h;
 }
@@ -14577,16 +14680,16 @@ var CHALLENGE_HELP = {
     how: [
       '2차 진화(Lv.10)를 달성하면 가챠가 열리고 <b>무료 뽑기 3회</b>가 주어져요.',
       '무료 뽑기를 다 쓰면 <b>금화</b>로 뽑을 수 있어요. 뽑을 때마다 금화 소모가 30개씩 오르고(60 → 90 → …) 최대 240개까지만 오르면 더 비싸지지 않아요.',
-      '가챠 화면은 아래 <b>🎰 가챠 · 🎁 장비 뽑기 · 🔮 토템 뽑기</b> 3개 탭으로 넘겨요. 보상은 등급별 <b>토템 뽑기권</b>·<b>장비 뽑기권</b>(일반·희귀 / 에픽 / 전설), 전투 물약 꾸러미, 표준·에픽·전설 속성 변경권, 금화 주머니(' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화), 꽝 중 하나! 「확률표」 버튼에서 각 아이템이 나올 확률을 볼 수 있어요.'
+      '가챠 화면은 「✨ 숲의 가챠 머신」 한 화면이에요(아래 탭 없음). 보상은 등급별 <b>토템 뽑기권</b>·<b>장비 뽑기권</b>(일반·희귀 / 에픽 / 전설), 전투 물약 꾸러미, 표준·에픽·전설 속성 변경권, 금화 주머니(' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화), 꽝 중 하나! 뽑은 뽑기권은 <b>⚔️ 장비 → 🎒 가방</b>에서 사용하고, 「확률표」 버튼에서 각 아이템이 나올 확률을 볼 수 있어요.'
     ],
     rules: [
-      '<b>토템 뽑기권</b>: 가챠의 「🔮 토템 뽑기」 탭에서 사용하면 세트 토템 1개를 뽑아요. 등급별로 보장 등급이 달라요 — <b>일반·희귀</b>(일반 60% · 고급 40%) · <b>에픽</b>(에픽 이상 확정 · 에픽 85% · 전설 15%) · <b>전설</b>(전설 100% 확정)!',
-      '<b>장비 뽑기권</b>: 가챠의 「🎁 장비 뽑기」 탭에서 사용하면 무기·투구·갑옷·목걸이·귀걸이 중 장비 1개를 뽑아요! <b>일반·희귀</b>(일반 60% · 희귀 40%) · <b>에픽</b>(에픽 이상 확정 · 에픽 85% · 전설 15%) · <b>전설</b>(전설 100% 확정)!',
+      '<b>토템 뽑기권</b>: <b>⚔️ 장비 → 🎒 가방</b>에서 사용하면 세트 토템 1개를 뽑아요. 등급별로 보장 등급이 달라요 — <b>일반·희귀</b>(일반 60% · 고급 40%) · <b>에픽</b>(에픽 이상 확정 · 에픽 85% · 전설 15%) · <b>전설</b>(전설 100% 확정)!',
+      '<b>장비 뽑기권</b>: <b>⚔️ 장비 → 🎒 가방</b>에서 사용하면 무기·투구·갑옷·목걸이·귀걸이 중 장비 1개를 뽑아요! <b>일반·희귀</b>(일반 60% · 희귀 40%) · <b>에픽</b>(에픽 이상 확정 · 에픽 85% · 전설 15%) · <b>전설</b>(전설 100% 확정)!',
       '<b>전투 물약 꾸러미</b>: HP·MP·정화 물약 중 랜덤 2개를 즉시 획득! 이미 최대(5개)인 물약은 초과 1개당 +' + GACHA_POTION_OVERFLOW_GOLD + '금화로 바뀌어요. 물약은 상점에서도 살 수 있어요.',
       '<b>속성 변경권</b>: 현재 속성을 제외한 다른 속성으로 다시 뽑아요(같은 진화 단계). 등급이 높을수록 희귀 속성 기대가 커요 — <b>전설</b>은 에픽 이상 확정! <b>⚔️ 장비 → 🎒 가방</b>에서 바로 쓰거나 <b>🏪 상점 → 🎒 가방(판매)</b>에서 금화로 팔 수 있어요 — 표준 40 · 에픽 100 · 전설 240 금화!',
       '<b>금화 주머니</b>: ' + GACHA_GOLD_MIN + '~' + GACHA_GOLD_MAX + ' 금화가 랜덤으로 들어 있어요! 뽑기 기회를 한 번 사용해요. <b>꽝</b>: 아쉽지만 아무 보상도 없어요.'
     ],
-    rewards: '뽑은 티켓은 가챠의 🎁 장비 뽑기 · 🔮 토템 뽑기 탭에서 바로 사용해요 (속성 변경권은 ⚔️ 장비 → 🎒 가방에서 사용, 🏪 상점 → 🎒 가방(판매)에서 판매). 장비 뽑기권으로 뽑은 장비는 ⚔️ 장비 탭에서 장착하고, 안 쓰는 장비의 판매는 🏪 상점 → 🎒 가방(판매)에서 해요!'
+    rewards: '뽑은 티켓은 <b>⚔️ 장비 → 🎒 가방</b>에서 바로 사용해요 (속성 변경권도 ⚔️ 장비 → 🎒 가방에서 사용, 🏪 상점 → 🎒 가방(판매)에서 판매). 장비 뽑기권으로 뽑은 장비는 ⚔️ 장비 탭에서 장착하고, 안 쓰는 장비의 판매는 🏪 상점 → 🎒 가방(판매)에서 해요!'
   }
 };
 function gachaTicketMeta(key, def, kindTag, whereTxt) {
@@ -14594,12 +14697,12 @@ function gachaTicketMeta(key, def, kindTag, whereTxt) {
   return { ico: ticketIconHtml(key), color: def.color, tag: kindTag, badge: def.tierLabel, sub: whereTxt + ' ' + def.desc };
 }
 var GACHA_META = {
-  totemStd: gachaTicketMeta('totemStd', TOTEM_TICKET.totemStd, '토템 뽑기권', '가챠 「🔮 토템 뽑기」 탭에서 사용하면'),
-  totemEpic: gachaTicketMeta('totemEpic', TOTEM_TICKET.totemEpic, '토템 뽑기권', '가챠 「🔮 토템 뽑기」 탭에서 사용하면'),
-  totemLegend: gachaTicketMeta('totemLegend', TOTEM_TICKET.totemLegend, '토템 뽑기권', '가챠 「🔮 토템 뽑기」 탭에서 사용하면'),
-  gearStd: gachaTicketMeta('gearStd', GEAR_TICKET.gearStd, '장비 뽑기권', '가챠 「🎁 장비 뽑기」 탭에서 사용하면'),
-  gearEpic: gachaTicketMeta('gearEpic', GEAR_TICKET.gearEpic, '장비 뽑기권', '가챠 「🎁 장비 뽑기」 탭에서 사용하면'),
-  gearLegend: gachaTicketMeta('gearLegend', GEAR_TICKET.gearLegend, '장비 뽑기권', '가챠 「🎁 장비 뽑기」 탭에서 사용하면'),
+  totemStd: gachaTicketMeta('totemStd', TOTEM_TICKET.totemStd, '토템 뽑기권', '⚔️ 장비 → 🎒 가방에서 사용하면'),
+  totemEpic: gachaTicketMeta('totemEpic', TOTEM_TICKET.totemEpic, '토템 뽑기권', '⚔️ 장비 → 🎒 가방에서 사용하면'),
+  totemLegend: gachaTicketMeta('totemLegend', TOTEM_TICKET.totemLegend, '토템 뽑기권', '⚔️ 장비 → 🎒 가방에서 사용하면'),
+  gearStd: gachaTicketMeta('gearStd', GEAR_TICKET.gearStd, '장비 뽑기권', '⚔️ 장비 → 🎒 가방에서 사용하면'),
+  gearEpic: gachaTicketMeta('gearEpic', GEAR_TICKET.gearEpic, '장비 뽑기권', '⚔️ 장비 → 🎒 가방에서 사용하면'),
+  gearLegend: gachaTicketMeta('gearLegend', GEAR_TICKET.gearLegend, '장비 뽑기권', '⚔️ 장비 → 🎒 가방에서 사용하면'),
   potionPack: { ico: potionPackIconHtml(), color: '#8ff0b6', tag: '물약', sub: 'HP·MP·정화 물약 중 랜덤 2개가 들어 있어요! 이미 최대(5개)인 물약은 초과 1개당 +' + GACHA_POTION_OVERFLOW_GOLD + '금화로 바뀌어요. 전투 중 물약 퀵바에서 바로 사용!' },
   elStd: { ico: ticketIconHtml('elStd'), color: '#9fb0d8', tag: '티켓', badge: '표준', sub: '현재 속성을 제외한 무작위 속성으로 바뀌는 속성 변경권이에요. ⚔️ 장비 → 🎒 가방에서 사용하거나 🏪 상점 → 🎒 가방(판매)에서 금화로 팔 수 있어요.' },
   elEpic: { ico: ticketIconHtml('elEpic'), color: '#c48bff', tag: '티켓', badge: '에픽', sub: '에픽·레전더리 확률이 높은 속성 변경권이에요 (표준 속성도 나와요). 현재 속성과는 다른 속성으로 바뀌어요.' },
@@ -14996,7 +15099,8 @@ var gachaTab = 'gacha';
 var gachaHelp = null;
 var totemLast = null;
 function setGachaTab(t) {
-  gachaTab = (t === 'gear' || t === 'totem') ? t : 'gacha';
+  /* v7.6 — 가챠 시트는 단일 화면(하단 3탭 제거): 뽑기권은 ⚔️ 장비 → 🎒 가방에서 사용 */
+  gachaTab = 'gacha';
   gachaHelp = null;
   renderGachaSheet();
 }
@@ -15014,17 +15118,18 @@ function gachaTierBtnHTML(key, table, actPrefix) {
 function renderGachaMainPane() {
   var canFree = (S.gachaFree || 0) > 0;
   var cost = gachaCost(), canGold = (S.gold || 0) >= cost;
-  var h = '<div class="gacha-pane" data-pane="gacha">';
-  h += '<div class="gacha-hero"><img data-bg="gacha_machine" alt="숲의 가챠 머신" draggable="false"><div class="gh-shade"></div>' +
-    (canFree ? '<span class="gh-badge">무료 ' + S.gachaFree + '회</span>' : '') +
-    '<div class="gh-cap"><span class="gh-title">숲의 가챠 머신</span><span class="gh-sub">금화 ' + (S.gold || 0) + '</span></div></div>';
-  h += '<div class="gacha-free-line">' + (canFree ? '무료 뽑기 <b>' + S.gachaFree + '</b>회 남음' : '보유 금화 <b>' + (S.gold || 0) + '</b> · 1회 <b>' + cost + '</b>금화') + '</div>';
+  /* v7.6 — IMG_0259·IMG_0260: 가챠 시트는 단일 「숲의 가챠 머신」 화면(금화/무료 뽑기만).
+     가챠 머신 원화는 시트 패널 풀 배경(HTML 의 img.gacha-bg)으로 깔리고, 그 위에
+     상단(보유 금화) · 하단(뽑기 버튼 · 결과 카드 · 확률표/도움말)만 배치한다. */
+  var h = '<div class="gacha-pane gacha-full" data-pane="gacha">';
+  h += '<div class="gf-top"><div class="gf-gold">' + (canFree ? '무료 뽑기 <b>' + S.gachaFree + '</b>회 남음 · ' : '') + '보유 금화 <b>' + (S.gold || 0) + '</b> · 1회 <b>' + cost + '</b>금화</div></div>';
+  h += '<div class="gf-spacer"></div>';
+  h += '<div class="gf-bottom">';
   h += '<button class="gacha-pull-btn" data-gact="pull"' + ((canFree || canGold) ? '' : ' disabled') + '>' + (canFree ? '🎰 무료로 뽑기' : '🎰 금화 ' + cost + '으로 뽑기') + '</button>';
-  /* v5.9.2 — 뽑기 결과 카드는 뽑기 버튼 바로 아래(확률표·도움말 줄 위)에 온다: 한 화면 안에 머신+버튼+결과가 모두 들어옴 */
   if (gachaLast) h += renderGachaResult(gachaLast);
   if (!gachaLast) h += '<div class="gacha-main-note">' + (canFree ? '무료 뽑기를 다 쓰면 금화로 뽑아요 (뽑을 때마다 금화 소모 증가 · 최대 ' + GACHA_COST_CAP + '금화)' : (canGold ? '누르면 금화 ' + cost + '을 쓰고 1회 뽑아요!' : '금화가 부족해요! 필요 ' + cost + '금화')) + '</div>';
   h += '<div class="gacha-tools-row"><button class="gacha-tool odds" data-gact="odds">📊 확률표</button><button class="gacha-tool" data-gact="help:gacha">? 도움말</button></div>';
-  h += '</div>';
+  h += '</div></div>';
   return h;
 }
 function renderGachaGearPane() {
@@ -15071,23 +15176,14 @@ function renderGachaSheet() {
   var h = '';
   if (gachaHelp === 'odds') h = renderGachaOdds('data-gact="helpClose"');
   else if (gachaHelp) h = renderChallengeHelp(gachaHelp, 'data-gact="helpClose"');
-  else if (gachaTab === 'gear') h = renderGachaGearPane();
-  else if (gachaTab === 'totem') h = renderGachaTotemPane();
   else h = renderGachaMainPane();
   el.gachaBody.innerHTML = h;
-  /* v6.0 — 확률표 / 도움말은 #gachaBody 자체가 스크롤된다 (탭 화면은 내부 .gacha-pane이 스크롤) */
+  /* v6.0 — 확률표 / 도움말은 #gachaBody 자체가 스크롤된다 (가챠 화면은 한 화면에 꽉 차게) */
   el.gachaBody.classList.toggle('gacha-scroll', !!gachaHelp);
   if (el.gachaBody) el.gachaBody.scrollTop = 0;
-  if (el.gachaHead) el.gachaHead.textContent = gachaHelp ? (gachaHelp === 'odds' ? '가챠 확률표' : (CHALLENGE_HELP[gachaHelp] ? CHALLENGE_HELP[gachaHelp].title : '가챠')) : '가챠';
-  if (el.gachaTabs) {
-    var tabs = el.gachaTabs.querySelectorAll('.gacha-tab');
-    for (var i = 0; i < tabs.length; i++) {
-      var tb = tabs[i], on = tb.getAttribute('data-tab') === gachaTab;
-      tb.classList.toggle('on', on);
-      tb.setAttribute('aria-selected', on ? 'true' : 'false');
-    }
-  }
-  wireChallengeImages(el.gachaBody);
+  if (el.gachaHead) el.gachaHead.textContent = gachaHelp ? (gachaHelp === 'odds' ? '가챠 확률표' : (CHALLENGE_HELP[gachaHelp] ? CHALLENGE_HELP[gachaHelp].title : '가챠')) : '✨ 숲의 가챠 머신';
+  /* v7.6 — 하단 3탭 제거: 가챠 시트는 단일 가챠 머신 화면뿐이다. */
+  wireChallengeImages(el.gachaSheet || el.gachaBody);
 }
 function doTotemPull(ticketKey) {
   var tkey = ticketKey || 'totemStd';
@@ -15444,7 +15540,7 @@ function shopBagSellHTML() {
     var ek = elKeys[i], ecfg = ELEMENT_TICKET[ek], ecnt = (tk[ek] | 0) || 0;
     h += ticketRowHTML(ek, ticketIconHtml(ek), '<span class="tk-elname" style="color:' + ecfg.color + '">' + esc(ecfg.label) + '</span>', ecnt, ecfg.desc, TICKET_SELL[ek], false, false, true);
   }
-  h += '<div class="note-line">속성 변경권을 <b>사용</b>하려면 <b>⚔️ 장비 → 🎒 가방</b>에서 바로 사용해요. 토템·장비 뽑기권은 <b>🎰 가챠</b>의 각 탭에서 사용해요.</div>';
+  h += '<div class="note-line">속성 변경권을 <b>사용</b>하려면 <b>⚔️ 장비 → 🎒 가방</b>에서 바로 사용해요. 토템·장비 뽑기권도 <b>⚔️ 장비 → 🎒 가방</b>에서 사용해요.</div>';
   return h;
 }
 function renderShopSheet() {
@@ -17656,7 +17752,7 @@ G.__SR_UI__ = {
     overlayHidden: !!(el.bootLoading && el.bootLoading.hidden), overlayClass: el.bootLoading ? el.bootLoading.className : '', startedAt: BOOT.startedAt, readyAt: BOOT.readyAt }; },
   getLastDraw: function () { return { titleBg: LAST_DRAW.titleBg, stageBg: LAST_DRAW.stageBg, spirit: LAST_DRAW.spirit, enemy: LAST_DRAW.enemy }; },
   getCut: function () { return cut; }, getCross: function () { return crossState; }, crossroadsPending: crossroadsPending, beginFight: beginFight,
-  enemyTintFor: enemyTintFor, enemyTintString: enemyTintString, enemyTintColor: enemyTintColor, ENEMY_NO_TINT: (typeof ENEMY_NO_TINT !== 'undefined' ? ENEMY_NO_TINT : {}), getTintedSprite: getTintedSprite, clearTintCache: clearTintCache, setTintPath: setTintPath, getTintPath: function () { return TINT_PATH; }, tintSpritePixel: tintSpritePixel, tintSpriteComposite: tintSpriteComposite, CHAPTER_ENEMY_TINT: CHAPTER_ENEMY_TINT, CHAPTER_TINT_COLOR: CHAPTER_TINT_COLOR, getLayout: function () { return L; }, relayout: function () { return ensureLayout(); },
+  enemyTintFor: enemyTintFor, enemyTintString: enemyTintString, enemyTintColor: enemyTintColor, ENEMY_NO_TINT: (typeof ENEMY_NO_TINT !== 'undefined' ? ENEMY_NO_TINT : {}), getTintedSprite: getTintedSprite, clearTintCache: clearTintCache, setTintPath: setTintPath, getTintPath: function () { return TINT_PATH; }, tintSpritePixel: tintSpritePixel, tintSpriteComposite: tintSpriteComposite, CHAPTER_ENEMY_TINT: CHAPTER_ENEMY_TINT, CHAPTER_TINT_COLOR: CHAPTER_TINT_COLOR, getLayout: function () { return L; }, relayout: function () { return ensureLayout(); }, stageDais: function (W, H, theme) { return stageDais(W, H, theme); },
   enterVictoryStage: enterVictoryStage, onVictoryTap: onVictoryTap, victoryInfo: victoryInfo, leaveVictoryStageUI: leaveVictoryStageUI,
   openElementReveal: openElementReveal,
   /* v4.2 audio (BGM + <audio> SFX pool) */
