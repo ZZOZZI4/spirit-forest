@@ -1619,6 +1619,11 @@ body {
 .todex-stat { font-size: 12px; color: #b6cdb9; }
 .todex-badge { font-size: 10.5px; font-weight: 800; color: #1c1506; background: linear-gradient(180deg, #ffeeb4, #e0b357); padding: 2px 7px; border-radius: 999px; }
 .todex-row .totem-ico svg { width: 20px; height: 20px; display: block; }
+/* v7.27 — 장비 도감(44종 · 슬롯별 그룹, 등급순) */
+.gdex-head { flex-direction: row; align-items: center; justify-content: space-between; }
+.gdex-slot-prog { font-size: 11.5px; font-weight: 700; color: #b6cdb9; }
+.gdex-row .todex-name { display: flex; align-items: center; flex-wrap: wrap; }
+.gdex-row .gear-set-tag { margin-left: 5px; }
 /* encyclopedia rich cards */
 .dex-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
 .dex-card.rich { padding: 12px 13px 11px; border-radius: 18px; }
@@ -3424,9 +3429,6 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
 #stageLabel { padding: 3px 7px; }
 .top-actions { gap: 2px; }
 .top-actions .icon-btn { width: 40px; }
-/* v7.26 — 장신구 랜덤 추가 옵션(sub) 한 줄: 금빛으로 살짝 도드라지게, 기본 스탯 아래 표시 */
-.gear-substat, .slot-substat { display: block; font-size: 12px; font-weight: 800; color: #ffe08a; line-height: 1.35; margin-top: 2px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
-.slot-stat + .slot-substat { font-size: 11px; margin-top: 1px; }
 </style>
 </head>
 <body>
@@ -3825,7 +3827,7 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
 <div id="infoSheet" class="sheet" hidden>
   <div class="sheet-backdrop" data-close="infoSheet"></div>
   <div class="sheet-panel">
-    <div class="sheet-head"><h2>정령 도감</h2><button class="sheet-close" data-close="infoSheet" aria-label="닫기"></button></div>
+    <div class="sheet-head"><h2>도감</h2><button class="sheet-close" data-close="infoSheet" aria-label="닫기"></button></div>
     <div id="infoBody" class="sheet-body"></div>
   </div>
 </div>
@@ -4037,7 +4039,7 @@ var GEAR_SETS = {
 var GEAR_SET_ORDER = ['flame', 'guardian', 'arcane', 'fortune'];
 /* v7.26 — 장신구 등급별 접두어 (토템과 통일: 일반=낡은) */
 var GEAR_ACC_PREFIX = { std: '낡은', rare: '정교한', epic: '찬란한', legend: '전설의' };
-/* v7.26 — 장신구(희귀·에픽·전설) 독립 랜덤 추가 옵션 1줄: 확정 10종 풀 × 등급별 수치 */
+/* v7.26 — 장신구(희귀·에픽·전설) 독립 랜덤 옵션(sub) 1개(확정 10종 풀 × 등급별 수치). v7.27 — 표시는 기본 스탯 옆에 인라인 병합 */
 var GEAR_SUB_ORDER = ['atkPct', 'def', 'crit', 'critMult', 'skillDmg', 'cdr', 'mpSave', 'dmgTaken', 'goldBonus', 'xpBonus'];
 var GEAR_SUB_POOL = {
   atkPct:    { rare: 0.03, epic: 0.05, legend: 0.08 },
@@ -4919,6 +4921,14 @@ function rollGearSub(rarity) {
   if (rarity !== 'rare' && rarity !== 'epic' && rarity !== 'legend') return null;
   return GEAR_SUB_ORDER[Math.floor(Math.random() * GEAR_SUB_ORDER.length)];
 }
+/* v7.27 — 장비 도감(44종): 손에 넣은 장비를 key로 영구 기록한다. 정령·토템 도감과 같이 새 여정에도 승계. */
+function recordGearDex(key) {
+  if (!S || !GEAR_DEFS[key]) return false;
+  if (!S.gearDex || typeof S.gearDex !== 'object' || Array.isArray(S.gearDex)) S.gearDex = {};
+  if (S.gearDex[key]) return false;
+  S.gearDex[key] = true;
+  return true;
+}
 /* Independent random bonus line on an accessory instance: { key, val } or null. */
 function gearSubInfo(inst) {
   if (!inst || !gearSubValid(inst.sub)) return null;
@@ -4947,18 +4957,21 @@ function gearStatPartsOf(s) {
   if (s.xpBonus) out.push('경험치 획득 +' + pc(s.xpBonus));
   return out;
 }
-function gearSubText(inst) {
+/* v7.27 — 장신구 랜덤 옵션(sub)은 별도 줄이 아니라 기본 스탯 옆에 인라인으로 합친다.
+   기본 스탯에 이미 있는 스탯이면 수치를 합산(치명타 +9% + sub 6% → +15%), 새 스탯이면 뒤에 이어 붙임. */
+function gearStatMergeOf(d, inst) {
+  var st = {}, s = (d && d.stats) || {}, k;
+  for (k in s) if (Object.prototype.hasOwnProperty.call(s, k)) st[k] = s[k];
   var si = gearSubInfo(inst);
-  if (!si) return '';
-  var o = {}; o[si.key] = si.val;
-  return '✨ 추가 옵션: ' + gearStatPartsOf(o).join(' · ');
+  if (si) {
+    var mk = (si.key === 'critMult' && st.critDmg && !st.critMult) ? 'critDmg' : si.key;
+    st[mk] = (st[mk] || 0) + si.val;
+  }
+  return st;
 }
 function gearStatParts(d, inst) {
   if (!d || !d.stats) return [];
-  var out = gearStatPartsOf(d.stats);
-  var subTxt = gearSubText(inst);
-  if (subTxt) out.push(subTxt);
-  return out;
+  return gearStatPartsOf(gearStatMergeOf(d, inst));
 }
 function gearStatText(d, inst) { return gearStatParts(d, inst).join(' · '); }
 function gearStatBaseText(d) { return gearStatPartsOf(d && d.stats).join(' · '); }
@@ -5021,7 +5034,7 @@ function freshState(run) {
   return {
     v: 3, mapVer: 8, started: true, finished: false, run: run || 1, node: 0,
     level: 1, xp: 0, tier: 0, element: 'none', hp: 30, mp: BASE_MP,
-    name: '', seen: {}, seenMask: {}, dex: {}, totemDex: {},
+    name: '', seen: {}, seenMask: {}, dex: {}, totemDex: {}, gearDex: {},
     bag: [], equipped: [null, null, null, null, null], nextId: 1,
     gearBag: [], gearEq: { weapon: null, helmet: null, armor: null, necklace: null, earring: null }, nextGearId: 1,
     kills: 0, deaths: 0, totemsFound: 0, playMs: 0, taps: 0, retry: 0,
@@ -5044,7 +5057,7 @@ function defaultSetForId(id) { return TOTEM_SET_ORDER[Math.abs(id | 0) % TOTEM_S
 function normalizeState(o) {
   if (!o || typeof o !== 'object') return null;
   var s = blankState();
-  var keys = ['v', 'started', 'finished', 'run', 'node', 'level', 'xp', 'tier', 'element', 'hp', 'mp', 'name', 'seen', 'seenMask', 'dex', 'totemDex', 'bag', 'equipped', 'nextId', 'gearBag', 'gearEq', 'nextGearId', 'kills', 'deaths', 'totemsFound', 'playMs', 'taps', 'retry', 'gold', 'gachaFree', 'gachaBought', 'gachaPulls', 'gachaGranted', 'bossWins', 'chBuff', 'stageBuff', 'crossDone', 'lastCrossNode', 'bond', 'slotNotice', 'ch8PreludeSeen'];
+  var keys = ['v', 'started', 'finished', 'run', 'node', 'level', 'xp', 'tier', 'element', 'hp', 'mp', 'name', 'seen', 'seenMask', 'dex', 'totemDex', 'gearDex', 'bag', 'equipped', 'nextId', 'gearBag', 'gearEq', 'nextGearId', 'kills', 'deaths', 'totemsFound', 'playMs', 'taps', 'retry', 'gold', 'gachaFree', 'gachaBought', 'gachaPulls', 'gachaGranted', 'bossWins', 'chBuff', 'stageBuff', 'crossDone', 'lastCrossNode', 'bond', 'slotNotice', 'ch8PreludeSeen'];
   for (var i = 0; i < keys.length; i++) { if (o[keys[i]] !== undefined && o[keys[i]] !== null) s[keys[i]] = o[keys[i]]; }
   s.v = 3;
   s.ch8PreludeSeen = !!o.ch8PreludeSeen;   /* v7.23 — 8화 스토리 컷신 표시 여부 */
@@ -5221,6 +5234,15 @@ function normalizeState(o) {
     }
   }
   s.gearBag = gbFix; s.gearEq = geqFix;
+  /* v7.27 — 장비 도감: 유효한 장비 키만 true로 보존하고, 기존 세이브에서는 현재 장착·가방에
+     들고 있는 장비 키를 자동으로 등록해 준다 (정령·토템 도감처럼 새 여정에도 영구 유지). */
+  var gdexFix = {};
+  if (s.gearDex && typeof s.gearDex === 'object' && !Array.isArray(s.gearDex)) {
+    Object.keys(s.gearDex).forEach(function (k) { if (GEAR_DEFS[k] && s.gearDex[k]) gdexFix[k] = true; });
+  }
+  for (var gdi = 0; gdi < EQUIP_SLOTS.length; gdi++) { var gdInst = s.gearEq[EQUIP_SLOTS[gdi]]; if (gdInst && GEAR_DEFS[gdInst.key]) gdexFix[gdInst.key] = true; }
+  for (var gdj = 0; gdj < s.gearBag.length; gdj++) { var gdBag = s.gearBag[gdj]; if (gdBag && GEAR_DEFS[gdBag.key]) gdexFix[gdBag.key] = true; }
+  s.gearDex = gdexFix;
   s.nextGearId = Math.max(gearFixId, (o && o.nextGearId) | 0);
   if (typeof s.xp !== 'number' || s.xp < 0) s.xp = 0;
   if (typeof s.hp !== 'number') s.hp = 30;
@@ -5696,6 +5718,7 @@ function equipGear(uid) {
   var old = S.gearEq[d.slot];
   S.gearEq[d.slot] = inst;
   if (old) S.gearBag.push(old);
+  recordGearDex(inst.key);
   clampHp();
   return true;
 }
@@ -5724,6 +5747,7 @@ function grantGearKey(key) {
   if (!S || !GEAR_DEFS[key]) return null;
   var inst = makeGearInst(key);
   S.gearBag.push(inst);
+  recordGearDex(key);
   return inst;
 }
 function rollGearKeyByRarity(rarity) {
@@ -6023,6 +6047,7 @@ function grantChestReward(r) {
   }
   if (r.type === 'gear' && r.gear && GEAR_DEFS[r.gear.key]) {
     S.gearBag.push(r.gear);
+    recordGearDex(r.gear.key);
     out.gearUid = r.gear.uid;
   } else if (r.type === 'totem' && r.totem) {
     S.totemsFound = (S.totemsFound || 0) + 1;
@@ -6201,6 +6226,7 @@ function excavTap(idx) {
     var gkey = rollGearKeyByRarity(GEAR_RAR_ORDER[weightedIndex(c.gearRarW)]);
     var ginst = makeGearInst(gkey);
     S.gearBag.push(ginst);
+    recordGearDex(gkey);
     e.found = true; e.over = true; e.rewardId = t.id; e.gearUid = ginst.uid;
     S.excavClears[e.slot] = true;
     return { ok: true, swapped: true, solved: true, totem: t, rarity: rarity, moves: e.moves, gear: ginst };
@@ -6412,6 +6438,7 @@ function useGearTicket(ticketKey) {
   var inst = makeGearInst(gkey);
   if (!inst) return null;
   S.gearBag.push(inst);
+  recordGearDex(gkey);
   return inst;
 }
 /* v5.6 — Lv.1부터 스테이지(일반·정예·보스)에서 랜덤 장비 드랍: 1랩부터 열린 장비칸을 바로 쓸 수 있게!
@@ -6500,7 +6527,7 @@ function genShopGearStock() {
     var key = rollGearKeyByRarity(rarity);
     var d = GEAR_DEFS[key];
     var it = { key: key, price: gearPrice(d), sold: false };
-    if (gearCanHaveSub(d)) it.sub = rollGearSub(d.rarity);   /* v7.26 — 상점 미리보기에도 추가 옵션 표시 */
+    if (gearCanHaveSub(d)) it.sub = rollGearSub(d.rarity);   /* v7.26 — 상점 진열대에도 랜덤 옵션(sub) 미리보기 */
     stock.push(it);
   }
   return stock;
@@ -6514,6 +6541,7 @@ function buyShopGear(idx) {
   it.sold = true;
   var inst = makeGearInst(it.key, it.sub);
   S.gearBag.push(inst);
+  recordGearDex(it.key);
   return { ok: true, gear: inst, def: GEAR_DEFS[it.key] };
 }
 function buyShopItem(idx) {
@@ -6937,7 +6965,7 @@ G.__SR_CORE__ = {
   TOTEM_TYPE_ORDER: TOTEM_TYPE_ORDER, TOTEM_TYPE_W: TOTEM_TYPE_W, TOTEM_TYPE_PCT: TOTEM_TYPE_PCT, TOTEM_RAR_ORDER: TOTEM_RAR_ORDER,
   EQUIP_SLOTS: EQUIP_SLOTS, EQUIP_SLOT_META: EQUIP_SLOT_META, GEAR_RAR: GEAR_RAR, GEAR_RAR_ORDER: GEAR_RAR_ORDER, GEAR_PRICE: GEAR_PRICE,
   GEAR_SETS: GEAR_SETS, GEAR_SET_ORDER: GEAR_SET_ORDER, GEAR_ACC_PREFIX: GEAR_ACC_PREFIX, GEAR_DEFS: GEAR_DEFS, GEAR_ITEM_ORDER: GEAR_ITEM_ORDER,
-  GEAR_SUB_ORDER: GEAR_SUB_ORDER, GEAR_SUB_POOL: GEAR_SUB_POOL, rollGearSub: rollGearSub, gearSubInfo: gearSubInfo, gearSubText: gearSubText, gearStatPartsOf: gearStatPartsOf, gearStatBaseText: gearStatBaseText,
+  GEAR_SUB_ORDER: GEAR_SUB_ORDER, GEAR_SUB_POOL: GEAR_SUB_POOL, rollGearSub: rollGearSub, gearSubInfo: gearSubInfo, gearStatMergeOf: gearStatMergeOf, gearStatPartsOf: gearStatPartsOf, gearStatBaseText: gearStatBaseText,
   gearPrice: gearPrice, gearSellPrice: gearSellPrice, gearSlotName: gearSlotName, gearStatParts: gearStatParts, gearStatText: gearStatText, gearStatBonus: gearStatBonus,
   TOTEM_UNLOCK_TIER: TOTEM_UNLOCK_TIER, totemUnlocked: totemUnlocked,
   makeGearInst: makeGearInst, findGear: findGear, equippedGearList: equippedGearList, gearBagSorted: gearBagSorted,
@@ -6974,7 +7002,7 @@ G.__SR_CORE__ = {
   excavAvailable: excavAvailable, excavTap: excavTap, excavSolvedCount: excavSolvedCount, excavSolvedByOrder: excavSolvedByOrder, excavShuffle: excavShuffle, excavAbandon: excavAbandon, startExcav: startExcav,
   DIG_ART_COUNT: DIG_ART_COUNT, DIG_ART_NAMES: DIG_ART_NAMES, pickDigArt: pickDigArt,
   gachaCost: gachaCost, rollGachaReward: rollGachaReward, rollElementByGrade: rollElementByGrade, gachaPull: gachaPull,
-  useTotemTicket: useTotemTicket, useElementTicket: useElementTicket, sellElementTicket: sellElementTicket, recordEndingDex: recordEndingDex, recordTotemDex: recordTotemDex, totemDexKey: totemDexKey,
+  useTotemTicket: useTotemTicket, useElementTicket: useElementTicket, sellElementTicket: sellElementTicket, recordEndingDex: recordEndingDex, recordTotemDex: recordTotemDex, recordGearDex: recordGearDex, totemDexKey: totemDexKey,
   ensureShopStock: ensureShopStock, genShopStock: genShopStock, buyShopItem: buyShopItem, refreshShop: refreshShop, sellTotemById: sellTotemById,
   clamp: function (v, a, b) { return v < a ? a : (v > b ? b : v); },
   getS: function () { return S; }, setS: function (s) { S = s; }
@@ -14045,16 +14073,7 @@ function buildShareCard(skipBg) {
       var gw = ctx.measureText(gtxt).width;
       ctx.fillText(gtxt, col1X + Math.max(0, (col1W - gw) / 2), y1 + 8);
       y1 += 24;
-      /* v7.26 — 장신구 랜덤 추가 옵션(sub)을 장비 이름 아래 한 줄로 */
-      var gsubTxt = gearSubText(ginstE);
-      if (gsubTxt) {
-        var gsubPlain = gsubTxt.replace('✨ 추가 옵션: ', '✨ 추가: ');
-        ctx.font = '700 13px Pretendard, system-ui, sans-serif';
-        ctx.fillStyle = '#ffe7a6';
-        var gsw = ctx.measureText(gsubPlain).width;
-        ctx.fillText(gsubPlain, col1X + Math.max(0, (col1W - gsw) / 2), y1 + 6);
-        y1 += 15;
-      }
+      /* v7.27 — 별도 랜덤 옵션 줄 제거: 장신구 sub는 장비 합계(3열 추가 스탯)와 공유 텍스트(gearStatText)에 인라인 병합으로만 보인다 */
     }
   }
   y1 += 6;
@@ -16099,11 +16118,7 @@ function gearTagHTML(d) {
   if (!sd) return '';
   return '<span class="set-tag gear-set-tag" style="color:' + sd.color + ';background:' + rgba(sd.color, 0.18) + ';box-shadow:inset 0 0 0 1px ' + rgba(sd.color, 0.45) + '"><span class="set-dot-sm" style="background:' + sd.color + '"></span>' + esc(sd.tag) + ' 세트</span>';
 }
-/* v7.26 — 장신구 인스턴스의 랜덤 추가 옵션(sub) 한 줄: 있을 때만 표시 */
-function gearSubLineHTML(inst, cls) {
-  var t = gearSubText(inst);
-  return t ? '<span class="' + (cls || 'gear-substat') + '">' + esc(t) + '</span>' : '';
-}
+/* v7.27 — 장신구 랜덤 옵션(sub)은 별도 줄 없이 gearStatText(d, inst)가 기본 스탯에 인라인으로 합쳐 보여 준다 */
 function gearSetRowsHTML(gearEq) {
   var gb = gearStatBonus(gearEq || {}), h = '';
   for (var i = 0; i < GEAR_SET_ORDER.length; i++) {
@@ -16191,14 +16206,14 @@ function gearSheetHTML() {
       var rr = GEAR_RAR[d.rarity];
       h += '<div class="slot-card gear-slot" data-gslot="' + slot + '"><div class="slot-k"><span class="gear-ico" aria-hidden="true">' + iconGearSlot(slot) + '</span>' + meta.name + (gearTagHTML(d) ? ' · ' + gearTagHTML(d) : '') + '</div>' +
         '<div class="slot-name" style="color:' + rr.color + '">' + esc(d.name) + '<span class="rar">' + rr.label + '</span></div>' +
-        '<div class="slot-stat">' + esc(gearStatBaseText(d)) + '</div>' + gearSubLineHTML(inst, 'slot-substat') +
+        '<div class="slot-stat">' + esc(gearStatText(d, inst)) + '</div>' +
         '<button class="slot-btn" data-act="gunquip" data-slot="' + slot + '">해제</button></div>';
     } else {
       h += '<div class="slot-card open gear-slot" data-gslot="' + slot + '"><div class="slot-k"><span class="gear-ico" aria-hidden="true">' + iconGearSlot(slot) + '</span>' + meta.name + '</div><div class="slot-empty">비어 있어요</div></div>';
     }
   }
   h += '</div>';
-  h += '<div class="note-line">장비는 <b>스테이지 랜덤 드랍(Lv.1부터) · 🗡️ 장비 던전 · 토템발굴 · 상점 · 가챠(장비 뽑기권)</b>에서 얻어요. <b>정교한 · 찬란한 · 전설의 장신구</b>에는 ✨ <b>추가 옵션</b> 1줄이 붙고, 같은 시리즈 목걸이 + 귀걸이를 맞추면 등급이 달라도 <b>2세트 효과</b>가 켜져요!</div>';
+  h += '<div class="note-line">장비는 <b>스테이지 랜덤 드랍(Lv.1부터) · 🗡️ 장비 던전 · 토템발굴 · 상점 · 가챠(장비 뽑기권)</b>에서 얻어요. <b>정교한 · 찬란한 · 전설의 장신구</b>에는 랜덤 옵션 1개가 함께 붙고, 같은 시리즈 목걸이 + 귀걸이를 맞추면 등급이 달라도 <b>2세트 효과</b>가 켜져요!</div>';
   h += '<div class="sec-title"><span>장비 가방</span><span>' + S.gearBag.length + '개</span></div>';
   h += '<div class="note-line">여기서는 장착만 해요. 안 쓰는 장비 판매는 <b>🏪 상점 → 🎒 가방(판매)</b>에서 할 수 있어요!</div>';
   if (!S.gearBag.length) {
@@ -16210,7 +16225,7 @@ function gearSheetHTML() {
       var brr = GEAR_RAR[bd.rarity];
       h += '<div class="totem-row gear-row" data-guid="' + bi.uid + '"><span class="totem-ico gear-ico" style="color:' + brr.color + '">' + iconGearSlot(bd.slot) + '</span>' +
         '<span class="totem-main"><span class="totem-name" style="color:' + brr.color + '">' + esc(bd.name) + '<span class="rar">' + brr.label + '</span>' + gearTagHTML(bd) + '<span class="rar">' + esc(gearSlotName(bd.slot)) + '</span></span>' +
-        '<span class="totem-stat" style="display:block">' + esc(gearStatBaseText(bd)) + '</span>' + gearSubLineHTML(bi, 'gear-substat') + '</span>' +
+        '<span class="totem-stat" style="display:block">' + esc(gearStatText(bd, bi)) + '</span></span>' +
         '<span class="gear-btns"><button class="pill-btn gear-act-btn" data-act="gequip" data-uid="' + bi.uid + '">장착</button></span></div>';
     }
   }
@@ -17218,7 +17233,7 @@ function shopBagSellHTML() {
       var grr = GEAR_RAR[gd.rarity];
       h += '<div class="shop-item" data-sellgear-row="' + gi.uid + '"><span class="totem-ico gear-ico" style="color:' + grr.color + '">' + iconGearSlot(gd.slot) + '</span>' +
         '<span class="totem-main"><span class="totem-name" style="color:' + grr.color + '">' + esc(gd.name) + '<span class="rar">' + grr.label + '</span>' + gearTagHTML(gd) + '<span class="rar">' + esc(gearSlotName(gd.slot)) + '</span></span>' +
-        '<span class="totem-stat" style="display:block">' + esc(gearStatBaseText(gd)) + '</span>' + gearSubLineHTML(gi, 'gear-substat') + '</span>' +
+        '<span class="totem-stat" style="display:block">' + esc(gearStatText(gd, gi)) + '</span></span>' +
         '<button class="shop-buy" data-sact="sellGear:' + gi.uid + '"><span>+' + gearSellPrice(gd) + '</span><small>금화</small></button></div>';
     }
   }
@@ -17289,7 +17304,7 @@ function renderShopSheet() {
   /* v5.4 — 장비 진열대 (티어별 3개) */
   var gStock = S.shop.gearStock || [];
   h += '<div class="sec-title"><span>장비 진열대</span><span>' + gStock.filter(function (it) { return !it.sold; }).length + ' / ' + gStock.length + ' 남음</span></div>';
-  h += '<div class="note-line">무기 · 투구 · 갑옷 · 목걸이 · 귀걸이를 금화로 살 수 있어요. <b>세트 장신구</b>는 같은 시리즈 목걸이 + 귀걸이를 맞추면 <b>2세트 효과</b>가 켜지고, <b>희귀 이상 장신구</b>에는 ✨ <b>추가 옵션</b> 1줄이 붙어요!</div>';
+  h += '<div class="note-line">무기 · 투구 · 갑옷 · 목걸이 · 귀걸이를 금화로 살 수 있어요. <b>세트 장신구</b>는 같은 시리즈 목걸이 + 귀걸이를 맞추면 <b>2세트 효과</b>가 켜지고, <b>정교한 · 찬란한 · 전설의 장신구</b>에는 랜덤 옵션 1개가 함께 붙어요!</div>';
   for (i = 0; i < gStock.length; i++) {
     var git = gStock[i], gd = GEAR_DEFS[git.key];
     if (!gd) continue;
@@ -17297,7 +17312,7 @@ function renderShopSheet() {
     var gAfford = (S.gold || 0) >= git.price;
     h += '<div class="shop-item' + (git.sold ? ' sold' : '') + '" data-gstock="' + i + '"><span class="totem-ico gear-ico" style="color:' + grr.color + '">' + iconGearSlot(gd.slot) + '</span>' +
       '<span class="totem-main"><span class="totem-name" style="color:' + grr.color + '">' + esc(gd.name) + '<span class="rar">' + grr.label + '</span>' + gearTagHTML(gd) + '<span class="rar">' + esc(gearSlotName(gd.slot)) + '</span></span>' +
-      '<span class="totem-stat" style="display:block">' + esc(gearStatBaseText(gd)) + '</span>' + gearSubLineHTML(git, 'gear-substat') + '</span>' +
+      '<span class="totem-stat" style="display:block">' + esc(gearStatText(gd, git)) + '</span></span>' +
       (git.sold ? '<button class="shop-buy sold" disabled>품절</button>' : '<button class="shop-buy" data-sact="buyGear:' + i + '"' + (gAfford ? '' : ' disabled') + '><span>금화 ' + git.price + '</span><small>' + (gAfford ? '구매' : '부족') + '</small></button>') +
       '</div>';
   }
@@ -17602,7 +17617,9 @@ function renderInfoSheet() {
   if (!S) return;
   var h = '<div class="dex-tabs">' +
     '<button class="dex-tab' + (dexTab === 'spirit' ? ' on' : '') + '" data-dact="tab:spirit">정령 도감</button>' +
+    '<button class="dex-tab' + (dexTab === 'gear' ? ' on' : '') + '" data-dact="tab:gear">장비 도감</button>' +
     '<button class="dex-tab' + (dexTab === 'totem' ? ' on' : '') + '" data-dact="tab:totem">토템 도감</button></div>';
+  if (dexTab === 'gear') { h += renderGearDex(); el.infoBody.innerHTML = h; return; }
   if (dexTab === 'totem') { h += renderTotemDex(); el.infoBody.innerHTML = h; return; }
   var i;
   var discovered = [];
@@ -17685,6 +17702,43 @@ function totemDexStat(t) {
   }
   var val = (t.type === 'spd') ? rr.spd : rr[t.type];
   return totemStat({ type: t.type, rarity: t.rarity, val: val });
+}
+/* v7.27 — 장비 도감: 슬롯(무기·투구·갑옷·목걸이·귀걸이)별 44종 수집 현황. 각 그룹은 등급순(std → rare → epic → legend). */
+function renderGearDex() {
+  var i, h = '';
+  var dmap = (S && S.gearDex) || {};
+  var total = GEAR_ITEM_ORDER.length, found = 0;
+  for (i = 0; i < total; i++) if (dmap[GEAR_ITEM_ORDER[i]]) found++;
+  h += '<div class="sec-title" style="margin-top:4px"><span>수집한 장비</span><span class="dex-progress">수집 ' + found + ' / ' + total + '</span></div>';
+  h += '<div class="note-line">지금까지 손에 넣은 장비의 기록이에요. 무기·투구·갑옷과 목걸이·귀걸이 장신구를 모두 모아 보세요. 아직 얻지 못한 장비는 ???로 표시되며, <b>새 여정에도 그대로 이어져요</b>.</div>';
+  for (var si = 0; si < EQUIP_SLOTS.length; si++) {
+    var slot = EQUIP_SLOTS[si], meta = EQUIP_SLOT_META[slot];
+    var keys = [];
+    for (i = 0; i < GEAR_ITEM_ORDER.length; i++) { var k0 = GEAR_ITEM_ORDER[i]; if (GEAR_DEFS[k0] && GEAR_DEFS[k0].slot === slot) keys.push(k0); }
+    keys.sort(function (a, b) { return GEAR_RAR_ORDER.indexOf(GEAR_DEFS[a].rarity) - GEAR_RAR_ORDER.indexOf(GEAR_DEFS[b].rarity); });
+    var got = 0;
+    for (i = 0; i < keys.length; i++) if (dmap[keys[i]]) got++;
+    h += '<div class="todex-set gdex-slot" data-gdexslot="' + slot + '" style="--sc:#ffe08a">';
+    h += '<div class="todex-set-head gdex-head"><span class="todex-set-name">' + esc(meta.name) + ' (' + keys.length + ')</span><span class="gdex-slot-prog">' + got + ' / ' + keys.length + '</span></div>';
+    h += '<div class="todex-list">';
+    for (i = 0; i < keys.length; i++) {
+      var gk = keys[i], gd = GEAR_DEFS[gk], rr = GEAR_RAR[gd.rarity];
+      if (dmap[gk]) {
+        h += '<div class="todex-row gdex-row found" data-gdex="' + gk + '" data-gdex-rar="' + gd.rarity + '" style="--rc:' + rr.color + '">' +
+          '<span class="totem-ico gear-ico" style="color:' + rr.color + '">' + iconGearSlot(slot) + '</span>' +
+          '<span class="todex-main"><span class="todex-name" style="color:' + rr.color + '">' + esc(gd.name) + '<span class="rar">' + rr.label + '</span>' + (gearTagHTML(gd) ? ' ' + gearTagHTML(gd) : '') + '</span>' +
+          '<span class="todex-stat">' + esc(gearStatBaseText(gd)) + '</span></span>' +
+          '<span class="todex-badge">발견</span></div>';
+      } else {
+        h += '<div class="todex-row gdex-row unknown" data-gdex="' + gk + '" data-gdex-rar="' + gd.rarity + '">' +
+          '<span class="totem-ico">' + svgLock() + '</span>' +
+          '<span class="todex-main"><span class="todex-name">? ? ?</span><span class="todex-stat">' + rr.label + ' 등급 · ' + esc(meta.name) + '</span></span></div>';
+      }
+    }
+    h += '</div></div>';
+  }
+  h += '<div class="note-line">장비는 스테이지 랜덤 드랍 · 🗡️ 장비 던전 · 토템발굴 · 챕터 보물상자 · 상점 · 가챠(장비 뽑기권)에서 얻을 수 있어요!</div>';
+  return h;
 }
 function renderTotemDex() {
   var i, h = '';
@@ -17817,7 +17871,7 @@ function renderMenuSheet() {
   h += '<button class="mode-btn soft" data-act="help">? 도움말 · 전투 기초 &amp; 해금 일정</button>';
   h += '<div class="sec-title">여정 관리</div>';
   h += '<button class="danger-btn' + (menuResetArmed ? ' armed' : '') + '" data-act="reset">' + (menuResetArmed ? '한 번 더 누르면 새 정령을 만나요' : '현재 여정 처음부터 다시 시작') + '</button>';
-  h += '<div class="note-line">다시 시작하면 지금 레벨·속성·토템이 모두 사라지고, 새 무속성 아기 정령이 태어나 이름을 다시 지어요. (정령·토템 도감은 그대로 유지돼요.)</div>';
+  h += '<div class="note-line">다시 시작하면 지금 레벨·속성·토템이 모두 사라지고, 새 무속성 아기 정령이 태어나 이름을 다시 지어요. (정령·장비·토템 도감은 그대로 유지돼요.)</div>';
   h += '<div class="note-line">진행 상황은 이 기기의 이 페이지에 자동으로 저장돼요.</div>';
   el.menuBody.innerHTML = h;
 }
@@ -17882,7 +17936,8 @@ function doResetRun() {
     S.seenMask = prev.seenMask ? JSON.parse(JSON.stringify(prev.seenMask)) : {};
     S.dex = prev.dex ? JSON.parse(JSON.stringify(prev.dex)) : {};
     S.totemDex = prev.totemDex ? JSON.parse(JSON.stringify(prev.totemDex)) : {};
-  } catch (e) { S.seen = {}; S.seenMask = {}; S.dex = {}; S.totemDex = {}; }
+    S.gearDex = prev.gearDex ? JSON.parse(JSON.stringify(prev.gearDex)) : {};
+  } catch (e) { S.seen = {}; S.seenMask = {}; S.dex = {}; S.totemDex = {}; S.gearDex = {}; }
   saveState();
   hideAllOverlays();
   resetBattleState();
@@ -18966,7 +19021,8 @@ function startNewRun() {
     S.seenMask = prev.seenMask ? JSON.parse(JSON.stringify(prev.seenMask)) : {};
     S.dex = prev.dex ? JSON.parse(JSON.stringify(prev.dex)) : {};
     S.totemDex = prev.totemDex ? JSON.parse(JSON.stringify(prev.totemDex)) : {};
-  } catch (e) { S.seen = {}; S.dex = {}; }
+    S.gearDex = prev.gearDex ? JSON.parse(JSON.stringify(prev.gearDex)) : {};
+  } catch (e) { S.seen = {}; S.seenMask = {}; S.dex = {}; S.totemDex = {}; S.gearDex = {}; }
   saveState();
   hideAllOverlays();
   resetBattleState();
@@ -19680,7 +19736,7 @@ G.__SR_UI__ = {
   DIG_ART: (typeof DIG_ART !== 'undefined' ? DIG_ART : []),
   renderShopSheet: renderShopSheet, onShopAction: onShopAction,
   setChalView: function (v) { chalView = v; chalHelp = null; renderChallengeSheet(); }, getChalView: function () { return chalView; }, getChalHelp: function () { return chalHelp; },
-  getGachaLast: function () { return gachaLast; }, getGearLast: function () { return gearLast; }, getShopFlash: function () { return shopFlash; }, getDexTab: function () { return dexTab; }, setDexTab: function (t) { dexTab = t; },
+  getGachaLast: function () { return gachaLast; }, getGearLast: function () { return gearLast; }, getShopFlash: function () { return shopFlash; }, getDexTab: function () { return dexTab; }, setDexTab: function (t) { dexTab = t; }, renderGearDex: renderGearDex,
   getBagTab: function () { return bagTab; }, setBagTab: function (t) { bagTab = (t === 'gear' || t === 'bag') ? t : 'totem'; },
   /* v5.9 — 🎰 가챠 시트 3탭 · 🏪 상점 2탭 */
   renderGachaSheet: renderGachaSheet, onGachaAction: onGachaAction, doTotemPull: doTotemPull,
