@@ -3424,6 +3424,9 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
 #stageLabel { padding: 3px 7px; }
 .top-actions { gap: 2px; }
 .top-actions .icon-btn { width: 40px; }
+/* v7.26 — 장신구 랜덤 추가 옵션(sub) 한 줄: 금빛으로 살짝 도드라지게, 기본 스탯 아래 표시 */
+.gear-substat, .slot-substat { display: block; font-size: 12px; font-weight: 800; color: #ffe08a; line-height: 1.35; margin-top: 2px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+.slot-stat + .slot-substat { font-size: 11px; margin-top: 1px; }
 </style>
 </head>
 <body>
@@ -3978,7 +3981,7 @@ var CRIT_BASE = 0.05;
 var CRIT_MULT = 1.7;
 var TAP_MULT = 0.50;
 var TAP_CD = 0.22;
-var DROP_CHANCE = 0.15;
+var DROP_CHANCE = 0.25;   /* v7.26 — 2차 진화 이후 일반 몹 토템 드랍률 15% → 25% (고등급 비중은 RAR_W에서 소폭 하향) */
 var HEART_PICKUP_MOB = 0.12;
 var HEART_PICKUP_ELITE = 0.4;
 var STAGE_CLEAR_HEAL = 10;
@@ -4019,18 +4022,35 @@ var GEAR_RAR = {
 };
 var GEAR_RAR_ORDER = ['std', 'rare', 'epic', 'legend'];
 var GEAR_PRICE = { std: 90, rare: 200, epic: 420, legend: 800 };
-/* Accessory 2-set synergies — activated when the necklace + earring come from the same series. */
+/* Accessory 2-set synergies — activated when the necklace + earring come from the same series.
+   v7.26 — 최종 밸런스(사용자 확정: "하나가 특출나게 좋으면 안 돼!"): 화염·수호·마력·행운 모두 3줄 효과로 정리. */
 var GEAR_SETS = {
-  flame:    { key: 'flame',    name: '화염 장신구', tag: '화염', icon: '🔥', color: '#ff8a4d', two: '치명타 피해 +25% · 공격력 +8%',
-              mods: { critMult: 0.25, atkPct: 0.08 } },
-  guardian: { key: 'guardian', name: '수호 장신구', tag: '수호', icon: '🛡️', color: '#7fd4ff', two: '최대 하트 +1 · 받는 피해 -10%',
-              mods: { hearts: 1, dmgTaken: 0.10 } },
-  arcane:   { key: 'arcane',   name: '마력 장신구', tag: '마력', icon: '🔮', color: '#c48bff', two: '쿨타임 -12% · 스킬 피해 +12%',
-              mods: { cdr: 0.12, skillDmg: 0.12 } },
-  fortune:  { key: 'fortune',  name: '행운 장신구', tag: '행운', icon: '🍀', color: '#ffd35c', two: '금화 획득 +25% · 경험치 +15%',
-              mods: { goldBonus: 0.25, xpBonus: 0.15 } }
+  flame:    { key: 'flame',    name: '화염 장신구', tag: '화염', icon: '🔥', color: '#ff8a4d', two: '공격력 +10% · 치명타 확률 +4% · 치명타 피해 +14%',
+              mods: { atkPct: 0.10, crit: 0.04, critMult: 0.14 } },
+  guardian: { key: 'guardian', name: '수호 장신구', tag: '수호', icon: '🛡️', color: '#7fd4ff', two: '최대 하트 +1 · 방어력 +10 · 받는 피해 -10%',
+              mods: { hearts: 1, def: 10, dmgTaken: 0.10 } },
+  arcane:   { key: 'arcane',   name: '마력 장신구', tag: '마력', icon: '🔮', color: '#c48bff', two: '스킬 피해 +15% · 쿨타임 -10% · MP 소모 -10%',
+              mods: { skillDmg: 0.15, cdr: 0.10, mpSave: 0.10 } },
+  fortune:  { key: 'fortune',  name: '행운 장신구', tag: '행운', icon: '🍀', color: '#ffd35c', two: '금화 획득 +28% · 경험치 획득 +18% · 공격력 +5%',
+              mods: { goldBonus: 0.28, xpBonus: 0.18, atkPct: 0.05 } }
 };
 var GEAR_SET_ORDER = ['flame', 'guardian', 'arcane', 'fortune'];
+/* v7.26 — 장신구 등급별 접두어 (토템과 통일: 일반=낡은) */
+var GEAR_ACC_PREFIX = { std: '낡은', rare: '정교한', epic: '찬란한', legend: '전설의' };
+/* v7.26 — 장신구(희귀·에픽·전설) 독립 랜덤 추가 옵션 1줄: 확정 10종 풀 × 등급별 수치 */
+var GEAR_SUB_ORDER = ['atkPct', 'def', 'crit', 'critMult', 'skillDmg', 'cdr', 'mpSave', 'dmgTaken', 'goldBonus', 'xpBonus'];
+var GEAR_SUB_POOL = {
+  atkPct:    { rare: 0.03, epic: 0.05, legend: 0.08 },
+  def:       { rare: 4,    epic: 8,    legend: 13 },
+  crit:      { rare: 0.02, epic: 0.04, legend: 0.06 },
+  critMult:  { rare: 0.06, epic: 0.10, legend: 0.16 },
+  skillDmg:  { rare: 0.04, epic: 0.07, legend: 0.11 },
+  cdr:       { rare: 0.03, epic: 0.05, legend: 0.08 },
+  mpSave:    { rare: 0.03, epic: 0.06, legend: 0.09 },
+  dmgTaken:  { rare: 0.02, epic: 0.04, legend: 0.07 },
+  goldBonus: { rare: 0.06, epic: 0.11, legend: 0.18 },
+  xpBonus:   { rare: 0.05, epic: 0.09, legend: 0.14 }
+};
 
 /* v3.4 — between-stage spirit rest / dialogue (after clearing X-1 ~ X-4)
    toned down (real RPG difficulty): HP +6 (not a full heart) and MP +35% (not 50%) */
@@ -4720,7 +4740,7 @@ var TOTEM_SETS = {
 var TOTEM_SET_ORDER = ['assault', 'gale', 'guard', 'arcane', 'ruin', 'blessing'];
 var LEGACY_SET_MAP = { flame: 'assault', abyss: 'assault', radiance: 'assault', vital: 'guard', guard: 'guard', gale: 'gale' };
 
-var RAR_W = [[70, 24, 5, 1], [62, 28, 8, 2], [55, 30, 12, 3], [48, 32, 15, 5], [42, 33, 18, 7], [36, 32, 21, 11], [32, 30, 24, 14], [28, 28, 26, 18]];
+var RAR_W = [[75, 22, 3, 0], [68, 27, 5, 0], [60, 31, 8, 1], [52, 35, 11, 2], [46, 37, 14, 3], [40, 38, 17, 5], [34, 39, 20, 7], [28, 40, 23, 9]];   /* v7.26 — 일반 몹 토템 등급 가중 [일반, 고급, 영웅, 전설]: 드랍률 상향(25%)에 맞춰 고등급 비중 소폭 하향 */
 var BOSS_RAR_W = [[0, 55, 40, 5], [10, 42, 38, 10], [10, 42, 38, 10], [10, 42, 38, 10], [10, 42, 38, 10], [6, 36, 40, 18], [6, 32, 42, 20], [5, 28, 42, 25]];
 var SET_W = [2, 2, 2, 1, 1, 1];
 
@@ -4819,46 +4839,102 @@ function aggregateSets(totems) {
 
 /* =======================================================================
    v5.4 — 장비 (Equipment): ⚔️무기 · 🪖투구 · 🛡️갑옷 · 📿목걸이 · 💎귀걸이
-   20 items (weapon/helmet/armor × 3-4 rarities + 4 accessory series × 2 + no-set)
+   v7.26 — 장신구 대개편: 목걸이·귀걸이는 등급별 접두어(낡은/정교한/찬란한/전설의)와
+     std 단품 1종 + rare·epic·legend 각각 단품 1종 + 4세트(화염·수호·마력·행운) = 등급당 5종.
+     + 전설 투구(h_king)·전설 갑옷(a_king) 추가, 무기 이름은 모두 '검'으로 통일.
+     기존 키(n_plain·e_plain·n_flame·e_flame·n_guardian·e_guardian·n_arcane·e_arcane·n_fortune·e_fortune)는
+     모두 그대로 남겨 옛 세이브가 깨지지 않는다. 44 items total.
    ======================================================================= */
 var GEAR_DEFS = {
-  /* ⚔️ 무기 — attack %, crit %, crit dmg %, boss dmg % */
-  w_iron:  { key: 'w_iron',  name: '강철 단검',     slot: 'weapon', rarity: 'std',    set: null, stats: { atkPct: 0.04, crit: 0.02 } },
-  w_flame: { key: 'w_flame', name: '화염의 대검',   slot: 'weapon', rarity: 'rare',   set: null, stats: { atkPct: 0.07, critDmg: 0.12 } },
-  w_void:  { key: 'w_void',  name: '심연의 낫',     slot: 'weapon', rarity: 'epic',   set: null, stats: { atkPct: 0.10, crit: 0.04, critDmg: 0.15 } },
+  /* ⚔️ 무기 — attack %, crit %, crit dmg %, boss dmg % (v7.26 — 이름 모두 '검' 통일) */
+  w_iron:  { key: 'w_iron',  name: '강철검',       slot: 'weapon', rarity: 'std',    set: null, stats: { atkPct: 0.04, crit: 0.02 } },
+  w_flame: { key: 'w_flame', name: '화염의 검',     slot: 'weapon', rarity: 'rare',   set: null, stats: { atkPct: 0.07, critDmg: 0.12 } },
+  w_void:  { key: 'w_void',  name: '심연의 검',     slot: 'weapon', rarity: 'epic',   set: null, stats: { atkPct: 0.10, crit: 0.04, critDmg: 0.15 } },
   w_king:  { key: 'w_king',  name: '정령왕의 성검', slot: 'weapon', rarity: 'legend', set: null, stats: { atkPct: 0.14, crit: 0.06, critDmg: 0.25, bossDmg: 0.12 } },
   /* 🪖 투구 — max HP (hearts) / defense / debuff duration reduction / MP save */
   h_cap:   { key: 'h_cap',   name: '견습 모험가의 모자', slot: 'helmet', rarity: 'std',  set: null, stats: { def: 4, debuffRes: 0.10 } },
   h_iron:  { key: 'h_iron',  name: '철갑 투구',          slot: 'helmet', rarity: 'rare', set: null, stats: { def: 8, hearts: 1, mpSave: 0.06 } },
   h_guard: { key: 'h_guard', name: '정령 수호 투구',      slot: 'helmet', rarity: 'epic', set: null, stats: { def: 14, hearts: 1, debuffRes: 0.25, mpSave: 0.10 } },
+  h_king:  { key: 'h_king',  name: '정령왕의 왕관',      slot: 'helmet', rarity: 'legend', set: null, stats: { def: 22, hearts: 2, debuffRes: 0.35, mpSave: 0.14 } },
   /* 🛡️ 갑옷 — defense, dmgTaken reduction, max HP */
   a_cloak: { key: 'a_cloak', name: '여행자의 망토', slot: 'armor', rarity: 'std',  set: null, stats: { def: 4, dmgTaken: 0.03 } },
   a_scale: { key: 'a_scale', name: '비늘 갑옷',     slot: 'armor', rarity: 'rare', set: null, stats: { def: 9, dmgTaken: 0.06 } },
   a_aegis: { key: 'a_aegis', name: '수호자의 판금', slot: 'armor', rarity: 'epic', set: null, stats: { def: 16, dmgTaken: 0.10, hearts: 1 } },
-  /* 📿 목걸이 — no-set + 4 accessory series */
-  n_plain:    { key: 'n_plain',    name: '평범한 나무 목걸이', slot: 'necklace', rarity: 'std',    set: null,       stats: { def: 4, mpSave: 0.05 } },
-  n_flame:    { key: 'n_flame',    name: '화염의 목걸이',      slot: 'necklace', rarity: 'rare',   set: 'flame',    stats: { atkPct: 0.06 } },
-  n_guardian: { key: 'n_guardian', name: '수호의 목걸이',      slot: 'necklace', rarity: 'epic',   set: 'guardian', stats: { def: 12, dmgTaken: 0.04 } },
-  n_arcane:   { key: 'n_arcane',   name: '마력의 목걸이',      slot: 'necklace', rarity: 'legend', set: 'arcane',   stats: { skillDmg: 0.10, mpSave: 0.10 } },
-  n_fortune:  { key: 'n_fortune',  name: '행운의 목걸이',      slot: 'necklace', rarity: 'rare',   set: 'fortune',  stats: { goldBonus: 0.15 } },
-  /* 💎 귀걸이 — no-set + 4 accessory series */
-  e_plain:    { key: 'e_plain',    name: '반짝이는 수정 귀걸이', slot: 'earring', rarity: 'std',    set: null,       stats: { crit: 0.03, def: 2 } },
-  e_flame:    { key: 'e_flame',    name: '화염의 귀걸이',        slot: 'earring', rarity: 'rare',   set: 'flame',    stats: { crit: 0.05 } },
-  e_guardian: { key: 'e_guardian', name: '수호의 귀걸이',        slot: 'earring', rarity: 'epic',   set: 'guardian', stats: { hearts: 1 } },
-  e_arcane:   { key: 'e_arcane',   name: '마력의 귀걸이',        slot: 'earring', rarity: 'legend', set: 'arcane',   stats: { cdr: 0.06, skillDmg: 0.05 } },
-  e_fortune:  { key: 'e_fortune',  name: '행운의 귀걸이',        slot: 'earring', rarity: 'rare',   set: 'fortune',  stats: { xpBonus: 0.10 } }
+  a_king:  { key: 'a_king',  name: '세계수의 성갑', slot: 'armor', rarity: 'legend', set: null, stats: { def: 25, dmgTaken: 0.15, hearts: 2 } },
+  /* 📿 목걸이 — std(낡은)는 단품 1종만 · rare/epic/legend는 단품 1종 + 4세트 */
+  n_plain:         { key: 'n_plain',         name: '낡은 나무 목걸이',   slot: 'necklace', rarity: 'std',    set: null,       stats: { def: 4, mpSave: 0.05 } },
+  /* rare — 정교한 */
+  n_rare_plain:    { key: 'n_rare_plain',    name: '정교한 은 목걸이',   slot: 'necklace', rarity: 'rare',   set: null,       stats: { def: 6, mpSave: 0.06 } },
+  n_flame:         { key: 'n_flame',         name: '정교한 화염의 목걸이', slot: 'necklace', rarity: 'rare', set: 'flame',   stats: { atkPct: 0.06 } },
+  n_rare_guardian: { key: 'n_rare_guardian', name: '정교한 수호의 목걸이', slot: 'necklace', rarity: 'rare', set: 'guardian', stats: { def: 8, dmgTaken: 0.03 } },
+  n_rare_arcane:   { key: 'n_rare_arcane',   name: '정교한 마력의 목걸이', slot: 'necklace', rarity: 'rare', set: 'arcane',   stats: { skillDmg: 0.07 } },
+  n_fortune:       { key: 'n_fortune',       name: '정교한 행운의 목걸이', slot: 'necklace', rarity: 'rare', set: 'fortune',  stats: { goldBonus: 0.15 } },
+  /* epic — 찬란한 */
+  n_epic_plain:    { key: 'n_epic_plain',    name: '찬란한 황금 목걸이', slot: 'necklace', rarity: 'epic',   set: null,       stats: { def: 10, mpSave: 0.08 } },
+  n_epic_flame:    { key: 'n_epic_flame',    name: '찬란한 화염의 목걸이', slot: 'necklace', rarity: 'epic', set: 'flame',    stats: { atkPct: 0.09 } },
+  n_guardian:      { key: 'n_guardian',      name: '찬란한 수호의 목걸이', slot: 'necklace', rarity: 'epic', set: 'guardian', stats: { def: 12, dmgTaken: 0.04 } },
+  n_epic_arcane:   { key: 'n_epic_arcane',   name: '찬란한 마력의 목걸이', slot: 'necklace', rarity: 'epic', set: 'arcane',   stats: { skillDmg: 0.09, mpSave: 0.06 } },
+  n_epic_fortune:  { key: 'n_epic_fortune',  name: '찬란한 행운의 목걸이', slot: 'necklace', rarity: 'epic', set: 'fortune',  stats: { goldBonus: 0.20 } },
+  /* legend — 전설의 */
+  n_legend_plain:   { key: 'n_legend_plain',   name: '전설의 정령석 목걸이', slot: 'necklace', rarity: 'legend', set: null,       stats: { def: 14, mpSave: 0.10 } },
+  n_legend_flame:   { key: 'n_legend_flame',   name: '전설의 화염의 목걸이', slot: 'necklace', rarity: 'legend', set: 'flame',    stats: { atkPct: 0.12 } },
+  n_legend_guardian:{ key: 'n_legend_guardian', name: '전설의 수호의 목걸이', slot: 'necklace', rarity: 'legend', set: 'guardian', stats: { def: 16, dmgTaken: 0.05 } },
+  n_arcane:         { key: 'n_arcane',         name: '전설의 마력의 목걸이', slot: 'necklace', rarity: 'legend', set: 'arcane',   stats: { skillDmg: 0.10, mpSave: 0.10 } },
+  n_legend_fortune: { key: 'n_legend_fortune', name: '전설의 행운의 목걸이', slot: 'necklace', rarity: 'legend', set: 'fortune',  stats: { goldBonus: 0.25 } },
+  /* 💎 귀걸이 — std(낡은)는 단품 1종만 · rare/epic/legend는 단품 1종 + 4세트 */
+  e_plain:         { key: 'e_plain',         name: '낡은 수정 귀걸이',   slot: 'earring', rarity: 'std',    set: null,       stats: { crit: 0.03, def: 2 } },
+  /* rare — 정교한 */
+  e_rare_plain:    { key: 'e_rare_plain',    name: '정교한 은 귀걸이',   slot: 'earring', rarity: 'rare',   set: null,       stats: { crit: 0.04, def: 4 } },
+  e_flame:         { key: 'e_flame',         name: '정교한 화염의 귀걸이', slot: 'earring', rarity: 'rare', set: 'flame',   stats: { crit: 0.05 } },
+  e_rare_guardian: { key: 'e_rare_guardian', name: '정교한 수호의 귀걸이', slot: 'earring', rarity: 'rare', set: 'guardian', stats: { def: 8 } },
+  e_rare_arcane:   { key: 'e_rare_arcane',   name: '정교한 마력의 귀걸이', slot: 'earring', rarity: 'rare', set: 'arcane',   stats: { cdr: 0.04, skillDmg: 0.03 } },
+  e_fortune:       { key: 'e_fortune',       name: '정교한 행운의 귀걸이', slot: 'earring', rarity: 'rare', set: 'fortune',  stats: { xpBonus: 0.10 } },
+  /* epic — 찬란한 */
+  e_epic_plain:    { key: 'e_epic_plain',    name: '찬란한 보석 귀걸이', slot: 'earring', rarity: 'epic',   set: null,       stats: { crit: 0.05, def: 8 } },
+  e_epic_flame:    { key: 'e_epic_flame',    name: '찬란한 화염의 귀걸이', slot: 'earring', rarity: 'epic', set: 'flame',    stats: { crit: 0.07 } },
+  e_guardian:      { key: 'e_guardian',      name: '찬란한 수호의 귀걸이', slot: 'earring', rarity: 'epic', set: 'guardian', stats: { hearts: 1 } },
+  e_epic_arcane:   { key: 'e_epic_arcane',   name: '찬란한 마력의 귀걸이', slot: 'earring', rarity: 'epic', set: 'arcane',   stats: { cdr: 0.05, skillDmg: 0.04 } },
+  e_epic_fortune:  { key: 'e_epic_fortune',  name: '찬란한 행운의 귀걸이', slot: 'earring', rarity: 'epic', set: 'fortune',  stats: { xpBonus: 0.15 } },
+  /* legend — 전설의 */
+  e_legend_plain:   { key: 'e_legend_plain',   name: '전설의 정령석 귀걸이', slot: 'earring', rarity: 'legend', set: null,       stats: { crit: 0.06, def: 12 } },
+  e_legend_flame:   { key: 'e_legend_flame',   name: '전설의 화염의 귀걸이', slot: 'earring', rarity: 'legend', set: 'flame',    stats: { crit: 0.09 } },
+  e_legend_guardian:{ key: 'e_legend_guardian', name: '전설의 수호의 귀걸이', slot: 'earring', rarity: 'legend', set: 'guardian', stats: { hearts: 1, def: 10 } },
+  e_arcane:         { key: 'e_arcane',         name: '전설의 마력의 귀걸이', slot: 'earring', rarity: 'legend', set: 'arcane',   stats: { cdr: 0.06, skillDmg: 0.05 } },
+  e_legend_fortune: { key: 'e_legend_fortune', name: '전설의 행운의 귀걸이', slot: 'earring', rarity: 'legend', set: 'fortune',  stats: { xpBonus: 0.20 } }
 };
-var GEAR_ITEM_ORDER = ['w_iron', 'w_flame', 'w_void', 'w_king', 'h_cap', 'h_iron', 'h_guard', 'a_cloak', 'a_scale', 'a_aegis',
-  'n_plain', 'n_flame', 'n_guardian', 'n_arcane', 'n_fortune', 'e_plain', 'e_flame', 'e_guardian', 'e_arcane', 'e_fortune'];
+var GEAR_ITEM_ORDER = ['w_iron', 'w_flame', 'w_void', 'w_king', 'h_cap', 'h_iron', 'h_guard', 'h_king', 'a_cloak', 'a_scale', 'a_aegis', 'a_king',
+  'n_plain', 'n_rare_plain', 'n_flame', 'n_rare_guardian', 'n_rare_arcane', 'n_fortune',
+  'n_epic_plain', 'n_epic_flame', 'n_guardian', 'n_epic_arcane', 'n_epic_fortune',
+  'n_legend_plain', 'n_legend_flame', 'n_legend_guardian', 'n_arcane', 'n_legend_fortune',
+  'e_plain', 'e_rare_plain', 'e_flame', 'e_rare_guardian', 'e_rare_arcane', 'e_fortune',
+  'e_epic_plain', 'e_epic_flame', 'e_guardian', 'e_epic_arcane', 'e_epic_fortune',
+  'e_legend_plain', 'e_legend_flame', 'e_legend_guardian', 'e_arcane', 'e_legend_fortune'];
 function gearPrice(d) { return (d && GEAR_PRICE[d.rarity]) || 90; }
 function gearSellPrice(d) { return Math.max(5, Math.round(gearPrice(d) * 0.15)); }
 function gearSlotName(slot) { var m = EQUIP_SLOT_META[slot]; return m ? m.name : slot; }
-function gearStatParts(d) {
-  if (!d || !d.stats) return [];
-  var s = d.stats, out = [], pc = function (v) { return Math.round(v * 100) + '%'; };
+function isGearAccessory(d) { return !!d && (d.slot === 'necklace' || d.slot === 'earring'); }
+function gearCanHaveSub(d) { return isGearAccessory(d) && (d.rarity === 'rare' || d.rarity === 'epic' || d.rarity === 'legend'); }
+function gearSubValid(k) { return typeof k === 'string' && GEAR_SUB_ORDER.indexOf(k) >= 0 && Object.prototype.hasOwnProperty.call(GEAR_SUB_POOL, k); }
+function rollGearSub(rarity) {
+  if (rarity !== 'rare' && rarity !== 'epic' && rarity !== 'legend') return null;
+  return GEAR_SUB_ORDER[Math.floor(Math.random() * GEAR_SUB_ORDER.length)];
+}
+/* Independent random bonus line on an accessory instance: { key, val } or null. */
+function gearSubInfo(inst) {
+  if (!inst || !gearSubValid(inst.sub)) return null;
+  var d = GEAR_DEFS[inst.key];
+  if (!gearCanHaveSub(d)) return null;
+  var row = GEAR_SUB_POOL[inst.sub], v = row ? row[d.rarity] : 0;
+  if (!(v > 0)) return null;
+  return { key: inst.sub, val: v };
+}
+function gearStatPartsOf(s) {
+  if (!s) return [];
+  var out = [], pc = function (v) { return Math.round(v * 100) + '%'; };
   if (s.atkPct) out.push('공격력 +' + pc(s.atkPct));
   if (s.crit) out.push('치명타 +' + pc(s.crit));
   if (s.critDmg) out.push('치명타 피해 +' + pc(s.critDmg));
+  if (s.critMult) out.push('치명타 피해 +' + pc(s.critMult));
   if (s.bossDmg) out.push('보스 추가 피해 +' + pc(s.bossDmg));
   if (s.def) out.push('방어력 +' + s.def);
   if (s.hearts) out.push('최대 하트 +' + s.hearts + '개');
@@ -4871,46 +4947,59 @@ function gearStatParts(d) {
   if (s.xpBonus) out.push('경험치 획득 +' + pc(s.xpBonus));
   return out;
 }
-function gearStatText(d) { return gearStatParts(d).join(' · '); }
-/* Aggregate every equipped gear stat + active accessory 2-set synergies. */
+function gearSubText(inst) {
+  var si = gearSubInfo(inst);
+  if (!si) return '';
+  var o = {}; o[si.key] = si.val;
+  return '✨ 추가 옵션: ' + gearStatPartsOf(o).join(' · ');
+}
+function gearStatParts(d, inst) {
+  if (!d || !d.stats) return [];
+  var out = gearStatPartsOf(d.stats);
+  var subTxt = gearSubText(inst);
+  if (subTxt) out.push(subTxt);
+  return out;
+}
+function gearStatText(d, inst) { return gearStatParts(d, inst).join(' · '); }
+function gearStatBaseText(d) { return gearStatPartsOf(d && d.stats).join(' · '); }
+/* Apply one stats object (item base stats, sub line or 2-set mods) into a bonus accumulator. */
+function gearApplyStats(b, s) {
+  if (!s) return;
+  if (s.atkPct) b.atkPct += s.atkPct;
+  if (s.crit) b.crit += s.crit;
+  if (s.critDmg) b.critMult += s.critDmg;
+  if (s.critMult) b.critMult += s.critMult;
+  if (s.bossDmg) b.bossDmg += s.bossDmg;
+  if (s.def) b.def += s.def;
+  if (s.hearts) b.hearts += s.hearts;
+  if (s.dmgTaken) b.dmgTaken *= (1 - s.dmgTaken);
+  if (s.debuffRes) b.debuffRes += s.debuffRes;
+  if (s.mpSave) b.mpSave += s.mpSave;
+  if (s.skillDmg) b.skillDmg += s.skillDmg;
+  if (s.cdr) b.cdr += s.cdr;
+  if (s.goldBonus) b.goldBonus += s.goldBonus;
+  if (s.xpBonus) b.xpBonus += s.xpBonus;
+}
+/* Aggregate every equipped gear stat (incl. each accessory's sub line) + active accessory 2-set synergies. */
 function gearStatBonus(gearEq) {
   var b = { atkPct: 0, crit: 0, critMult: 0, bossDmg: 0, def: 0, hearts: 0, dmgTaken: 1, debuffRes: 0, mpSave: 0, skillDmg: 0, cdr: 0, goldBonus: 0, xpBonus: 0, counts: {}, accSets: [] };
   if (!gearEq || typeof gearEq !== 'object') return b;
-  var counts = b.counts, i, slot, inst, d, s;
+  var counts = b.counts, i, slot, inst, d, si, subObj;
   for (i = 0; i < EQUIP_SLOTS.length; i++) {
     slot = EQUIP_SLOTS[i]; inst = gearEq[slot];
     if (!inst) continue;
     d = GEAR_DEFS[inst.key];
     if (!d) continue;
-    s = d.stats || {};
-    if (s.atkPct) b.atkPct += s.atkPct;
-    if (s.crit) b.crit += s.crit;
-    if (s.critDmg) b.critMult += s.critDmg;
-    if (s.bossDmg) b.bossDmg += s.bossDmg;
-    if (s.def) b.def += s.def;
-    if (s.hearts) b.hearts += s.hearts;
-    if (s.dmgTaken) b.dmgTaken *= (1 - s.dmgTaken);
-    if (s.debuffRes) b.debuffRes += s.debuffRes;
-    if (s.mpSave) b.mpSave += s.mpSave;
-    if (s.skillDmg) b.skillDmg += s.skillDmg;
-    if (s.cdr) b.cdr += s.cdr;
-    if (s.goldBonus) b.goldBonus += s.goldBonus;
-    if (s.xpBonus) b.xpBonus += s.xpBonus;
+    gearApplyStats(b, d.stats || {});
+    si = gearSubInfo(inst);
+    if (si) { subObj = {}; subObj[si.key] = si.val; gearApplyStats(b, subObj); }
     if (d.set && GEAR_SETS[d.set]) counts[d.set] = (counts[d.set] || 0) + 1;
   }
-  /* Accessory 2-set synergy: necklace + earring from the same series (counts >= 2). */
+  /* Accessory 2-set synergy: necklace + earring from the same series (counts >= 2) — even across different grades. */
   for (i = 0; i < GEAR_SET_ORDER.length; i++) {
     var sk = GEAR_SET_ORDER[i];
     if ((counts[sk] || 0) >= 2) {
-      var m = GEAR_SETS[sk].mods || {};
-      if (m.atkPct) b.atkPct += m.atkPct;
-      if (m.critMult) b.critMult += m.critMult;
-      if (m.hearts) b.hearts += m.hearts;
-      if (m.dmgTaken) b.dmgTaken *= (1 - m.dmgTaken);
-      if (m.cdr) b.cdr += m.cdr;
-      if (m.skillDmg) b.skillDmg += m.skillDmg;
-      if (m.goldBonus) b.goldBonus += m.goldBonus;
-      if (m.xpBonus) b.xpBonus += m.xpBonus;
+      gearApplyStats(b, GEAR_SETS[sk].mods || {});
       b.accSets.push(sk);
     }
   }
@@ -5090,15 +5179,24 @@ function normalizeState(o) {
   s.bag = s.bag.map(fix).filter(Boolean);
   s.equipped = s.equipped.map(fix);
   s.nextId = fixId;
-  /* v5.4 — equipment safe migration: validate owned gear instances (uid + known key) in bag and the 5 gear slots */
+  /* v5.4 — equipment safe migration: validate owned gear instances (uid + known key) in bag and the 5 gear slots
+     v7.26 — each accessory instance may carry a random sub option key (inst.sub); keep it only when valid. */
   var gearFixId = Math.max(1, (o && o.nextGearId) | 0);
+  function fixGearSub(key, sub) {
+    var d = GEAR_DEFS[key];
+    if (!gearCanHaveSub(d)) return null;
+    return gearSubValid(sub) ? sub : null;
+  }
   function fixGearInst(g) {
     if (!g || typeof g !== 'object') return null;
     if (typeof g.key !== 'string' || !GEAR_DEFS[g.key]) return null;
     var uid = g.uid | 0;
     if (uid <= 0) uid = gearFixId++;
     if (uid >= gearFixId) gearFixId = uid + 1;
-    return { uid: uid, key: g.key };
+    var out = { uid: uid, key: g.key };
+    var sub = fixGearSub(g.key, g.sub);
+    if (sub) out.sub = sub;
+    return out;
   }
   var gbFix = [], seenGearUid = {};
   if (o && Array.isArray(o.gearBag)) {
@@ -5115,7 +5213,7 @@ function normalizeState(o) {
       var gi2 = fixGearInst(o.gearEq[gslot]);
       if (!gi2) continue;
       if (GEAR_DEFS[gi2.key].slot !== gslot) {
-        if (!seenGearUid[gi2.uid]) { seenGearUid[gi2.uid] = 1; gbFix.push({ uid: gi2.uid, key: gi2.key }); }
+        if (!seenGearUid[gi2.uid]) { seenGearUid[gi2.uid] = 1; gbFix.push(gi2); }
         continue;
       }
       if (seenGearUid[gi2.uid]) continue;
@@ -5215,7 +5313,10 @@ function normalizeState(o) {
       for (var gsi3 = 0; gsi3 < o.shop.gearStock.length; gsi3++) {
         var git = o.shop.gearStock[gsi3];
         if (!git || typeof git.key !== 'string' || !GEAR_DEFS[git.key]) continue;
-        gstk.push({ key: git.key, price: Math.max(1, (git.price | 0) || gearPrice(GEAR_DEFS[git.key])), sold: !!git.sold });
+        var gstkIt = { key: git.key, price: Math.max(1, (git.price | 0) || gearPrice(GEAR_DEFS[git.key])), sold: !!git.sold };
+        var gstkSub = fixGearSub(git.key, git.sub);
+        if (gstkSub) gstkIt.sub = gstkSub;
+        gstk.push(gstkIt);
       }
     }
     s.shop = stk.length ? { stock: stk, gearStock: gstk, gen: Math.max(0, o.shop.gen | 0) } : null;
@@ -5258,7 +5359,7 @@ function computeStats() {
   var geqAll = S.gearEq || {};
   for (var gj = 0; gj < EQUIP_SLOTS.length; gj++) {
     var gjt = geqAll[EQUIP_SLOTS[gj]];
-    key += '|G' + (gjt ? (gjt.uid + ',' + gjt.key) : '-');
+    key += '|G' + (gjt ? (gjt.uid + ',' + gjt.key + ',' + (gjt.sub || '')) : '-');
   }
   if (key === __statsKey && __statsVal && __statsCbRef === S.chBuff && __statsSbRef === S.stageBuff) return __statsVal;
   __statsKey = key; __statsCbRef = S.chBuff; __statsSbRef = S.stageBuff;
@@ -5506,9 +5607,16 @@ function sortBagInPlace() {
 }
 
 /* ------------------------------------------------------------- equipment ops (v5.4) */
-function makeGearInst(key) {
-  if (!GEAR_DEFS[key] || !S) return null;
-  return { uid: S.nextGearId++, key: key };
+function makeGearInst(key, sub) {
+  var d = GEAR_DEFS[key];
+  if (!d || !S) return null;
+  var inst = { uid: S.nextGearId++, key: key };
+  /* v7.26 — rare/epic/legend accessories get one independent random bonus option line (sub).
+     std(낡은) accessories stay clean with no sub line. Pass a valid sub (e.g. shop preview) to keep it. */
+  if (gearCanHaveSub(d)) {
+    inst.sub = gearSubValid(sub) ? sub : GEAR_SUB_ORDER[Math.floor(Math.random() * GEAR_SUB_ORDER.length)];
+  }
+  return inst;
 }
 function findGear(uid) {
   var i;
@@ -5793,8 +5901,10 @@ function bossHuntChargeCount() {
 var TOTEM_UNLOCK_TIER = 2;
 function totemUnlocked() { return !!(S && (S.tier | 0) >= TOTEM_UNLOCK_TIER); }
 var EXCAV_CFG = [
-  { slot: 0, tier: 2, name: '2차 진화 발굴', size: 4, par: 16, rarityW: [16, 44, 33, 7], chapter: 2, gearRarW: [50, 38, 11, 1] },
-  { slot: 1, tier: 3, name: '3차 진화 발굴', size: 6, par: 40, rarityW: [0, 22, 48, 30], chapter: 6, gearRarW: [0, 32, 48, 20] }
+  /* v7.26 — 발굴 보상 상향: 2차 [고급 46 · 영웅 36 · 전설 18] · 3차 [고급 10 · 영웅 44 · 전설 46] (세트 토템 등급 가중)
+     · 함께 발굴되는 장비 등급도 상향: 2차 [일반 20, 희귀 45, 에픽 28, 전설 7] / 3차 [희귀 15, 에픽 47, 전설 38] */
+  { slot: 0, tier: 2, name: '2차 진화 발굴', size: 4, par: 16, rarityW: [0, 46, 36, 18], chapter: 2, gearRarW: [20, 45, 28, 7] },
+  { slot: 1, tier: 3, name: '3차 진화 발굴', size: 6, par: 40, rarityW: [0, 10, 44, 46], chapter: 6, gearRarW: [0, 15, 47, 38] }
 ];
 /* =======================================================================
    v5.8 — 🎁 챕터 보스 보물상자 3택1 (Chapter Boss Treasure Chest)
@@ -5930,7 +6040,7 @@ function grantChestReward(r) {
    3단계 상급), each a wave run ending in a 황금고블린 mini boss. Tier 1 is 3 waves
    (1-1 · 1-2 → 1-3), tiers 2 & 3 are 4 waves (2-1..2-3 → 2-4 / 3-1..3-3 → 3-4)
    so all 11 concept goblins appear in battle. Failure keeps the entry (retry anytime).
-   Rewards: v6.0 (Wave 9) — EQUIPMENT ONLY (gold: 0): 1 gear scaled by tier (1단계 일반~희귀 · 2단계 희귀~에픽 · 3단계 에픽~전설).
+   Rewards: v6.0 (Wave 9) — EQUIPMENT ONLY (gold: 0): 1 gear scaled by tier (v7.26: 1단계 일반~에픽 · 2단계 희귀~전설 · 3단계 에픽~전설, 고등급 비중 상향).
    Boss Hunt pays GOLD ONLY; Equipment Dungeon pays EQUIPMENT ONLY (user: "보스토벌은 금화만 주고 장비던전은 장비만 주는게 좋을거같아!").
    Sprites: gob_* (SPRITE_DATA) · backdrop: bg_goblin_cave (BG_DATA, theme 'goblin').
    ======================================================================= */
@@ -5938,7 +6048,7 @@ var DUNG_WAVE_COUNT = 4;
 var DUNG_CFG = [
   {
     slot: 0, tier: 1, step: '1단계', name: '1단계 초급 던전', sub: '황금 고블린 동굴', theme: 'goblin',
-    gold: 0, gearRarW: [45, 55, 0, 0], recLv: 'Lv.5~8', arena: '황금 광산 갱도',
+    gold: 0, gearRarW: [10, 65, 25, 0], recLv: 'Lv.5~8', arena: '황금 광산 갱도',
     mobSprites: ['gob_grunt', 'gob_thrower'], bossSprite: 'gob_boss1',
     tagline: '황금에 홀린 졸병 고블린들이 지키는 초급 갱도',
     waves: [
@@ -5951,7 +6061,7 @@ var DUNG_CFG = [
   },
   {
     slot: 1, tier: 2, step: '2단계', name: '2단계 중급 던전', sub: '황금 고블린 동굴', theme: 'goblin',
-    gold: 0, gearRarW: [0, 55, 45, 0], recLv: 'Lv.10~13', arena: '수정 갱도',
+    gold: 0, gearRarW: [0, 35, 55, 10], recLv: 'Lv.10~13', arena: '수정 갱도',
     mobSprites: ['gob_warrior', 'gob_shaman', 'gob_charger'], bossSprite: 'gob_boss2',
     tagline: '무장한 고블린 부대가 지키는 중급 갱도',
     waves: [
@@ -5966,7 +6076,7 @@ var DUNG_CFG = [
   },
   {
     slot: 2, tier: 3, step: '3단계', name: '3단계 상급 던전', sub: '황금 고블린 동굴', theme: 'goblin',
-    gold: 0, gearRarW: [0, 0, 55, 45], recLv: 'Lv.15~18', arena: '황금 왕좌',
+    gold: 0, gearRarW: [0, 0, 40, 60], recLv: 'Lv.15~18', arena: '황금 왕좌',
     mobSprites: ['gob_assassin', 'gob_mage', 'gob_breaker'], bossSprite: 'gob_boss3',
     tagline: '황금고블린 왕이 군림하는 상급 갱도',
     waves: [
@@ -5995,7 +6105,7 @@ function dungeonRarityFor(slot) {
   if (!c) return 'std';
   return GEAR_RAR_ORDER[weightedIndex(c.gearRarW)];
 }
-/* v6.0 — reward: 1 gear scaled by tier ONLY (1단계 일반~희귀 · 2단계 희귀~에픽 · 3단계 에픽~전설). No gold (gold: 0). */
+/* v6.0 — reward: 1 gear scaled by tier ONLY (v7.26: 1단계 일반~에픽 · 2단계 희귀~전설 · 3단계 에픽~전설). No gold (gold: 0). */
 function rollDungeonGear(slot) {
   var c = DUNG_CFG[slot];
   if (!c || !S) return null;
@@ -6305,20 +6415,20 @@ function useGearTicket(ticketKey) {
   return inst;
 }
 /* v5.6 — Lv.1부터 스테이지(일반·정예·보스)에서 랜덤 장비 드랍: 1랩부터 열린 장비칸을 바로 쓸 수 있게!
-   확률: 일반 7% · 정예 14% · 보스 25% / 등급은 챕터별 엄격 가중:
-     Ch.1–2 일반 90%+ · 희귀 8~10% · 에픽/전설 0% / Ch.3–4 일반·희귀 위주 + 에픽 ~5% · 전설 0%
-     Ch.5–6 일반·희귀·에픽 · 전설 0% / Ch.7–8 에픽 비중↑ + 아주 낮은 전설 확률.
+   v7.26 — 드랍 확률 개편(더 자주 · 고등급은 더 귀하게!): 일반 18% · 정예 35% · 보스 60% / 등급은 챕터별 가중:
+     Ch.1–2 일반 90%+ · 희귀 5~10% · 에픽/전설 0% / Ch.3–4 일반 70~80% · 에픽 2~4% · 전설 0%
+     Ch.5–6 일반 48~58% · 에픽 8~13% · 전설 0~1% / Ch.7–8 일반 28~38% · 에픽 20~26% · 전설 2~4%.
    토템 드랍은 그대로 2차 진화(S.tier >= 2)부터. */
-var GEAR_DROP_CHANCE = { mob: 0.07, elite: 0.14, boss: 0.25 };
+var GEAR_DROP_CHANCE = { mob: 0.18, elite: 0.35, boss: 0.60 };
 var GEAR_DROP_W = [
-  [92, 8, 0, 0],    /* Ch.1 — 일반 92% · 희귀 8% (에픽/전설 0%) */
+  [95, 5, 0, 0],    /* Ch.1 — 일반 95% · 희귀 5% (에픽/전설 0%) */
   [90, 10, 0, 0],   /* Ch.2 — 일반 90% · 희귀 10% (에픽/전설 0%) */
-  [70, 25, 5, 0],   /* Ch.3 — 에픽 5% · 전설 0% */
-  [55, 40, 5, 0],   /* Ch.4 — 에픽 5% · 전설 0% */
-  [40, 42, 18, 0],  /* Ch.5 — 에픽 18% · 전설 0% */
-  [28, 42, 30, 0],  /* Ch.6 — 에픽 30% · 전설 0% */
-  [18, 38, 40, 4],  /* Ch.7 — 전설 4% */
-  [8, 30, 54, 8]    /* Ch.8 — 전설 8% */
+  [80, 18, 2, 0],   /* Ch.3 — 에픽 2% · 전설 0% */
+  [70, 26, 4, 0],   /* Ch.4 — 에픽 4% · 전설 0% */
+  [58, 34, 8, 0],   /* Ch.5 — 에픽 8% · 전설 0% */
+  [48, 38, 13, 1],  /* Ch.6 — 에픽 13% · 전설 1% */
+  [38, 40, 20, 2],  /* Ch.7 — 에픽 20% · 전설 2% */
+  [28, 42, 26, 4]   /* Ch.8 — 에픽 26% · 전설 4% */
 ];
 function rollStageGearDrop(chapter, kind) {
   if (!S) return null;
@@ -6389,7 +6499,9 @@ function genShopGearStock() {
     var rarity = GEAR_RAR_ORDER[weightedIndex(GEAR_SHOP_W[ci])];
     var key = rollGearKeyByRarity(rarity);
     var d = GEAR_DEFS[key];
-    stock.push({ key: key, price: gearPrice(d), sold: false });
+    var it = { key: key, price: gearPrice(d), sold: false };
+    if (gearCanHaveSub(d)) it.sub = rollGearSub(d.rarity);   /* v7.26 — 상점 미리보기에도 추가 옵션 표시 */
+    stock.push(it);
   }
   return stock;
 }
@@ -6400,7 +6512,7 @@ function buyShopGear(idx) {
   if ((S.gold || 0) < it.price) return { ok: false, reason: 'gold', price: it.price };
   S.gold -= it.price;
   it.sold = true;
-  var inst = makeGearInst(it.key);
+  var inst = makeGearInst(it.key, it.sub);
   S.gearBag.push(inst);
   return { ok: true, gear: inst, def: GEAR_DEFS[it.key] };
 }
@@ -6821,10 +6933,11 @@ G.__SR_CORE__ = {
   seenMaskOf: seenMaskOf, seenMaskTopTier: seenMaskTopTier,
   ELEMENTS: ELEMENTS, ELEMENT_ORDER: ELEMENT_ORDER, ELEMENT_POOL: ELEMENT_POOL, JOB_CLASSES: JOB_CLASSES, JOB_CLASS_ORDER: JOB_CLASS_ORDER, jobClassOf: jobClassOf, isHiddenJobUnlocked: isHiddenJobUnlocked, CHAPTERS: CHAPTERS, FINAL: FINAL,
   THEMES: THEMES, EVO_LEVELS: EVO_LEVELS, TIER_MULT: TIER_MULT, RARITY_MULT: RARITY_MULT, RARITY_ORDER: RARITY_ORDER, RARITY_LABEL: RARITY_LABEL, TOTEM_TYPES: TOTEM_TYPES, TOTEM_RAR: TOTEM_RAR,
-  TOTEM_SETS: TOTEM_SETS, TOTEM_SET_ORDER: TOTEM_SET_ORDER, MAX_TOTEM_SLOTS: MAX_TOTEM_SLOTS, DROP_CHANCE: DROP_CHANCE,
+  TOTEM_SETS: TOTEM_SETS, TOTEM_SET_ORDER: TOTEM_SET_ORDER, MAX_TOTEM_SLOTS: MAX_TOTEM_SLOTS, DROP_CHANCE: DROP_CHANCE, RAR_W: RAR_W, BOSS_RAR_W: BOSS_RAR_W,
   TOTEM_TYPE_ORDER: TOTEM_TYPE_ORDER, TOTEM_TYPE_W: TOTEM_TYPE_W, TOTEM_TYPE_PCT: TOTEM_TYPE_PCT, TOTEM_RAR_ORDER: TOTEM_RAR_ORDER,
   EQUIP_SLOTS: EQUIP_SLOTS, EQUIP_SLOT_META: EQUIP_SLOT_META, GEAR_RAR: GEAR_RAR, GEAR_RAR_ORDER: GEAR_RAR_ORDER, GEAR_PRICE: GEAR_PRICE,
-  GEAR_SETS: GEAR_SETS, GEAR_SET_ORDER: GEAR_SET_ORDER, GEAR_DEFS: GEAR_DEFS, GEAR_ITEM_ORDER: GEAR_ITEM_ORDER,
+  GEAR_SETS: GEAR_SETS, GEAR_SET_ORDER: GEAR_SET_ORDER, GEAR_ACC_PREFIX: GEAR_ACC_PREFIX, GEAR_DEFS: GEAR_DEFS, GEAR_ITEM_ORDER: GEAR_ITEM_ORDER,
+  GEAR_SUB_ORDER: GEAR_SUB_ORDER, GEAR_SUB_POOL: GEAR_SUB_POOL, rollGearSub: rollGearSub, gearSubInfo: gearSubInfo, gearSubText: gearSubText, gearStatPartsOf: gearStatPartsOf, gearStatBaseText: gearStatBaseText,
   gearPrice: gearPrice, gearSellPrice: gearSellPrice, gearSlotName: gearSlotName, gearStatParts: gearStatParts, gearStatText: gearStatText, gearStatBonus: gearStatBonus,
   TOTEM_UNLOCK_TIER: TOTEM_UNLOCK_TIER, totemUnlocked: totemUnlocked,
   makeGearInst: makeGearInst, findGear: findGear, equippedGearList: equippedGearList, gearBagSorted: gearBagSorted,
@@ -13924,14 +14037,24 @@ function buildShareCard(skipBg) {
     centerText('착용 장비 없음', col1X, col1W, y1 + 8, '700 19px Pretendard, system-ui, sans-serif', '#8f97c4'); y1 += 30;
   } else {
     for (i = 0; i < gEq.length; i++) {
-      var gd = gEq[i].def, gm = EQUIP_SLOT_META[gd.slot] || { icon: '•' };
+      var gd = gEq[i].def, ginstE = gEq[i].inst, gm = EQUIP_SLOT_META[gd.slot] || { icon: '•' };
       ctx.textAlign = 'left';
-      ctx.font = '800 21px Pretendard, system-ui, sans-serif';
+      ctx.font = '800 20px Pretendard, system-ui, sans-serif';
       ctx.fillStyle = (GEAR_RAR[gd.rarity] || { color: '#ffffff' }).color;
       var gtxt = gm.icon + ' ' + gd.name;
       var gw = ctx.measureText(gtxt).width;
       ctx.fillText(gtxt, col1X + Math.max(0, (col1W - gw) / 2), y1 + 8);
-      y1 += 28;
+      y1 += 24;
+      /* v7.26 — 장신구 랜덤 추가 옵션(sub)을 장비 이름 아래 한 줄로 */
+      var gsubTxt = gearSubText(ginstE);
+      if (gsubTxt) {
+        var gsubPlain = gsubTxt.replace('✨ 추가 옵션: ', '✨ 추가: ');
+        ctx.font = '700 13px Pretendard, system-ui, sans-serif';
+        ctx.fillStyle = '#ffe7a6';
+        var gsw = ctx.measureText(gsubPlain).width;
+        ctx.fillText(gsubPlain, col1X + Math.max(0, (col1W - gsw) / 2), y1 + 6);
+        y1 += 15;
+      }
     }
   }
   y1 += 6;
@@ -14039,6 +14162,10 @@ function shareText() {
     if (cnt >= 2) setLines.push(TOTEM_SETS[k].name + ' ' + cnt + '세트 (' + (cnt >= 3 ? TOTEM_SETS[k].two + ', ' + TOTEM_SETS[k].three : TOTEM_SETS[k].two) + ')');
   }
   lines.push('세트 시너지: ' + (setLines.length ? setLines.join(' / ') : '없음'));
+  var geqShare = equippedGearList();
+  if (geqShare.length) {
+    lines.push('착용 장비: ' + geqShare.map(function (g) { var gdS = GEAR_DEFS[g.key]; return gdS ? gdS.name + ' (' + gearStatText(gdS, g) + ')' : ''; }).filter(Boolean).join(', '));
+  }
   lines.push('— 정령의 숲 · ' + (S.run || 1) + '번째 여정');
   return lines.join('\n');
 }
@@ -15562,7 +15689,7 @@ function showGearDropToast(inst, equipped) {
   var rr = GEAR_RAR[d.rarity], sd = d.set ? GEAR_SETS[d.set] : null;
   el.dropToast.innerHTML = '<span class="t-ico" style="color:' + rr.color + '">' + iconGearSlot(d.slot) + '</span>' +
     '<span class="t-main"><span class="t-name" style="color:' + rr.color + '">장비 획득 · ' + esc(d.name) + '</span><br>' +
-    '<span class="t-sub">' + rr.label + ' · ' + esc(gearSlotName(d.slot)) + ' · ' + esc(gearStatText(d)) + (sd ? ' · ' + sd.icon + ' ' + esc(sd.tag) + ' 세트' : '') + ' · 장비 가방에 보관</span></span>';
+    '<span class="t-sub">' + rr.label + ' · ' + esc(gearSlotName(d.slot)) + ' · ' + esc(gearStatText(d, inst)) + (sd ? ' · ' + sd.icon + ' ' + esc(sd.tag) + ' 세트' : '') + ' · 장비 가방에 보관</span></span>';
   el.dropToast.classList.add('show');
   dropToastState.t = 3.0; dropToastState.hold = false;
   syncDropToastLayout();
@@ -15972,6 +16099,11 @@ function gearTagHTML(d) {
   if (!sd) return '';
   return '<span class="set-tag gear-set-tag" style="color:' + sd.color + ';background:' + rgba(sd.color, 0.18) + ';box-shadow:inset 0 0 0 1px ' + rgba(sd.color, 0.45) + '"><span class="set-dot-sm" style="background:' + sd.color + '"></span>' + esc(sd.tag) + ' 세트</span>';
 }
+/* v7.26 — 장신구 인스턴스의 랜덤 추가 옵션(sub) 한 줄: 있을 때만 표시 */
+function gearSubLineHTML(inst, cls) {
+  var t = gearSubText(inst);
+  return t ? '<span class="' + (cls || 'gear-substat') + '">' + esc(t) + '</span>' : '';
+}
 function gearSetRowsHTML(gearEq) {
   var gb = gearStatBonus(gearEq || {}), h = '';
   for (var i = 0; i < GEAR_SET_ORDER.length; i++) {
@@ -16059,14 +16191,14 @@ function gearSheetHTML() {
       var rr = GEAR_RAR[d.rarity];
       h += '<div class="slot-card gear-slot" data-gslot="' + slot + '"><div class="slot-k"><span class="gear-ico" aria-hidden="true">' + iconGearSlot(slot) + '</span>' + meta.name + (gearTagHTML(d) ? ' · ' + gearTagHTML(d) : '') + '</div>' +
         '<div class="slot-name" style="color:' + rr.color + '">' + esc(d.name) + '<span class="rar">' + rr.label + '</span></div>' +
-        '<div class="slot-stat">' + esc(gearStatText(d)) + '</div>' +
+        '<div class="slot-stat">' + esc(gearStatBaseText(d)) + '</div>' + gearSubLineHTML(inst, 'slot-substat') +
         '<button class="slot-btn" data-act="gunquip" data-slot="' + slot + '">해제</button></div>';
     } else {
       h += '<div class="slot-card open gear-slot" data-gslot="' + slot + '"><div class="slot-k"><span class="gear-ico" aria-hidden="true">' + iconGearSlot(slot) + '</span>' + meta.name + '</div><div class="slot-empty">비어 있어요</div></div>';
     }
   }
   h += '</div>';
-  h += '<div class="note-line">장비는 <b>스테이지 랜덤 드랍(Lv.1부터) · 🗡️ 장비 던전 · 토템발굴 · 상점 · 가챠(장비 뽑기권)</b>에서 얻어요. 정령의 외형은 바뀌지 않고 능력치만 강해져요!</div>';
+  h += '<div class="note-line">장비는 <b>스테이지 랜덤 드랍(Lv.1부터) · 🗡️ 장비 던전 · 토템발굴 · 상점 · 가챠(장비 뽑기권)</b>에서 얻어요. <b>정교한 · 찬란한 · 전설의 장신구</b>에는 ✨ <b>추가 옵션</b> 1줄이 붙고, 같은 시리즈 목걸이 + 귀걸이를 맞추면 등급이 달라도 <b>2세트 효과</b>가 켜져요!</div>';
   h += '<div class="sec-title"><span>장비 가방</span><span>' + S.gearBag.length + '개</span></div>';
   h += '<div class="note-line">여기서는 장착만 해요. 안 쓰는 장비 판매는 <b>🏪 상점 → 🎒 가방(판매)</b>에서 할 수 있어요!</div>';
   if (!S.gearBag.length) {
@@ -16078,7 +16210,7 @@ function gearSheetHTML() {
       var brr = GEAR_RAR[bd.rarity];
       h += '<div class="totem-row gear-row" data-guid="' + bi.uid + '"><span class="totem-ico gear-ico" style="color:' + brr.color + '">' + iconGearSlot(bd.slot) + '</span>' +
         '<span class="totem-main"><span class="totem-name" style="color:' + brr.color + '">' + esc(bd.name) + '<span class="rar">' + brr.label + '</span>' + gearTagHTML(bd) + '<span class="rar">' + esc(gearSlotName(bd.slot)) + '</span></span>' +
-        '<span class="totem-stat" style="display:block">' + esc(gearStatText(bd)) + '</span></span>' +
+        '<span class="totem-stat" style="display:block">' + esc(gearStatBaseText(bd)) + '</span>' + gearSubLineHTML(bi, 'gear-substat') + '</span>' +
         '<span class="gear-btns"><button class="pill-btn gear-act-btn" data-act="gequip" data-uid="' + bi.uid + '">장착</button></span></div>';
     }
   }
@@ -16209,14 +16341,14 @@ var CHALLENGE_HELP = {
     how: [
       '<b>황금 고블린 동굴</b>의 1·2·3단계 던전이에요. <b>던전 1-1 → 1-2 쫄몹 → 1-3 미니 보스</b>처럼 웨이브를 차례로 격파하고, 마지막엔 <b>황금고블린</b> 미니 보스를 쓰러뜨리면 돌파! 일반 스테이지처럼 자동 공격·터치·스킬·전투 물약을 모두 사용해요.',
       '진화 단계마다 던전이 하나씩 열려요: <b>1단계 초급 던전</b>(Lv.5~8 · 3연전) · <b>2단계 중급 던전</b>(Lv.10~13 · 4연전) · <b>3단계 상급 던전</b>(Lv.15~18 · 4연전). 각 던전은 <b>여정당 1회</b> 돌파할 수 있어요.',
-      '황금고블린을 쓰러뜨리면 <b>단계에 맞는 장비 1개만</b> 받아요 (장비 전용 — 금화는 보스토벌에서!). 1단계는 일반~희귀, 2단계는 희귀~에픽, 3단계는 에픽~전설 장비!'
+      '황금고블린을 쓰러뜨리면 <b>단계에 맞는 장비 1개만</b> 받아요 (장비 전용 — 금화는 보스토벌에서!). v7.26 상향: 1단계 일반~에픽(에픽 25%) · 2단계 희귀~전설(에픽 55% · 전설 10%) · 3단계 에픽~전설(전설 60%) 장비!'
     ],
     rules: [
       '<b>패배하거나 언제든 ✕로 나가도 도전 기회는 그대로</b>예요. 돌파해야 기회 1회를 사용하고 보상을 받아요.',
       '쫄몹 웨이브를 처치하면 다음 웨이브로 넘어가고, 하트·MP는 이어져요 (스테이지처럼 웨이브 클리어 회복은 있어요).',
       '단계가 높을수록 던전도 훨씬 강해요. 장비·스킬·물약을 챙기고, 힘들면 레벨을 올려 다시 도전하세요!'
     ],
-    rewards: '보상(장비만): 1단계 <b>일반~희귀 장비 1개</b> · 2단계 <b>희귀~에픽 장비 1개</b> · 3단계 <b>에픽~전설 장비 1개</b> — 장비 던전은 <b>장비만</b>, 금화는 🛡️ 보스토벌에서 얻어요!'
+    rewards: '보상(장비만): 1단계 <b>일반~에픽 장비 1개</b> · 2단계 <b>희귀~전설 장비 1개</b> · 3단계 <b>에픽~전설 장비 1개</b>(전설 60%!) — 장비 던전은 <b>장비만</b>, 금화는 🛡️ 보스토벌에서 얻어요!'
   },
   boss: {
     title: '보스토벌 도움말', ico: '🛡️', color: '#ff9fb1',
@@ -16247,7 +16379,7 @@ var CHALLENGE_HELP = {
       '그림을 완성하면 <b>세트 효과가 있는 토템 1개</b>를 얻고, 그 진화 단계의 발굴 기회 1회를 사용해요.',
       '교체 횟수가 기준(2차 ' + EXCAV_CFG[0].par + '회 · 3차 ' + EXCAV_CFG[1].par + '회)보다 적으면 더 높은 등급이 나올 확률이 올라요 (정확한 확률은 비공개).'
     ],
-    rewards: '2차 진화 발굴: 고급·영웅 위주(낮은 확률로 전설) · 3차 진화 발굴: 영웅·전설 위주 — 세트 토템은 2·3개를 모으면 세트 효과가 발동해요!'
+    rewards: 'v7.26 상향 — 2차 진화 발굴: 고급·영웅·전설(영웅 36% · 전설 18%) · 3차 진화 발굴: 영웅·전설 위주(전설 46%) + 함께 발굴되는 장비도 고등급 위주! 세트 토템은 2·3개를 모으면 세트 효과가 발동해요!'
   },
   gacha: {
     title: '가챠 도움말', ico: '🎰', color: '#c9a8ff',
@@ -16398,7 +16530,9 @@ function dungeonGearRangeLabel(slot) {
   var c = DUNG_CFG[slot]; if (!c) return '';
   var names = [];
   for (var i = 0; i < c.gearRarW.length; i++) if (c.gearRarW[i] > 0) names.push(GEAR_RAR[GEAR_RAR_ORDER[i]].label);
-  return names.join('~');
+  /* v7.26 — 3단계 등급이 섞여도 "일반~에픽"처럼 처음~끝 범위로 깔끔하게 표기 */
+  if (!names.length) return '';
+  return names.length > 1 ? (names[0] + '~' + names[names.length - 1]) : names[0];
 }
 function renderDungeonResult(dr) {
   var cfg = DUNG_CFG[dr.slot]; if (!cfg) return '';
@@ -16412,7 +16546,7 @@ function renderDungeonResult(dr) {
   if (gd) {
     var grr = GEAR_RAR[gd.rarity], gsd = gd.set ? GEAR_SETS[gd.set] : null;
     h += '<div class="hr-gear" data-dunggear="1" style="--gc:' + grr.color + '"><span class="gear-ico" style="color:' + grr.color + '">' + iconGearSlot(gd.slot) + '</span>' +
-      '<span>장비 획득 · <b style="color:' + grr.color + '">' + esc(gd.name) + '</b> <small>' + grr.label + ' · ' + esc(gearSlotName(gd.slot)) + '</small><br><span class="hr-gstat">' + esc(gearStatText(gd)) + (gsd ? ' · ' + gsd.icon + ' ' + esc(gsd.name) + ' (' + esc(gsd.two) + ')' : '') + '</span></span></div>';
+      '<span>장비 획득 · <b style="color:' + grr.color + '">' + esc(gd.name) + '</b> <small>' + grr.label + ' · ' + esc(gearSlotName(gd.slot)) + '</small><br><span class="hr-gstat">' + esc(gearStatText(gd, gFound.inst)) + (gsd ? ' · ' + gsd.icon + ' ' + esc(gsd.name) + ' (' + esc(gsd.two) + ')' : '') + '</span></span></div>';
   }
   h += '</div>';
   h += '<button class="mode-btn" data-cact="dungClose">확인</button>';
@@ -16506,7 +16640,7 @@ function renderChallengeExcav() {
     else if (locked) tag = '<span class="mode-tag">' + cfg.tier + '차 진화 해금</span>';
     else if (active) tag = '<span class="mode-tag gold">진행 중</span>';
     else tag = '<span class="mode-tag gold">도전 가능</span>';
-    var grades = i === 0 ? '고급·영웅 위주, 낮은 확률로 전설' : '영웅·전설 위주, 더 높은 등급 기대';
+    var grades = i === 0 ? '고급·영웅·전설 골고루 (전설 18%)' : '영웅·전설 위주 (전설 46%) · 더 높은 등급 기대';
     h += '<div class="mode-card' + cls + '">' +
       '<div class="mode-head"><span class="mode-name">' + esc(cfg.name) + '</span>' + tag + '</div>' +
       '<div class="mode-desc">' + cfg.size + '×' + cfg.size + ' 조각 퍼즐 (' + (cfg.size * cfg.size) + '조각) · 고대 세트 토템 그림 복원</div>' +
@@ -16568,7 +16702,7 @@ function renderExcavResult(ex) {
     var grr = GEAR_RAR[gd.rarity], gsd = gd.set ? GEAR_SETS[gd.set] : null;
     h += '<div class="excav-gear" data-gexcav="1" style="--gc:' + grr.color + '"><span class="gear-ico" style="color:' + grr.color + '">' + iconGearSlot(gd.slot) + '</span>' +
       '<span class="eg-main"><span class="eg-title">함께 발굴한 장비 · <b style="color:' + grr.color + '">' + esc(gd.name) + '</b> <small>' + grr.label + ' · ' + esc(gearSlotName(gd.slot)) + '</small></span>' +
-      '<span class="eg-stat">' + esc(gearStatText(gd)) + (gsd ? ' · ' + gsd.icon + ' ' + esc(gsd.name) + ' (' + esc(gsd.two) + ')' : '') + '</span></span></div>';
+      '<span class="eg-stat">' + esc(gearStatText(gd, gFound.inst)) + (gsd ? ' · ' + gsd.icon + ' ' + esc(gsd.name) + ' (' + esc(gsd.two) + ')' : '') + '</span></span></div>';
   }
   h += '<button class="mode-btn" data-cact="excavClose">확인</button></div>';
   return h;
@@ -16659,7 +16793,7 @@ function renderGearPickResult(inst) {
     '<div class="gr-tag">장비 뽑기' + (tkCfg ? ' · ' + esc(tkCfg.label) : '') + ' · ' + esc(gearSlotName(d.slot)) + '</div>' +
     '<div class="gr-rarity" style="color:#1c1506;background:' + rr.color + '">' + esc(rr.label) + '</div>' +
     '<div class="gr-name" style="color:' + rr.color + '">' + esc(d.name) + '</div>' +
-    '<div class="gr-sub">' + esc(gearStatText(d)) + (sd ? ' · ' + sd.icon + ' ' + esc(sd.name) + ' (' + esc(sd.two) + ')' : '') + '<br>' + rr.label + ' 등급 · ' + (eqNow ? '⚡ 바로 장착했어요!' : '🎒 장비 가방에 보관했어요') + '</div></div>';
+    '<div class="gr-sub">' + esc(gearStatText(d, inst)) + (sd ? ' · ' + sd.icon + ' ' + esc(sd.name) + ' (' + esc(sd.two) + ')' : '') + '<br>' + rr.label + ' 등급 · ' + (eqNow ? '⚡ 바로 장착했어요!' : '🎒 장비 가방에 보관했어요') + '</div></div>';
 }
 
 /* =======================================================================
@@ -16907,7 +17041,7 @@ function chestResultHtml(r, g) {
     var found = findGear(r.gear.uid);
     if (gd) {
       var eqNow = !!(found && found.where === 'eq');
-      sub.push('<b style="color:' + grr.color + '">' + esc(gd.name) + '</b> · ' + grr.label + ' ' + esc(gearSlotName(gd.slot)) + '<br>' + esc(gearStatText(gd)) + (gd.set && GEAR_SETS[gd.set] ? ' · ' + GEAR_SETS[gd.set].icon + ' ' + esc(GEAR_SETS[gd.set].tag) + ' 세트' : '') + ' · 🎒 장비 가방에 보관');
+      sub.push('<b style="color:' + grr.color + '">' + esc(gd.name) + '</b> · ' + grr.label + ' ' + esc(gearSlotName(gd.slot)) + '<br>' + esc(gearStatText(gd, r.gear)) + (gd.set && GEAR_SETS[gd.set] ? ' · ' + GEAR_SETS[gd.set].icon + ' ' + esc(GEAR_SETS[gd.set].tag) + ' 세트' : '') + ' · 🎒 장비 가방에 보관');
     }
   } else if (r.type === 'totem' && r.totem) {
     var t = r.totem, tr = TOTEM_RAR[t.rarity], sd = t.set ? TOTEM_SETS[t.set] : null;
@@ -17084,7 +17218,7 @@ function shopBagSellHTML() {
       var grr = GEAR_RAR[gd.rarity];
       h += '<div class="shop-item" data-sellgear-row="' + gi.uid + '"><span class="totem-ico gear-ico" style="color:' + grr.color + '">' + iconGearSlot(gd.slot) + '</span>' +
         '<span class="totem-main"><span class="totem-name" style="color:' + grr.color + '">' + esc(gd.name) + '<span class="rar">' + grr.label + '</span>' + gearTagHTML(gd) + '<span class="rar">' + esc(gearSlotName(gd.slot)) + '</span></span>' +
-        '<span class="totem-stat" style="display:block">' + esc(gearStatText(gd)) + '</span></span>' +
+        '<span class="totem-stat" style="display:block">' + esc(gearStatBaseText(gd)) + '</span>' + gearSubLineHTML(gi, 'gear-substat') + '</span>' +
         '<button class="shop-buy" data-sact="sellGear:' + gi.uid + '"><span>+' + gearSellPrice(gd) + '</span><small>금화</small></button></div>';
     }
   }
@@ -17155,7 +17289,7 @@ function renderShopSheet() {
   /* v5.4 — 장비 진열대 (티어별 3개) */
   var gStock = S.shop.gearStock || [];
   h += '<div class="sec-title"><span>장비 진열대</span><span>' + gStock.filter(function (it) { return !it.sold; }).length + ' / ' + gStock.length + ' 남음</span></div>';
-  h += '<div class="note-line">무기 · 투구 · 갑옷 · 목걸이 · 귀걸이를 금화로 살 수 있어요. <b>세트 장신구</b>는 같은 시리즈 목걸이 + 귀걸이를 맞추면 2세트 시너지가 켜져요!</div>';
+  h += '<div class="note-line">무기 · 투구 · 갑옷 · 목걸이 · 귀걸이를 금화로 살 수 있어요. <b>세트 장신구</b>는 같은 시리즈 목걸이 + 귀걸이를 맞추면 <b>2세트 효과</b>가 켜지고, <b>희귀 이상 장신구</b>에는 ✨ <b>추가 옵션</b> 1줄이 붙어요!</div>';
   for (i = 0; i < gStock.length; i++) {
     var git = gStock[i], gd = GEAR_DEFS[git.key];
     if (!gd) continue;
@@ -17163,7 +17297,7 @@ function renderShopSheet() {
     var gAfford = (S.gold || 0) >= git.price;
     h += '<div class="shop-item' + (git.sold ? ' sold' : '') + '" data-gstock="' + i + '"><span class="totem-ico gear-ico" style="color:' + grr.color + '">' + iconGearSlot(gd.slot) + '</span>' +
       '<span class="totem-main"><span class="totem-name" style="color:' + grr.color + '">' + esc(gd.name) + '<span class="rar">' + grr.label + '</span>' + gearTagHTML(gd) + '<span class="rar">' + esc(gearSlotName(gd.slot)) + '</span></span>' +
-      '<span class="totem-stat" style="display:block">' + esc(gearStatText(gd)) + '</span></span>' +
+      '<span class="totem-stat" style="display:block">' + esc(gearStatBaseText(gd)) + '</span>' + gearSubLineHTML(git, 'gear-substat') + '</span>' +
       (git.sold ? '<button class="shop-buy sold" disabled>품절</button>' : '<button class="shop-buy" data-sact="buyGear:' + i + '"' + (gAfford ? '' : ' disabled') + '><span>금화 ' + git.price + '</span><small>' + (gAfford ? '구매' : '부족') + '</small></button>') +
       '</div>';
   }
@@ -17203,7 +17337,7 @@ function showGearPick(inst, equipped, ticketKey) {
     '<div class="tp-ico gear-ico" style="color:' + rr.color + '">' + iconGearSlot(d.slot) + '</div>' +
     '<div class="tp-name" style="color:' + rr.color + '">' + esc(d.name) + '</div>' +
     (set ? '<div class="tp-set">' + set.icon + ' ' + esc(set.name) + ' · 2세트: ' + esc(set.two) + '</div>' : '') +
-    '<div class="tp-stat">' + esc(gearStatText(d)) + '</div>' +
+    '<div class="tp-stat">' + esc(gearStatText(d, inst)) + '</div>' +
     '<div class="tp-eq">🎒 장비 가방에 보관했어요</div>';
   el.ticketPick.hidden = false;
   clearTimeout(ticketPickTimer);
@@ -17260,7 +17394,7 @@ function onShopAction(ev) {
     var gres = buyShopGear(act.slice(8) | 0);
     if (gres && gres.ok) {
       var gd = gres.def, grr = GEAR_RAR[gd.rarity];
-      shopFlash = '<b style="color:' + grr.color + '">' + esc(gd.name) + '</b>을(를) 구매했어요! <b>' + esc(gearStatText(gd)) + '</b> · ' + esc(gearSlotName(gd.slot)) + ' 장비';
+      shopFlash = '<b style="color:' + grr.color + '">' + esc(gd.name) + '</b>을(를) 구매했어요! <b>' + esc(gearStatText(gd, gres.gear)) + '</b> · ' + esc(gearSlotName(gd.slot)) + ' 장비';
       sfx('equip');
     } else if (gres && gres.reason === 'gold') {
       shopFlash = '금화가 부족해요! (필요: ' + gres.price + '금화)';
@@ -17273,7 +17407,7 @@ function onShopAction(ev) {
       var gd2 = GEAR_DEFS[ginst.key], grr2 = GEAR_RAR[gd2.rarity];
       var found2 = findGear(ginst.uid), eqNow2 = !!(found2 && found2.where === 'eq');
       var gcfg2 = GEAR_TICKET[gKey] || { label: '장비 뽑기권' };
-      shopFlash = gcfg2.label + ' 사용! <b style="color:' + grr2.color + '">' + esc(gd2.name) + '</b> (' + esc(gearSlotName(gd2.slot)) + ' · ' + esc(gearStatText(gd2)) + ') 획득' + ' — 장비 가방에 보관했어요!';
+      shopFlash = gcfg2.label + ' 사용! <b style="color:' + grr2.color + '">' + esc(gd2.name) + '</b> (' + esc(gearSlotName(gd2.slot)) + ' · ' + esc(gearStatText(gd2, ginst)) + ') 획득' + ' — 장비 가방에 보관했어요!';
       showGearPick(ginst, eqNow2, gKey);
       sfx('drop');
     }
@@ -17613,8 +17747,8 @@ function renderHelp() {
     '<li>공용 ' + POTION_CD + '초 쿨타임 · 스테이지당 최대 ' + POTION_STAGE_CAP + '회 · 상점에서 금화로 구매!</li>' +
     '</ul>' +
     '<div class="help-sec">도전 콘텐츠 해금 일정</div><ul class="help-list">' +
-    '<li><b>1차 진화(Lv.5)</b> — ⛏️ 황금 고블린 동굴 1단계(3연전 · 일반~희귀 장비) · 🐉 보스토벌 1회차(금화) 초급 드래곤 · ⚔️ 장비는 처음부터 오픈!</li>' +
-    '<li><b>2차 진화(Lv.10)</b> — 🔮 토템 해금 · ⛏️ 토템발굴 4×4 · 🎰 가챠(무료 3회) · ⛏️ 황금 고블린 동굴 2단계(4연전 · 희귀~에픽)</li>' +
+    '<li><b>1차 진화(Lv.5)</b> — ⛏️ 황금 고블린 동굴 1단계(3연전 · 일반~에픽 장비) · 🐉 보스토벌 1회차(금화) 초급 드래곤 · ⚔️ 장비는 처음부터 오픈!</li>' +
+    '<li><b>2차 진화(Lv.10)</b> — 🔮 토템 해금 · ⛏️ 토템발굴 4×4 · 🎰 가챠(무료 3회) · ⛏️ 황금 고블린 동굴 2단계(4연전 · 희귀~전설)</li>' +
     '<li><b>3차 진화(Lv.15)</b> — 🐉 보스토벌 2회차(금화) 중급 드래곤 · ⛏️ 토템발굴 6×6 · ⛏️ 황금 고블린 동굴 3단계(4연전 · 에픽~전설)</li>' +
     '<li>챕터 보스를 잡으면 <b>보물상자 3택1</b> 보상이 열려요! 장비는 <b>스테이지 랜덤 드랍(Lv.1부터)</b>으로도 얻어요. 장비 던전·보스토벌·토템발굴은 <b>패배하거나 포기해도 기회가 그대로</b> 남아요.</li>' +
     '</ul>' +
