@@ -7341,6 +7341,57 @@ var SFX_POOL_N = { tap: 3, hit: 3, crit: 3, hurt: 2, enemy: 2, skill: 2, click: 
 var SFX_MIN_GAP_MS = { tap: 170, hit: 170, crit: 170, hurt: 55, enemy: 60, skill: 55, click: 30, mpfail: 50, equip: 50, crack: 70 };
 var sfxPool = {}, sfxLast = {}, sfxLog = [];
 var weba = null, webSfxQueue = [];   /* WebAudio state: AudioContext + decoded AudioBuffers */
+/* v7.17 — 사용자 요청: 매너모드(무음 스위치)일 때는 BGM·효과음 모두 조용히. iOS 16.4+ WebAudio 의
+   navigator.audioSession.type = 'ambient' 가 <audio> 폴백과 똑같이 벨소리/무음 스위치를 따르게 한다
+   (무음이면 BGM·타격음 모두 꺼지고, 무음을 풀면 둘 다 다시 들린다). 구형 브라우저에는
+   navigator.audioSession 이 없으므로 가드된 대입은 no-op. */
+function ensureAmbientAudioSession() {
+  try { if (typeof navigator !== 'undefined' && navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
+}
+/* v7.17 — direct RIFF/WAVE 16-bit PCM → AudioBuffer (no decodeAudioData).
+   Every SFX_DATA entry is a non-standard 16 kHz mono 16-bit PCM WAV; iOS Safari/WebKit's
+   decodeAudioData() can reject such a file or never call back at all, which left weba.bufs empty and
+   every hit silently swallowed. Parsing the fmt/data chunks and copying -32768..32767 → -1..1 into
+   ctx.createBuffer() is synchronous (0 ms) and needs no decoder. Returns null for anything that is
+   not 16-bit PCM WAV, so the caller can still fall back to decodeAudioData. */
+function wavPcm16ToBuffer(bytes, ctx) {
+  if (!bytes || bytes.length < 44 || !ctx || typeof ctx.createBuffer !== 'function') return null;
+  if (!(bytes[0] === 82 && bytes[1] === 73 && bytes[2] === 70 && bytes[3] === 70)) return null;          /* RIFF */
+  if (!(bytes[8] === 87 && bytes[9] === 65 && bytes[10] === 86 && bytes[11] === 69)) return null;        /* WAVE */
+  var pos = 12, ch = 0, sr = 0, bps = 0, dataOff = -1, dataLen = 0;
+  while (pos + 8 <= bytes.length) {
+    var b0 = bytes[pos], b1 = bytes[pos + 1], b2 = bytes[pos + 2], b3 = bytes[pos + 3];
+    var sz = (bytes[pos + 4] | (bytes[pos + 5] << 8) | (bytes[pos + 6] << 16) | (bytes[pos + 7] << 24)) >>> 0;
+    var body = pos + 8;
+    if (b0 === 102 && b1 === 109 && b2 === 116 && b3 === 32 && sz >= 16 && body + 16 <= bytes.length) {  /* 'fmt ' */
+      var fmtTag = bytes[body] | (bytes[body + 1] << 8);
+      if (fmtTag !== 1) return null;   /* not uncompressed PCM (e.g. WAVE_FORMAT_EXTENSIBLE / float) → async decoder */
+      ch = bytes[body + 2] | (bytes[body + 3] << 8);
+      sr = (bytes[body + 4] | (bytes[body + 5] << 8) | (bytes[body + 6] << 16) | (bytes[body + 7] << 24)) >>> 0;
+      bps = bytes[body + 14] | (bytes[body + 15] << 8);
+    } else if (b0 === 100 && b1 === 97 && b2 === 116 && b3 === 97) {                                     /* 'data' */
+      dataOff = body;
+      dataLen = Math.min(sz, bytes.length - body);
+    }
+    pos = body + sz + (sz & 1);
+  }
+  if (!ch || ch > 32 || !sr || bps !== 16 || dataOff < 0 || dataLen < 2) return null;
+  var frameBytes = ch * 2, frames = Math.floor(dataLen / frameBytes);
+  if (frames < 1) return null;
+  try {
+    var buf = ctx.createBuffer(ch, frames, sr);
+    for (var c = 0; c < ch; c++) {
+      var out = buf.getChannelData(c), off = dataOff + c * 2;
+      for (var f = 0; f < frames; f++) {
+        var s = bytes[off] | (bytes[off + 1] << 8);
+        if (s >= 32768) s -= 65536;
+        out[f] = s / 32768;
+        off += frameBytes;
+      }
+    }
+    return buf;
+  } catch (e) { return null; }
+}
 function sfxLogPlay(kind, now) {
   sfxPlayed++;
   sfxLog.push(kind + '@' + Math.round(now));
@@ -7349,6 +7400,7 @@ function sfxLogPlay(kind, now) {
 function webAudioInit() {
   if (!hasWebAudio) return null;
   if (weba) return weba;
+  ensureAmbientAudioSession();   /* v7.17 — iPhone silent (manner) mode silences WebAudio BGM + SFX too */
   try {
     var AC = G.AudioContext || G.webkitAudioContext;
     var ctx = new AC();
@@ -7368,34 +7420,62 @@ function webAudioInit() {
   return weba;
 }
 function webAudioDecodePump() {
-  if (!weba || !webSfxQueue.length) return;
+  if (!weba) return;
+  /* v7.17 — the 20 SFX_DATA WAVs are 16-bit PCM: wavPcm16ToBuffer() loads each one synchronously,
+     so all of them land in weba.bufs (20/20) during this very loop. Only a file that needs the
+     async decodeAudioData fallback is counted against the 4-at-a-time budget. */
   var n = 0;
-  while (webSfxQueue.length && n < 4) { webAudioDecode(webSfxQueue.shift()); n++; }
+  while (webSfxQueue.length && n < 4) {
+    var kind = webSfxQueue.shift();
+    webAudioDecode(kind);
+    if (weba.bufs[kind] || weba.failed[kind]) continue;
+    n++;
+  }
   if (webSfxQueue.length) setTimeout(webAudioDecodePump, 0);
+}
+/* v7.15 — a hit that arrived while its buffer was still decoding plays the instant it lands */
+function webAudioQueueDecoded(kind, buf) {
+  var w = weba;
+  if (!w) return;
+  var q = (w.decodeWait && w.decodeWait[kind]) || 0;
+  if (q > 0) {
+    w.decodeWait[kind] = 0;
+    if (w.ctx && w.ctx.state === 'running') { webAudioStart(kind, buf); webSfxPendingPlays++; }
+    else { if (!w.pending) w.pending = []; w.pending.push(kind); webAudioKick(); }
+  }
 }
 function webAudioDecode(kind) {
   var w = weba;
   if (!w || w.bufs[kind] || w.loading[kind] || w.failed[kind]) return;
   var uri = (typeof SFX_DATA !== 'undefined' && SFX_DATA) ? SFX_DATA[kind] : '';
   if (!uri || uri.indexOf('data:') !== 0) { w.failed[kind] = 1; return; }
+  var comma = uri.indexOf(',');
+  if (comma < 0) { w.failed[kind] = 1; return; }
+  var bytes;
+  try {
+    var bin = atob(uri.slice(comma + 1)), len = bin.length;
+    bytes = new Uint8Array(len);
+    for (var b = 0; b < len; b++) bytes[b] = bin.charCodeAt(b);
+  } catch (e) { w.failed[kind] = 1; return; }
+  /* v7.17 — RIFF/WAVE 16-bit PCM → AudioBuffer directly, synchronously: decodeAudioData() is never
+     called for our WAVs (iOS Safari/WebKit could reject 16 kHz mono or never invoke the callback). */
+  var direct = null;
+  try { direct = wavPcm16ToBuffer(bytes, w.ctx); } catch (eD) { direct = null; }
+  if (direct) {
+    w.bufs[kind] = direct;
+    webAudioQueueDecoded(kind, direct);
+    return;
+  }
+  /* not a 16-bit PCM WAV (or the direct copy failed) → async decodeAudioData fallback; on failure
+     w.failed[kind] = 1 so playSfxEl() falls straight through to the <audio> pool */
   w.loading[kind] = 1;
   var settled = false;
   function done(buf) {
     if (settled) return; settled = true; w.loading[kind] = 0;
-    if (buf) {
-      w.bufs[kind] = buf;
-      /* v7.15 — a hit that arrived while this buffer was still decoding plays the instant it lands */
-      var q = (w.decodeWait && w.decodeWait[kind]) || 0;
-      if (q > 0) {
-        w.decodeWait[kind] = 0;
-        if (w.ctx && w.ctx.state === 'running') { webAudioStart(kind, buf); webSfxPendingPlays++; }
-        else { if (!w.pending) w.pending = []; w.pending.push(kind); webAudioKick(); }
-      }
-    } else w.failed[kind] = 1;
+    if (buf) { w.bufs[kind] = buf; webAudioQueueDecoded(kind, buf); }
+    else w.failed[kind] = 1;
   }
   try {
-    var i = uri.indexOf(','), bin = atob(uri.slice(i + 1)), len = bin.length, bytes = new Uint8Array(len);
-    for (var b = 0; b < len; b++) bytes[b] = bin.charCodeAt(b);
     var p = w.ctx.decodeAudioData(bytes.buffer, function (buf) { done(buf); }, function () { done(null); });
     if (p && typeof p.catch === 'function') p.catch(function () { done(null); });
   } catch (e) { done(null); }
@@ -7461,12 +7541,18 @@ function webAudioPlay(kind) {
   var buf = w.bufs[kind];
   if (!buf) {
     if (w.failed[kind]) return false;   /* decode failed → caller falls back to <audio> */
-    /* v7.15 — still decoding (the first moments after unlock): remember the hit and play it the instant
-       the buffer lands instead of silently dropping it. */
-    if (!w.decodeWait) w.decodeWait = {};
-    w.decodeWait[kind] = Math.min(4, (w.decodeWait[kind] || 0) + 1);
+    /* v7.17 — WAV 16-bit PCM loads synchronously, so a first hit decodes and plays in this same call
+       (0 ms, no decodeAudioData wait). */
     webAudioDecode(kind);
-    return true;
+    buf = w.bufs[kind];
+    if (!buf) {
+      if (w.failed[kind]) return false;   /* direct load + async fallback both failed → <audio> pool */
+      /* v7.15 — still decoding asynchronously (non-WAV data URI): remember the hit and play it the
+         instant the buffer lands instead of silently dropping it. */
+      if (!w.decodeWait) w.decodeWait = {};
+      w.decodeWait[kind] = Math.min(4, (w.decodeWait[kind] || 0) + 1);
+      return true;
+    }
   }
   var now = audioNow();
   var gap = WEB_SFX_MIN_GAP_MS[kind] || 0;
@@ -7487,11 +7573,26 @@ function webAudioPlay(kind) {
 }
 /* v7.13 — audioUnlocked 이후에도 백그라운드에서 돌아온 순간(visibilitychange · focus · pageshow)과
    첫 pointerdown 마다 WebAudio 가 suspended 로 남아 있지 않도록 resume() 을 보장한다. */
+/* v7.17 — safety net: if a WAV ever failed to load into WebAudio (weba.failed[kind]), playSfxEl()
+   falls back to the <audio> pool, whose elements iOS only lets start outside a gesture once they
+   were first played inside one. Warm those few failed pools on the next tap gesture. No-op in the
+   normal path (failed stays empty). */
+function warmFailedSfxEls() {
+  if (!weba || !weba.failed) return;
+  for (var kind in weba.failed) {
+    if (!weba.failed[kind]) continue;
+    var pool = sfxPoolFor(kind);
+    if (!pool) continue;
+    var a = pool.els[0];
+    if (a && !a.__srWarm) { a.__srWarm = 1; warmAudioEl(a, false); }
+  }
+}
 (function bindWebAudioResume() {
   if (typeof document === 'undefined' || !document.addEventListener) return;
   function kick() {
     if (!hasWebAudio || !audioUnlocked || !SETTINGS.sound || !weba || !weba.ctx) return;
     if (weba.ctx.state !== 'running') webAudioKick();
+    warmFailedSfxEls();
   }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') kick(); });
   document.addEventListener('pointerdown', kick, true);
@@ -7955,6 +8056,7 @@ function warmAudioEl(a, keep) {
 function unlockAudio() {
   if (audioUnlocked || !AUDIO_OK) return;
   audioUnlocked = true;
+  ensureAmbientAudioSession();   /* v7.17 — the iOS audio session follows the silent switch from the first gesture */
   bgm.autoplayBlocked = false;
   ensureBgmEls();
   var k, i, els;
@@ -17473,8 +17575,14 @@ function renderMenuSheet() {
   h += '<div class="menu-row"><div><div class="mr-main">소리</div><div class="mr-sub">' + (SETTINGS.sound ? '켜짐 · 효과음과 배경음악' : '꺼짐 · 모든 소리 정지') + '</div></div><button class="switch' + (SETTINGS.sound ? ' on' : '') + '" data-act="sound" aria-label="소리 켜기/끄기"></button></div>';
   var combatOnM = isCombatSfxOn();
   /* v7.13 — WebAudio 환경에서 sound:true 인데 combatSfx:false 로 저장돼 있어도 왜 타격음이 안 나는지
-     한눈에 알 수 있게 상태 설명을 명확히 바꿔 쓴다. (iPhone <audio> 기본 문구는 그대로 유지) */
-  var combatSubM = combatOnM ? '켜짐 · 타격/피격음 재생'
+     한눈에 알 수 있게 상태 설명을 명확히 바꿔 쓴다. (iPhone <audio> 기본 문구는 그대로 유지)
+     v7.17 — 켜짐 상태에서는 지금 오디오 엔진이 실제로 준비한 SFX 버퍼 수(엔진 준비 N/총)를 함께 보여 준다.
+     (WebAudio 경로: '켜짐 · 타격/피격음 재생 (엔진 준비 20/20)', <audio> 폴백: '켜짐 · 타격/피격음 재생') */
+  var engReadyM = 0, engTotalM = 0;
+  if (hasWebAudio && weba && typeof SFX_DATA !== 'undefined' && SFX_DATA) {
+    for (var ek in SFX_DATA) if (Object.prototype.hasOwnProperty.call(SFX_DATA, ek)) { engTotalM++; if (weba.bufs && weba.bufs[ek]) engReadyM++; }
+  }
+  var combatSubM = combatOnM ? ('켜짐 · 타격/피격음 재생' + (hasWebAudio && weba ? ' (엔진 준비 ' + engReadyM + '/' + engTotalM + ')' : ''))
     : (!SETTINGS.sound ? '꺼짐 · 소리가 꺼져 있어요 (위 소리부터 켜기)'
     : (hasWebAudio ? '꺼짐 · 이 기기에서도 타격/피격음이 안 나요 — 눌러서 켜기 (BGM/연출음 유지)' : '꺼짐 · 부드러운 프레임 (BGM/연출음 유지)'));
   h += '<div class="menu-row"><div><div class="mr-main">전투 효과음</div><div class="mr-sub">' + combatSubM + '</div></div><button class="switch' + (combatOnM ? ' on' : '') + '" data-act="combatSfx" role="switch" aria-checked="' + (combatOnM ? 'true' : 'false') + '" aria-label="전투 효과음 켜기/끄기"></button></div>';
@@ -17497,8 +17605,23 @@ function onMenuAction(ev) {
     if (SETTINGS.sound) { if (hasWebAudio && audioUnlocked && weba) webAudioKick(); sfx('click'); }
     renderMenuSheet();
   } else if (act === 'combatSfx') {
-    if (setCombatSfx(!isCombatSfxOn())) warmCombatSfx();
-    sfx('click'); renderMenuSheet();
+    var combatOnNow = setCombatSfx(!isCombatSfxOn());
+    if (combatOnNow) warmCombatSfx();
+    if (combatOnNow && hasWebAudio && weba) {
+      /* v7.17 — 켤 때 WebAudio SFX 엔진을 확실히 깨운다: 컨텍스트 resume + 아직 버퍼가 없는
+         전투 효과음은 즉시 동기 로드 + throttle 을 비우고 tap 확인음을 한 번 울려서 바로 들리게. */
+      webAudioKick();
+      for (var ck in COMBAT_SFX) {
+        if (!Object.prototype.hasOwnProperty.call(COMBAT_SFX, ck)) continue;
+        if (weba.bufs[ck] || weba.failed[ck]) continue;
+        webAudioDecode(ck);
+      }
+      webSfxLast.tap = undefined; sfxLast.tap = undefined;
+      sfx('tap');
+    } else {
+      sfx('click');
+    }
+    renderMenuSheet();
   } else if (act === 'reset') {
     if (!menuResetArmed) { menuResetArmed = true; renderMenuSheet(); sfx('click'); }
     else doResetRun();
@@ -19207,6 +19330,8 @@ G.__SR_UI__ = {
       track: bgmTrackFor(), vol: BGM_VOL, bgm: b, sfxPools: pools, sfxPoolCount: n, sfxPlayed: sfxPlayed, sfxLog: sfxLog.slice(),
       hasWebAudio: !!hasWebAudio, webAudio: !!(weba && weba.ctx), webBufs: weba ? Object.keys(weba.bufs).length : 0,
       webDecodeLeft: webSfxQueue.length, webState: (weba && weba.ctx) ? weba.ctx.state : '',
+      webFailed: (weba && weba.failed) ? Object.keys(weba.failed).filter(function (q) { return !!weba.failed[q]; }) : [],
+      webLoading: (weba && weba.loading) ? Object.keys(weba.loading).filter(function (q) { return !!weba.loading[q]; }) : [],
       webThrottled: webSfxThrottled, webPending: weba && weba.pending ? weba.pending.length : 0, webPendingPlays: webSfxPendingPlays,
       webDecodeWait: weba && weba.decodeWait ? Object.keys(weba.decodeWait).filter(function (q) { return weba.decodeWait[q] > 0; }) : [],
       warmed: Object.keys(bgm.warmed), warmHeavyLeft: bgm.warmHeavy.slice(), urgent: bgm.urgentWarm,
@@ -19223,6 +19348,12 @@ G.__SR_UI__ = {
   bgmTestResetTry: function () { bgm.lastTry = audioNow(); },
   bgmTestClearTry: function () { bgm.lastTry = audioNow() - BGM_RETRY_MS; },
   sfxTestForget: function (kind) { if (weba && weba.bufs && weba.bufs[kind]) { delete weba.bufs[kind]; return true; } return false; },
+  sfxTestSet: function (kind, uri) { if (typeof SFX_DATA !== 'undefined' && SFX_DATA) { SFX_DATA[kind] = uri; return true; } return false; },
+  /* v7.17 — test hook: sample facts about a directly-loaded WebAudio SFX buffer (sr / frames / peak) */
+  webBufInfo: function (kind) { var b = (weba && weba.bufs) ? weba.bufs[kind] : null; if (!b) return null; var d = b.getChannelData(0), pk = 0;
+    for (var i = 0; i < d.length; i++) { var a = d[i] < 0 ? -d[i] : d[i]; if (a > pk) pk = a; }
+    return { sr: b.sampleRate, frames: b.length, dur: +b.duration.toFixed(4), ch: b.numberOfChannels, peak: +pk.toFixed(4) }; },
+  audioSessionType: function () { try { return (typeof navigator !== 'undefined' && navigator.audioSession) ? navigator.audioSession.type : null; } catch (e) { return null; } },
   updateBgm: updateBgm, unlockAudio: unlockAudio, bgmTrackFor: bgmTrackFor, playSfx: playSfxEl,
   /* v7.13 — 테스트용 WebAudio 일시정지/재개 훅 */ suspendWebAudio: function () { if (weba && weba.ctx && weba.ctx.suspend) return weba.ctx.suspend(); return null; },
   resumeWebAudio: function () { return webAudioKick(); },
