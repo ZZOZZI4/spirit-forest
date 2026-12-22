@@ -3524,8 +3524,8 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
     </div>
     <nav class="bottom-nav">
       <button id="btnStatus" class="nav-btn"><span id="icoStatus"></span>스테이터스</button>
-      <button id="btnTotems" class="nav-btn"><span id="icoTotem"></span>장비<span id="bagCount" class="count">0</span></button>
-      <button id="btnChallenge" class="nav-btn"><span id="icoChallenge"></span>도전</button>
+      <button id="btnTotems" class="nav-btn"><span id="icoTotem"></span>가방<span id="bagCount" class="count">0</span></button>
+      <button id="btnChallenge" class="nav-btn"><span id="icoChallenge"></span>파밍</button>
       <button id="btnShop" class="nav-btn"><span id="icoShop"></span>상점</button>
       <button id="btnInfo" class="nav-btn"><span id="icoInfo"></span>도감</button>
     </nav>
@@ -3817,11 +3817,11 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
   </div>
 </div>
 
-<!-- ============================== CHALLENGE SHEET (도전) ============== -->
+<!-- ============================== CHALLENGE SHEET (파밍) ============== -->
 <div id="challengeSheet" class="sheet" hidden>
   <div class="sheet-backdrop" data-close="challengeSheet"></div>
   <div class="sheet-panel">
-    <div class="sheet-head"><h2 id="challengeHead">도전</h2><button class="sheet-close" data-close="challengeSheet" aria-label="닫기"></button></div>
+    <div class="sheet-head"><h2 id="challengeHead">파밍</h2><button class="sheet-close" data-close="challengeSheet" aria-label="닫기"></button></div>
     <div id="challengeBody" class="sheet-body"></div>
   </div>
 </div>
@@ -7404,6 +7404,11 @@ var weba = null, webSfxQueue = [];   /* WebAudio state: AudioContext + decoded A
 function ensureAmbientAudioSession() {
   try { if (typeof navigator !== 'undefined' && navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
 }
+/* v7.24 — 첫 화면(타이틀) 무음 모드 BGM 누수 수정: 스크립트가 로드되는 즉시(첫 프레임의 <audio> 재생 시도보다 먼저)
+   navigator.audioSession.type = 'ambient' 를 걸어 둔다. v7.17 에서는 unlockAudio()(첫 터치) · webAudioInit() 안에서만
+   불렸기 때문에, 타이틀 화면에서 iOS 기본 세션(무음 스위치 무시)으로 bgm_forest.mp3 가 먼저 들리다가 진입 터치에서야
+   'ambient' 가 걸려 조용해지는 버그가 있었다(사용자 제보: "첫 화면에서 비쥐엠만 들리고 들어가면 아무소리 안나"). */
+ensureAmbientAudioSession();
 /* v7.17 — direct RIFF/WAVE 16-bit PCM → AudioBuffer (no decodeAudioData).
    Every SFX_DATA entry is a non-standard 16 kHz mono 16-bit PCM WAV; iOS Safari/WebKit's
    decodeAudioData() can reject such a file or never call back at all, which left weba.bufs empty and
@@ -7646,6 +7651,7 @@ function warmFailedSfxEls() {
 (function bindWebAudioResume() {
   if (typeof document === 'undefined' || !document.addEventListener) return;
   function kick() {
+    ensureAmbientAudioSession();   /* v7.24 — 복귀(visibilitychange · focus · pageshow · pointerdown) 때마다 'ambient'(무음 스위치 존중) 유지 */
     if (!hasWebAudio || !audioUnlocked || !SETTINGS.sound || !weba || !weba.ctx) return;
     if (weba.ctx.state !== 'running') webAudioKick();
     warmFailedSfxEls();
@@ -7955,7 +7961,7 @@ function bgmEl(name) {
     return a;
   } catch (e) { return null; }
 }
-function ensureBgmEls() { if (bgm.ready) return; bgm.ready = true; for (var k in BGM_TRACKS) bgmEl(k); }
+function ensureBgmEls() { if (bgm.ready) return; bgm.ready = true; ensureAmbientAudioSession(); for (var k in BGM_TRACKS) bgmEl(k); }   /* v7.24 — BGM 엘리먼트를 만드는 순간에도 'ambient' 확인 */
 function bgmVisible(id) { var x = el && el[id]; return !!(x && !x.hidden); }
 /* Which track belongs to the current moment?
    title / birth                                                          → forest
@@ -8028,10 +8034,12 @@ function bgmSetElVol(k, a, v) {
 }
 function bgmTryPlayEl(k, a) {
   if (!a || a.__bgmInFlight) return;                      /* a play() promise is still settling → no second play() */
+  if (!audioUnlocked) { bgm.autoplayBlocked = true; return; }   /* v7.24 — 첫 터치 전(타이틀)에는 <audio>.play() 시도 자체를 하지 않는다: 기본 오디오 세션으로 BGM 이 무음 스위치를 뚫고 새는 것을 막는다 */
   if (a.readyState < 2 && a.networkState === 2) return;   /* already loading/buffering → wait for canplay (resets lastTry) */
   var now = audioNow();
   if (now - bgm.lastTry < BGM_RETRY_MS) return;           /* v7.15 — 2500ms between play() attempts (was 350ms) */
   bgm.lastTry = now;
+  ensureAmbientAudioSession();   /* v7.24 — a.play() 직전 항상 'ambient' */
   if (Math.max(a.volume || 0, bgm.vol[k] || 0) > 0.2) { bgm.vol[k] = 0; try { a.volume = 0; } catch (e0) {} }   /* 멈춰 있던 곡은 페이드 인으로 재개 */
   var ap = null;
   try { ap = a.play(); } catch (e5) { if (!audioUnlocked) bgm.autoplayBlocked = true; return; }
@@ -8092,6 +8100,7 @@ function updateBgm(dt) {
    iOS only lets an <audio> element start later from a timer / rAF if it was first played in a gesture. */
 function warmAudioEl(a, keep) {
   if (!a) return;
+  ensureAmbientAudioSession();   /* v7.24 — <audio>.play() 직전 항상 'ambient' */
   try {
     var vol = a.volume;
     var nm = null; try { nm = a.getAttribute && a.getAttribute('data-bgm'); } catch (eN) {}
@@ -16260,7 +16269,7 @@ var GACHA_META = {
 function renderChallengeSheet() {
   if (!S) return;
   var h = '';
-  var head = '도전';
+  var head = '파밍';   /* v7.24 — 하단 탭 「도전」 → 「파밍」 (표시 텍스트만 변경 · id/chalView 키는 그대로) */
   if (chalHelp === 'odds') { h = renderGachaOdds(); head = '가챠 확률표'; }
   else if (chalHelp) { h = renderChallengeHelp(chalHelp); head = CHALLENGE_HELP[chalHelp].title; }
   else {
@@ -16269,7 +16278,7 @@ function renderChallengeSheet() {
     else if (chalView === 'boss') h = renderChallengeBoss();
     else if (chalView === 'excav') h = renderChallengeExcav();
     else h = renderChallengeGacha();
-    head = chalView === 'menu' ? '도전' : (chalView === 'dung' ? '황금 고블린 동굴' : chalView === 'boss' ? '보스 토벌' : chalView === 'excav' ? '토템발굴' : '가챠');
+    head = chalView === 'menu' ? '파밍' : (chalView === 'dung' ? '황금 고블린 동굴' : chalView === 'boss' ? '보스 토벌' : chalView === 'excav' ? '토템발굴' : '가챠');
   }
   el.challengeBody.innerHTML = h;
   el.challengeHead.textContent = head;
@@ -16392,7 +16401,7 @@ function renderDungeonResult(dr) {
 }
 /* v5.8 — ⛏️ 장비 던전 로비: 황금 고블린 동굴 배너 + 1·2·3단계 스테이지 카드 (고블린 라인업 · 보스 썸네일) */
 function renderChallengeDung() {
-  var h = '<div class="chal-tools"><button class="chal-back" data-cact="back">← 도전 목록</button><button class="chal-tool" data-cact="help:dung">? 도움말</button></div>';
+  var h = '<div class="chal-tools"><button class="chal-back" data-cact="back">← 파밍 목록</button><button class="chal-tool" data-cact="help:dung">? 도움말</button></div>';
   if (dungLast && dungLast.win) return h + renderDungeonResult(dungLast);
   h += '<div class="dungeon-hero"><img data-bg="bg_goblin_cave" alt="황금 고블린 동굴" draggable="false"><div class="dh-shade"></div>' +
     '<div class="dh-title"><span class="dh-kicker">장비 드랍 던전</span><b>황금 고블린 동굴</b></div></div>';
@@ -16428,7 +16437,7 @@ function renderChallengeDung() {
 }
 /* v5.8 — 🐉 보스 토벌 로비: 1·2단계 드래곤 아레나 카드 (아레나 배경 + 드래곤 미리보기 · 권장 전투력 · 보상) */
 function renderChallengeBoss() {
-  var h = '<div class="chal-tools"><button class="chal-back" data-cact="back">← 도전 목록</button><button class="chal-tool" data-cact="help:boss">? 도움말</button></div>';
+  var h = '<div class="chal-tools"><button class="chal-back" data-cact="back">← 파밍 목록</button><button class="chal-tool" data-cact="help:boss">? 도움말</button></div>';
   h += '<div class="note-line"><b>보스 토벌</b>은 <b>자동 공격 불가</b>! 빛나는 <b>약점</b>을 직접 터치해 ' + BOSS_HUNT[0].weakNeed + '번 맞히면 균열이 열려 피해가 커져요.<br><b>패배하거나 포기해도 기회는 소모되지 않아요</b> — 승리해야 기회 1회를 사용하고 <b>금화만</b> 받아요. (장비는 🗡️ 장비 던전에서!)</div>';
   h += '<div class="hunt-lobby-list">';
   for (var i = 0; i < BOSS_HUNT.length; i++) {
@@ -16459,7 +16468,7 @@ function renderChallengeBoss() {
   return h;
 }
 function renderChallengeExcav() {
-  var h = '<div class="chal-tools"><button class="chal-back" data-cact="back">← 도전 목록</button><button class="chal-tool" data-cact="help:excav">? 도움말</button></div>';
+  var h = '<div class="chal-tools"><button class="chal-back" data-cact="back">← 파밍 목록</button><button class="chal-tool" data-cact="help:excav">? 도움말</button></div>';
   var ex = S.excav;
   var exShow = ex && S.tier >= EXCAV_CFG[ex.slot].tier && (ex.over ? !!ex.found : !(S.excavClears && S.excavClears[ex.slot]));
   if (exShow) {
@@ -16518,7 +16527,7 @@ function renderExcavBoard(ex) {
   }
   h += '</div>';
   h += '<div class="note-line">' + c.size + '×' + c.size + ' 조각 · ' + c.par + '회 이내로 완성하면 더 높은 등급 확률 UP (확률은 비공개). 완성하면 이 진화 단계의 발굴 기회를 1회 사용해요.</div>';
-  h += '<button class="mode-btn soft" data-cact="back">← 도전 목록 (진행 상황 저장됨)</button>';
+  h += '<button class="mode-btn soft" data-cact="back">← 파밍 목록 (진행 상황 저장됨)</button>';
   return h;
 }
 function renderExcavResult(ex) {
@@ -16586,7 +16595,7 @@ function renderGachaResult(res) {
     '<div class="gr-sub">' + meta.sub + '</div></div>';
 }
 function renderChallengeGacha() {
-  var h = '<div class="chal-tools"><button class="chal-back" data-cact="back">← 도전 목록</button>' +
+  var h = '<div class="chal-tools"><button class="chal-back" data-cact="back">← 파밍 목록</button>' +
     '<span class="chal-tools-r"><button class="chal-tool odds" data-cact="odds">🎲 확률표</button><button class="chal-tool" data-cact="help:gacha">? 도움말</button></span></div>';
   if (S.tier < 2) {
     h += '<div class="mode-card locked"><div class="mode-head"><span class="mode-name">가챠</span><span class="mode-tag">2차 진화 해금</span></div><div class="mode-desc">2차 진화(Lv.10)를 달성하면 가챠가 열리고 <b>무료 뽑기 3회</b>가 주어져요!</div></div>';
@@ -18841,7 +18850,7 @@ function revivePlayer() {
   saveState();
   updateHud();
   startNode(S.node);
-  showSpiritSpeech(spiritLine('revive', S.element), 5.6);
+  showSpiritSpeech(REVIVE_SPIRIT_LINE, 5.6);   /* v7.24 — 부활 직후 대사 (사용자 요청): 장비 파밍·조합 격려 */
   B.spirit.happy = 1;
 }
 
@@ -19018,6 +19027,10 @@ function showSpiritSpeech(text, secs) {
   speech.text = text; speech.t = secs || 5.6; speech.hold = false; speech.kind = 'story'; speech.tipIdx = -1; speechCache = '';
   updateSpeech(0);
 }
+/* v7.24 — 정령이 쓰러졌다 살아났을 때(revivePlayer) 대화창에 뜨는 격려 대사.
+   사용자 요청 원문: "장비를 획득하고 조합해서 더 강해져보자 같은 대사를 하게하자" →
+   v7.22 규칙대로 대기 화면(ready)에서 kind='story' 로 먼저 뜨고, 말풍선을 터치하면 랜덤 꿀팁 16종으로 전환된다. */
+var REVIVE_SPIRIT_LINE = '장비를 획득하고 조합해서 더 강해져 보자!';
 function updateSpeech(dt) {
   if (!el.speechBar) return;
   /* v7.16 — IMG_0288: 보상·선택 오버레이(paused) 동안과 클리어 직후 hold 동안에는 말풍선 타이머가 줄지 않는다 */
@@ -19307,6 +19320,8 @@ function bindEvents() {
       if (S && S.started) saveState();
       pauseAllBgm();
       if (typeof bgmWebPauseAll === 'function') bgmWebPauseAll();   /* v7.15 — WebAudio BGM 도 위치를 기억한 채 멈춘다 */
+    } else {
+      ensureAmbientAudioSession();   /* v7.24 — 백그라운드에서 복귀할 때도 'ambient'(무음 스위치 존중) 유지 */
     }
     /* visible again: the rAF loop's updateBgm() resumes the wanted track from where it stopped */
   });
@@ -19553,7 +19568,7 @@ G.__SR_UI__ = {
     }
     var pools = {}, n = 0;
     for (k in sfxPool) { pools[k] = sfxPool[k].els.length; n += sfxPool[k].els.length; }
-    return { ok: !!AUDIO_OK, unlocked: !!audioUnlocked, sound: !!SETTINGS.sound, combatSfx: isCombatSfxOn(), combatSfxSetting: SETTINGS.combatSfx === null || SETTINGS.combatSfx === undefined ? null : !!SETTINGS.combatSfx, want: bgm.want, cur: bgm.cur, muted: !!bgm.muted,
+    return { ok: !!AUDIO_OK, unlocked: !!audioUnlocked, sound: !!SETTINGS.sound, combatSfx: isCombatSfxOn(), combatSfxSetting: SETTINGS.combatSfx === null || SETTINGS.combatSfx === undefined ? null : !!SETTINGS.combatSfx, want: bgm.want, cur: bgm.cur, muted: !!bgm.muted, autoplayBlocked: !!bgm.autoplayBlocked,   /* v7.24 — test hook: set when the title screen's pre-gesture play() attempt was skipped */
       track: bgmTrackFor(), vol: BGM_VOL, bgm: b, sfxPools: pools, sfxPoolCount: n, sfxPlayed: sfxPlayed, sfxLog: sfxLog.slice(),
       hasWebAudio: !!hasWebAudio, webAudio: !!(weba && weba.ctx), webBufs: weba ? Object.keys(weba.bufs).length : 0,
       webDecodeLeft: webSfxQueue.length, webState: (weba && weba.ctx) ? weba.ctx.state : '',
