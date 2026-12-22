@@ -450,7 +450,7 @@ h1, h2, h3, p { margin: 0; }
 .nav-btn .count { background: var(--gold); color: #2a1c00; border-radius: 999px; padding: 1px 7px; font-size: 11.5px; font-weight: 800; min-width: 20px; text-align: center; }
 
 /* ---------------------------------------------------------------- OVERLAYS */
-.overlay { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); }
+.overlay { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); overflow-x: hidden; overscroll-behavior-x: none; touch-action: pan-y; max-width: 100%; }
 #evolveOverlay {
   background:
     radial-gradient(70% 50% at 50% 40%, var(--evoGlow, rgba(120, 140, 255, 0.35)) 0%, rgba(6, 8, 26, 0) 70%),
@@ -798,7 +798,7 @@ h1, h2, h3, p { margin: 0; }
 .sheet-close { width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; display: grid; place-items: center; color: var(--quiet); }
 .sheet-close:active { background: var(--glass); }
 .sheet-close svg { width: 22px; height: 22px; }
-.sheet-body { padding: 4px 18px calc(22px + env(safe-area-inset-bottom)); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.sheet-body { padding: 4px 18px calc(22px + env(safe-area-inset-bottom)); overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; overscroll-behavior-x: none; touch-action: pan-y; max-width: 100%; }
 
 .sec-title { font-size: 12px; font-weight: 800; color: var(--quiet); letter-spacing: 0.05em; margin: 16px 2px 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sec-title:first-child { margin-top: 4px; }
@@ -1763,7 +1763,7 @@ body {
   position: fixed; inset: 0; z-index: 68;
   display: flex; flex-direction: column; align-items: center;
   padding: calc(8px + env(safe-area-inset-top)) 18px calc(12px + env(safe-area-inset-bottom));
-  overflow: hidden;
+  overflow: hidden; overflow-x: hidden; overscroll-behavior-x: none; touch-action: pan-y; max-width: 100%;
   background:
     radial-gradient(88% 52% at 50% 36%, var(--intro-glow, rgba(255, 214, 130, 0.18)) 0%, rgba(5, 7, 24, 0) 72%),
     radial-gradient(130% 85% at 50% 0%, #17215e 0%, #0a0f30 46%, #05061a 100%);
@@ -1853,7 +1853,7 @@ body {
   color: #f7efd8; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 0 8px rgba(0, 0, 0, 0.55);
 }
 .evo-prelude-flash {
-  position: absolute; inset: 0; z-index: 8; pointer-events: none; opacity: 0;
+  position: fixed; inset: 0; z-index: 8; pointer-events: none; opacity: 0;
   background:
     radial-gradient(58% 46% at 50% 40%, #ffffff 0%, #fffbe6 38%, #ffeaa6 62%, rgba(255, 214, 110, 0) 86%),
     linear-gradient(180deg, #fffdf2 0%, #ffe8a8 55%, #ffd981 100%);
@@ -1875,7 +1875,7 @@ body {
    bg_ending_cut(빛줄기 숲 · 황금 마법진 발판 · 버섯/푸른 수정 · 황금 잎사귀 테두리) 위에
    캔버스가 실제 3차 정령을 그리고, 아래에는 지어 준 정령 이름 제목(+ 금빛 잎사귀 장식) · 부제 ·
    속성별 엔딩 대사 · 서명 · 결말 문구를 HTML 로 얹는다. 자동 진행 없음 — [여정 기록 보기] 로만 넘어간다. */
-.cut-overlay { position: fixed; inset: 0; z-index: 75; background: #04120c; overflow: hidden; display: block; }
+.cut-overlay { position: fixed; inset: 0; z-index: 75; background: #04120c; overflow: hidden; overflow-x: hidden; overscroll-behavior-x: none; touch-action: pan-y; display: block; }
 .cut-overlay[hidden] { display: none; }
 #cutCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; pointer-events: none; }
 .cut-veil {
@@ -2052,7 +2052,7 @@ body {
   position: absolute; left: 14px; right: 14px;
   bottom: calc(74px + env(safe-area-inset-bottom));
   z-index: 5; flex: none; margin: 0;
-  max-height: 36vh; overflow-y: auto; border-radius: 18px;
+  max-height: 36vh; overflow-y: auto; overflow-x: hidden; overscroll-behavior-x: none; touch-action: pan-y; border-radius: 18px;
   border: 1.5px solid #9effc4;
   background:
     radial-gradient(120% 95% at 50% 0%, rgba(130, 255, 190, 0.16) 0%, rgba(130, 255, 190, 0) 62%),
@@ -2185,7 +2185,7 @@ body {
 .chest-btn .chest-ico svg { display: block; width: 100%; height: auto; }
 /* v6.1 — luxury purple-gold chest illustration (BG_DATA.chest_closed / chest_open), same 1:1 box as the old SVG */
 .chest-btn .chest-ico .chest-img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
-.chest-glow { position: absolute; top: 0; left: 50%; width: 124%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(255, 222, 130, 0.5) 0%, rgba(255, 190, 80, 0.16) 44%, rgba(255, 190, 80, 0) 70%); pointer-events: none; animation: chestGlow 1.8s ease-in-out infinite; }
+.chest-glow { position: absolute; top: 0; left: 50%; width: 100%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(255, 222, 130, 0.5) 0%, rgba(255, 190, 80, 0.16) 44%, rgba(255, 190, 80, 0) 70%); pointer-events: none; animation: chestGlow 1.8s ease-in-out infinite; }
 .chest-btn:nth-child(2) .chest-glow { animation-delay: 0.3s; }
 .chest-btn:nth-child(3) .chest-glow { animation-delay: 0.6s; }
 @keyframes chestGlow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
@@ -3166,7 +3166,7 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
   background:
     radial-gradient(72% 46% at 50% 38%, var(--evoGlow, rgba(120, 220, 160, 0.28)) 0%, rgba(4, 14, 10, 0) 72%),
     rgba(3, 10, 7, 0.9);
-  overflow-y: auto;
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior-x: none; touch-action: pan-y; max-width: 100%;
 }
 .evo-frame {
   position: fixed; left: 9px; right: 9px;
@@ -3373,7 +3373,7 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
 #evolveOverlay .evo-btn:disabled { filter: grayscale(0.6) brightness(0.72); }
 /* 황금빛·순백 섬광 임팩트 — [진화하기]/[각성하기] 클릭 → charge 끝에 번쩍 터지며 결과 화면 등장 */
 .evo-flash {
-  position: absolute; inset: 0; z-index: 40; pointer-events: none; opacity: 0;
+  position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0;
   background:
     radial-gradient(circle at 50% 42%, #ffffff 0%, #fffbe6 22%, #ffe9a2 42%, rgba(255, 208, 96, 0.72) 62%, rgba(255, 190, 70, 0.0) 86%),
     radial-gradient(circle at 50% 42%, rgba(255, 250, 224, 0.9) 0%, rgba(255, 220, 120, 0.25) 60%, rgba(255, 200, 90, 0) 100%);
@@ -7348,7 +7348,7 @@ function webAudioInit() {
   try {
     var AC = G.AudioContext || G.webkitAudioContext;
     var ctx = new AC();
-    weba = { ctx: ctx, bufs: {}, loading: {}, failed: {}, pending: [], resumeWait: null };
+    weba = { ctx: ctx, bufs: {}, loading: {}, failed: {}, pending: [], resumeWait: null, decodeWait: {}, gain: {} };
     /* v7.13 — iOS WebAudio: resume() 이 끝나기 전에 start(0) 하면 소리가 씹힌다.
        statechange 로 running 이 되는 순간 대기열에 쌓인 소리를 재생한다. */
     try { ctx.onstatechange = function () { if (ctx.state === 'running') webAudioFlushPending(); }; } catch (e2) {}
@@ -7376,7 +7376,19 @@ function webAudioDecode(kind) {
   if (!uri || uri.indexOf('data:') !== 0) { w.failed[kind] = 1; return; }
   w.loading[kind] = 1;
   var settled = false;
-  function done(buf) { if (settled) return; settled = true; w.loading[kind] = 0; if (buf) w.bufs[kind] = buf; else w.failed[kind] = 1; }
+  function done(buf) {
+    if (settled) return; settled = true; w.loading[kind] = 0;
+    if (buf) {
+      w.bufs[kind] = buf;
+      /* v7.15 — a hit that arrived while this buffer was still decoding plays the instant it lands */
+      var q = (w.decodeWait && w.decodeWait[kind]) || 0;
+      if (q > 0) {
+        w.decodeWait[kind] = 0;
+        if (w.ctx && w.ctx.state === 'running') { webAudioStart(kind, buf); webSfxPendingPlays++; }
+        else { if (!w.pending) w.pending = []; w.pending.push(kind); webAudioKick(); }
+      }
+    } else w.failed[kind] = 1;
+  }
   try {
     var i = uri.indexOf(','), bin = atob(uri.slice(i + 1)), len = bin.length, bytes = new Uint8Array(len);
     for (var b = 0; b < len; b++) bytes[b] = bin.charCodeAt(b);
@@ -7384,10 +7396,13 @@ function webAudioDecode(kind) {
     if (p && typeof p.catch === 'function') p.catch(function () { done(null); });
   } catch (e) { done(null); }
 }
-/* v7.13 — WebAudio 최소 재생 간격(스로틀): 연타 + 자동 공격이 겹칠 때 AudioBufferSource 노드가
-   폭주해 공격 모션이 버벅이는 것을 완화한다. (<audio> 경로의 SFX_MIN_GAP_MS 와 별개)
-   tap/hit/crit 75ms · skill/enemy/hurt 55ms · 그 밖의 짧은 전투음 60ms */
-var WEB_SFX_MIN_GAP_MS = { tap: 75, hit: 75, crit: 75, skill: 55, enemy: 55, hurt: 55, kill: 60, mpfail: 60, click: 45 };
+/* v7.15 — WebAudio 최소 재생 간격(스로틀): v7.13의 75ms는 빠른 연타(TAP_CD_MIN 55ms)·자동 공격 겹침에서
+   실제 타격음을 너무 많이 버렸다. 40ms(35~45 범위)로 완화해 타격감을 우선하고, 노드 폭주 방지 최소한만 남긴다.
+   tap/hit/crit/skill/enemy/hurt 40ms · kill/mpfail/click 45ms */
+var WEB_SFX_MIN_GAP_MS = { tap: 40, hit: 40, crit: 40, skill: 40, enemy: 40, hurt: 40, kill: 45, mpfail: 45, click: 45 };
+/* v7.15 — SFX 종류별 gain 보정: tap(피크 0.37)·skill·enemy·click 등은 BGM(0.4)에 묻혔다.
+   피크가 1.0을 넘지 않도록 조용한 종류만 올려서 타격음이 BGM 위로 또렷하게 들리게 한다. */
+var WEB_SFX_GAIN = { tap: 2.2, hit: 1, crit: 1, skill: 2.1, enemy: 2.4, hurt: 1.1, kill: 1.8, mpfail: 2.4, click: 1.8, drop: 1.8, level: 1.8, equip: 2.0, clear: 1.3, evolve: 1.25, ultra: 1.05, death: 1.8, birth: 1.3, crack: 1.1, hatch: 1.7, evoCharge: 1.4 };
 var webSfxLast = {}, webSfxThrottled = 0, webSfxPendingPlays = 0;
 function webAudioStart(kind, buf) {
   var w = weba;
@@ -7395,7 +7410,14 @@ function webAudioStart(kind, buf) {
   try {
     var src = w.ctx.createBufferSource();
     src.buffer = buf;
-    src.connect(w.ctx.destination);
+    var g = w.gain ? w.gain[kind] : null;
+    if (!g) {
+      g = w.ctx.createGain();
+      g.gain.value = WEB_SFX_GAIN[kind] || 1;
+      g.connect(w.ctx.destination);
+      if (w.gain) w.gain[kind] = g;
+    }
+    src.connect(g);
     src.start(0);
     sfxLogPlay(kind, audioNow());
     return true;
@@ -7433,7 +7455,15 @@ function webAudioPlay(kind) {
   var w = weba;
   if (!w || !w.ctx) return false;
   var buf = w.bufs[kind];
-  if (!buf) { if (!w.failed[kind]) webAudioDecode(kind); return false; }   /* still decoding → caller falls back to <audio> */
+  if (!buf) {
+    if (w.failed[kind]) return false;   /* decode failed → caller falls back to <audio> */
+    /* v7.15 — still decoding (the first moments after unlock): remember the hit and play it the instant
+       the buffer lands instead of silently dropping it. */
+    if (!w.decodeWait) w.decodeWait = {};
+    w.decodeWait[kind] = Math.min(4, (w.decodeWait[kind] || 0) + 1);
+    webAudioDecode(kind);
+    return true;
+  }
   var now = audioNow();
   var gap = WEB_SFX_MIN_GAP_MS[kind] || 0;
   if (gap && webSfxLast[kind] !== undefined && (now - webSfxLast[kind]) < gap) { webSfxThrottled++; return true; }
@@ -7441,10 +7471,12 @@ function webAudioPlay(kind) {
   var ctx = w.ctx;
   if (ctx.state !== 'running') {
     /* v7.13 — iOS WebAudio 가 백그라운드/무음 스위치 뒤 suspended 일 때 resume() 전에 start(0) 하면
-       초반 타격음이 씹힌다: 이번 소리는 대기열에 쌓아 두고 resume() 이 끝난(running) 뒤에 재생한다. */
+       초반 타격음이 씹힌다: 이번 소리는 대기열에 쌓아 두고 resume() 이 끝난(running) 뒤에 재생한다.
+       v7.15 — 대기열이 차면 가장 오래된 것만 밀어내 최신 타격음을 놓치지 않는다. */
     if (!w.pending) w.pending = [];
-    if (w.pending.length < 8) w.pending.push(kind);
-    webAudioKick();
+    if (w.pending.length >= 16) w.pending.shift();
+    w.pending.push(kind);
+    if (!w.resumeWait) webAudioKick();
     return true;
   }
   return webAudioStart(kind, buf);
@@ -7491,8 +7523,8 @@ function playSfxEl(kind) {
   if (!SETTINGS.sound) return false;
   if (COMBAT_SFX[kind] && !isCombatSfxOn()) return false;   /* v4.9 — 전투 효과음 꺼짐: 타격/피격음 생략 */
   if (weba) {
-    if (webAudioPlay(kind)) return true;   /* WebAudio: free playback, no AVPlayer, no throttle */
-    if (!weba.failed[kind]) return false;  /* AudioBuffer still decoding → skip silently; never touch an <audio> element mid-combat */
+    if (webAudioPlay(kind)) return true;   /* WebAudio: free playback, no AVPlayer (decoding hits are queued, not dropped) */
+    if (!weba.failed[kind]) return false;  /* AudioBuffer still decoding → queued; never touch an <audio> element mid-combat */
   }
   var pool = sfxPoolFor(kind);
   if (!pool) return false;
@@ -7528,7 +7560,208 @@ var BGM_VOL = 0.4;          /* sits comfortably under the SFX */
 var BGM_FADE_IN = 1.1;      /* volume per second (0 → 0.4 in ~0.36s) */
 var BGM_FADE_OUT = 2.4;
 var bgm = { els: {}, want: '', cur: '', muted: false, lastTry: 0, autoplayBlocked: false, ready: false,
-  warmed: {}, urgentWarm: '', warmCheap: [], warmHeavy: [], lastWarmAt: 0 };
+  warmed: {}, urgentWarm: '', warmCheap: [], warmHeavy: [], lastWarmAt: 0, vol: {} };
+var BGM_RETRY_MS = 2500;    /* v7.15 — <audio> fallback play() retry gap (was 350ms: it hammered play() 3×/s while buffering on iPhone) */
+/* ----- v7.15 — WebAudio BGM engine (buffer-free looping) -----
+   When an AudioContext exists (iOS Safari / Chrome web link, GitHub Pages) the looping BGM plays
+   through WebAudio too: fetch / data-URI → decodeAudioData → AudioBufferSourceNode(loop=true) →
+   GainNode → destination. After the one-time decode there is no network buffering, no AVPlayer ↔
+   WebAudio clash, a sample-accurate gapless loop and real GainNode fades on iOS.
+   · the wanted track is fetched/decoded first; then the light mp3 tracks (battle, boss, forest) and
+     finally the heavy base64 cues (evo1-3, ending) — the heavy cues never decode while the opening
+     comic is up or during a live fight, so the cutscene taps stay smooth.
+   · forest + battle bytes are already prefetched from the title screen (bgmWebPrefetchTitle).
+   · if fetch/decode fails for a track (offline, file:// …) that track silently falls back to <audio>. */
+var bgmWeb = { bufs: {}, loading: {}, failed: {}, waiters: {}, pre: {}, preP: {}, st: {}, queue: [], pumping: false, pumpTimer: 0, booted: false };
+var BGM_WEB_PRELOAD_ORDER = ['battle', 'boss', 'forest', 'evo1', 'evo2', 'evo3', 'ending'];
+function bgmWebProtoOk() { return !(typeof location !== 'undefined' && location.protocol === 'file:'); }   /* fetch is blocked on file:// → keep the <audio> path */
+function bgmWebOn() { return !!(hasWebAudio && weba && weba.ctx && bgmWebProtoOk()); }
+function bgmWebOwns(k) { return bgmWebOn() && !!BGM_TRACKS[k] && !bgmWeb.failed[k]; }
+function inIntroStory() { return !!(typeof intro !== 'undefined' && intro && intro.active); }
+function bgmWebSt(k) { return bgmWeb.st[k] || (bgmWeb.st[k] = { playing: false, srcNode: null, gain: null, vol: 0, offset: 0, startedAt: 0 }); }
+function bgmWebStart(k, cb) {
+  var w = bgmWeb;
+  if (!bgmWebOn() || !BGM_TRACKS[k]) { if (cb) cb(false); return; }
+  if (w.bufs[k]) { if (cb) cb(true); return; }
+  if (w.failed[k]) { if (cb) cb(false); return; }
+  if (w.loading[k]) { if (cb) (w.waiters[k] || (w.waiters[k] = [])).push(cb); return; }
+  w.loading[k] = 1;
+  if (cb) (w.waiters[k] || (w.waiters[k] = [])).push(cb);
+  var settled = false;
+  function done(buf) {
+    if (settled) return; settled = true;
+    w.loading[k] = 0;
+    var ws = w.waiters[k] || []; w.waiters[k] = [];
+    if (buf) w.bufs[k] = buf;
+    else {
+      w.failed[k] = 1;
+      if (bgm.want === k) { bgm.lastTry = audioNow() - BGM_RETRY_MS; bgm.urgentWarm = k; }   /* <audio> takes over on the next tap / frame */
+    }
+    for (var i = 0; i < ws.length; i++) { try { ws[i](!!buf); } catch (e) {} }
+  }
+  function decode(ab) {
+    try {
+      if (!ab || !ab.byteLength) { done(null); return; }
+      var pr = weba.ctx.decodeAudioData(ab, function (b) { done(b); }, function () { done(null); });
+      if (pr && typeof pr.then === 'function') pr.then(function (b) { if (b) done(b); }, function () { done(null); });
+    } catch (e) { done(null); }
+  }
+  var src = BGM_TRACKS[k];
+  try {
+    if (src.indexOf('data:') === 0) {
+      var ci = src.indexOf(','), bin = atob(src.slice(ci + 1)), n = bin.length, bytes = new Uint8Array(n);
+      for (var b = 0; b < n; b++) bytes[b] = bin.charCodeAt(b);
+      decode(bytes.buffer);
+    } else if (w.pre[k]) {
+      var ab0 = w.pre[k]; w.pre[k] = null; decode(ab0);
+    } else if (w.preP[k]) {
+      var pp = w.preP[k]; w.preP[k] = null;
+      pp.then(function (ab) { decode(ab); }, function () { done(null); });
+    } else if (typeof fetch === 'function') {
+      fetch(src).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
+        .then(decode, function () { done(null); });
+    } else done(null);
+  } catch (e2) { done(null); }
+}
+function bgmWebPump() {
+  var w = bgmWeb;
+  if (!w || w.pumping || !bgmWebOn()) return;
+  while (w.queue.length) {
+    var k = w.queue[0];
+    if (w.bufs[k] || w.loading[k] || w.failed[k]) { w.queue.shift(); continue; }
+    /* heavy base64 cues (evo1-3, ending) are never decoded while the opening comic is up or mid-fight:
+       they wait for the next calm screen (title / birth / rest / crossroads / evolution pause) */
+    if (bgmSrcHeavy(k) && (inIntroStory() || inActiveCombat())) {
+      if (!w.pumpTimer) w.pumpTimer = setTimeout(function () { w.pumpTimer = 0; bgmWebPump(); }, 500);
+      return;
+    }
+    w.queue.shift();
+    w.pumping = true;
+    bgmWebStart(k, function () { w.pumping = false; setTimeout(bgmWebPump, 60); });
+    return;
+  }
+}
+function bgmWebNeed(k, urgent) {
+  var w = bgmWeb;
+  if (!bgmWebOn() || !BGM_TRACKS[k] || w.bufs[k] || w.loading[k] || w.failed[k]) return;
+  if (urgent) {
+    var qi = w.queue.indexOf(k); if (qi >= 0) w.queue.splice(qi, 1);
+    bgmWebStart(k, function () {});
+    return;
+  }
+  if (w.queue.indexOf(k) < 0) w.queue.push(k);
+  bgmWebPump();
+}
+function bgmWebBoot(want) {
+  var w = bgmWeb;
+  if (!bgmWebOn()) return;
+  w.booted = true;
+  pauseAllBgm();   /* the <audio> twin goes silent: WebAudio owns the tracks from now on */
+  if (want) bgmWebNeed(want, true);
+  for (var i = 0; i < BGM_WEB_PRELOAD_ORDER.length; i++) {
+    var k = BGM_WEB_PRELOAD_ORDER[i];
+    if (k !== want) bgmWebNeed(k, false);
+  }
+  bgmWebPump();
+}
+function bgmWebStartSrc(k) {
+  var w = bgmWeb, st = bgmWebSt(k), ctx = weba && weba.ctx;
+  var buf = w.bufs[k];
+  if (!ctx || !buf || st.playing) return false;
+  try {
+    if (!st.gain) { st.gain = ctx.createGain(); st.gain.gain.value = 0; st.gain.connect(ctx.destination); }
+    var src = ctx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    src.connect(st.gain);
+    var dur = buf.duration || 1;
+    var off = st.offset % dur; if (!(off >= 0 && off < dur)) off = 0;
+    try { st.gain.gain.value = st.vol; } catch (eg) {}
+    src.start(0, off);
+    st.srcNode = src; st.startedAt = ctx.currentTime; st.offset = off; st.playing = true;
+    return true;
+  } catch (e) { return false; }
+}
+function bgmWebStopSrc(k, keepOffset) {
+  var w = bgmWeb, st = w.st[k];
+  if (!st) return;
+  if (st.playing && weba && weba.ctx) {
+    var dur = (w.bufs[k] && w.bufs[k].duration) || 1;
+    st.offset = (((weba.ctx.currentTime - st.startedAt + st.offset) % dur) + dur) % dur;
+  }
+  if (st.srcNode) { try { st.srcNode.stop(0); } catch (e) {} try { st.srcNode.disconnect(); } catch (e2) {} st.srcNode = null; }
+  st.playing = false;
+  if (!keepOffset) st.offset = 0;
+  if (st.gain) { try { st.gain.gain.value = 0; } catch (e3) {} }
+}
+function bgmWebStatus(k) {
+  var st = bgmWeb.st[k] || { playing: false, vol: 0, offset: 0, startedAt: 0 };
+  var buf = bgmWeb.bufs[k];
+  var dur = (buf && buf.duration) || 0;
+  var t = 0;
+  if (st.playing && dur > 0 && weba && weba.ctx) t = (((weba.ctx.currentTime - st.startedAt + st.offset) % dur) + dur) % dur;
+  else t = st.offset || 0;
+  return { paused: !st.playing, t: +t.toFixed(2), vol: +st.vol.toFixed(2), loop: true, ready: !!buf, loading: !!bgmWeb.loading[k] };
+}
+function bgmWebMuteAll() {
+  var w = bgmWeb;
+  if (!w || !w.st) return;
+  for (var k in w.st) {
+    var st = w.st[k]; if (!st) continue;
+    if (st.playing) bgmWebStopSrc(k, true);   /* keeps st.offset: unmute resumes from the same spot */
+    st.vol = 0;
+    if (st.gain) { try { st.gain.gain.value = 0; } catch (e) {} }
+  }
+}
+/* visibilitychange(hidden): pause, keeping position + volume (the rAF updateBgm restarts it on return) */
+function bgmWebPauseAll() {
+  var w = bgmWeb;
+  if (!w || !w.st) return;
+  for (var k in w.st) { var st = w.st[k]; if (st && st.playing) bgmWebStopSrc(k, true); }
+}
+function updateWebBgmTrack(k, isWant, dt) {
+  var w = bgmWeb, st = bgmWebSt(k), ctx = weba && weba.ctx;
+  if (!ctx) return;
+  if (isWant) {
+    var a = bgm.els[k];
+    if (a && !a.paused) { try { a.pause(); } catch (e0) {} }
+    if (st.vol < BGM_VOL) st.vol = Math.min(BGM_VOL, st.vol + BGM_FADE_IN * dt);
+    if (!w.bufs[k]) { bgmWebNeed(k, true); return; }
+    if (!st.playing) {
+      if (ctx.state !== 'running') { if (!weba.resumeWait) webAudioKick(); }
+      else bgmWebStartSrc(k);
+    }
+    if (st.playing) {
+      if (st.gain && Math.abs((st.gain.gain.value || 0) - st.vol) >= 0.005) { try { st.gain.gain.value = st.vol; } catch (e1) {} }
+      bgm.cur = k;
+    }
+  } else if (st.playing || st.vol > 0) {
+    var vv = st.vol - (BGM_FADE_OUT * dt + st.vol * 0.6 * dt);
+    if (vv < 0.008) { bgmWebStopSrc(k, false); st.vol = 0; }
+    else {
+      st.vol = vv;
+      if (st.gain && Math.abs((st.gain.gain.value || 0) - vv) >= 0.005) { try { st.gain.gain.value = vv; } catch (e2) {} }
+    }
+  }
+}
+/* title-screen prefetch: start pulling the two light opening tracks (forest + battle) right away so
+   the first tap can decode from memory and the opening comic cuts 1~3 → 4 crossfade with no buffering. */
+function bgmWebPrefetchTitle() {
+  if (!hasWebAudio || typeof fetch !== 'function') return;
+  if (typeof location !== 'undefined' && location.protocol === 'file:') return;   /* fetch is blocked on file:// → <audio> fallback */
+  var list = ['forest', 'battle'];
+  for (var i = 0; i < list.length; i++) {
+    (function (k) {
+      var src = BGM_TRACKS[k];
+      if (!src || src.indexOf('data:') === 0 || bgmWeb.pre[k] || bgmWeb.preP[k] || bgmWeb.bufs[k] || bgmWeb.failed[k]) return;
+      try {
+        var pr = fetch(src, { cache: 'force-cache' })
+          .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
+          .then(function (ab) { bgmWeb.pre[k] = ab; return ab; }, function () { return null; });
+        bgmWeb.preP[k] = pr;
+      } catch (e) {}
+    })(list[i]);
+  }
+}
 function bgmSrcHeavy(name) { var s = BGM_TRACKS[name]; return typeof s === 'string' && s.indexOf('data:') === 0; }
 function bgmEl(name) {
   if (bgm.els[name]) return bgm.els[name];
@@ -7543,11 +7776,19 @@ function bgmEl(name) {
       a = new Audio();
       a.preload = 'none';
       a.src = src;
+    } else if (hasWebAudio && bgmWebProtoOk()) {
+      /* v7.15 — on the web (Safari / Chrome / GitHub Pages) WebAudio owns the mp3 tracks, so keep the
+         <audio> twin unloaded: bgmWebPrefetchTitle() pulls the forest + battle bytes once (no double download).
+         On file:// fetch is blocked, so the plain <audio preload=auto> path is kept there. */
+      a = new Audio();
+      a.preload = 'none';
+      a.src = src;
     } else {
       a = new Audio(src);
       a.preload = 'auto';
     }
     a.loop = true; a.volume = 0;
+    try { a.addEventListener('canplay', function () { a.__bgmInFlight = false; bgm.lastTry = audioNow() - BGM_RETRY_MS; }); } catch (eL) {}
     try { a.setAttribute('data-bgm', name); } catch (e0) {}
     bgm.els[name] = a;
     return a;
@@ -7614,7 +7855,32 @@ function pauseAllSfxEls() {
 /* Driven by the main rAF loop (part5 frame) with the frame dt.
    · muted (SETTINGS.sound false): pauses immediately, keeps positions, resumes on unmute
    · track changes crossfade: the old one fades out and rewinds, the new one fades in
-   · the same track is never restarted across rest / crossroads / evolution panels */
+   · the same track is never restarted across rest / crossroads / evolution panels
+   v7.15 — WebAudio-owned tracks (bgmWebOwns) run through updateWebBgmTrack; the <audio> branch keeps
+   the 2500ms play() retry gap, never re-issues play() while one is in flight or the element is still
+   buffering, and only writes a.volume when the fade actually moved it. */
+function bgmSetElVol(k, a, v) {
+  var lv = v < 0 ? 0 : (v > 1 ? 1 : v);
+  bgm.vol[k] = lv;
+  var cur = a.volume || 0;
+  if (lv === 0 || lv >= BGM_VOL || Math.abs(lv - cur) >= 0.005) { try { a.volume = lv; } catch (e1) {} }
+}
+function bgmTryPlayEl(k, a) {
+  if (!a || a.__bgmInFlight) return;                      /* a play() promise is still settling → no second play() */
+  if (a.readyState < 2 && a.networkState === 2) return;   /* already loading/buffering → wait for canplay (resets lastTry) */
+  var now = audioNow();
+  if (now - bgm.lastTry < BGM_RETRY_MS) return;           /* v7.15 — 2500ms between play() attempts (was 350ms) */
+  bgm.lastTry = now;
+  if (Math.max(a.volume || 0, bgm.vol[k] || 0) > 0.2) { bgm.vol[k] = 0; try { a.volume = 0; } catch (e0) {} }   /* 멈춰 있던 곡은 페이드 인으로 재개 */
+  var ap = null;
+  try { ap = a.play(); } catch (e5) { if (!audioUnlocked) bgm.autoplayBlocked = true; return; }
+  if (ap && typeof ap.then === 'function') {
+    a.__bgmInFlight = true;
+    ap.then(function () { a.__bgmInFlight = false; },
+            function () { a.__bgmInFlight = false; if (!audioUnlocked) bgm.autoplayBlocked = true; });
+  }
+  if (audioUnlocked) bgm.warmed[k] = 1;
+}
 function updateBgm(dt) {
   if (!AUDIO_OK) return;
   ensureBgmEls();
@@ -7622,48 +7888,42 @@ function updateBgm(dt) {
   var k, a;
   if (!SETTINGS.sound) {
     /* v7.13 — 소리 껐는데도 나는 현상: !sound 인 동안 매 프레임 pauseAllBgm() 을 확인해
-       늦게 resolve 된 a.play() 나 warmAudioEl 콜백이 다시 재생을 시작해도 즉시 멈춘다. */
+       늦게 resolve 된 a.play() 나 warmAudioEl 콜백이 다시 재생을 시작해도 즉시 멈춘다.
+       v7.15 — WebAudio BGM 도 같은 프레임에 정지한다(재개 위치는 기억). */
     bgm.muted = true;
     pauseAllBgm();
+    bgmWebMuteAll();
     return;
   }
-  if (bgm.muted) bgm.muted = false;
+  if (bgm.muted) { bgm.muted = false; bgm.lastTry = audioNow() - BGM_RETRY_MS; }   /* v7.15 — unmute resumes at once (no 2.5s retry wait) */
   var want = bgmTrackFor();
   if (want !== bgm.want) {
-    bgm.want = want; bgm.lastTry = 0;
+    bgm.want = want; bgm.lastTry = audioNow() - BGM_RETRY_MS;
     /* a track that becomes wanted before it was ever gesture-warmed is warmed on the next tap */
     if (want && !bgm.warmed[want]) bgm.urgentWarm = want;
+    if (bgmWebOn() && want) bgmWebNeed(want, true);   /* priority fetch/decode for the track needed now */
   }
   for (k in bgm.els) {
     a = bgm.els[k];
+    if (bgmWebOwns(k)) { updateWebBgmTrack(k, k === want, dt); continue; }
     if (k === want) {
       if (a.paused) {
         /* v4.2 — 첫 로드에서도 한 번 재생을 시도한다(데스크톱 등 자동재생이 허용된 곳은 바로 시작).
            막히면 autoplayBlocked로 표시하고 첫 터치(unlockAudio)까지 조용히 기다린다. */
         if (bgm.autoplayBlocked && !audioUnlocked) continue;
-        var now = audioNow();
-        if (now - bgm.lastTry < 350) continue;
-        bgm.lastTry = now;
-        if ((a.volume || 0) > 0.2) { try { a.volume = 0; } catch (e0) {} }   /* 멈춰 있던 곡은 페이드 인으로 재개 */
-        if (audioUnlocked) { safePlay(a); bgm.warmed[k] = 1; }
-        else {
-          try {
-            var ap = a.play();
-            if (ap && typeof ap.then === 'function') ap.then(function () {}, function () { bgm.autoplayBlocked = true; });
-          } catch (e5) { bgm.autoplayBlocked = true; }
-        }
+        bgmTryPlayEl(k, a);
       }
-      var v = a.volume || 0;
-      if (v < BGM_VOL) { v = Math.min(BGM_VOL, v + BGM_FADE_IN * dt); try { a.volume = v; } catch (e1) {} }
+      var lv = bgm.vol[k] || 0;
+      if (lv < BGM_VOL) bgmSetElVol(k, a, Math.min(BGM_VOL, lv + BGM_FADE_IN * dt));
       if (!a.paused) bgm.cur = k;
     } else if (a.paused) {
       /* a non-wanted track left paused mid-fade (e.g. mute during a crossfade): rewind it cleanly */
-      if ((a.volume || 0) > 0.001 || a.currentTime > 0) { try { a.volume = 0; a.currentTime = 0; } catch (e4) {} }
+      if ((bgm.vol[k] || 0) > 0.001 || (a.volume || 0) > 0.001 || a.currentTime > 0) { bgm.vol[k] = 0; try { a.volume = 0; a.currentTime = 0; } catch (e4) {} }
     } else {
-      var vv = a.volume || 0;
+      var vv = bgm.vol[k] || 0;
       vv = vv - (BGM_FADE_OUT * dt + vv * 0.6 * dt);
-      if (vv < 0.008) { try { a.pause(); a.currentTime = 0; a.volume = 0; } catch (e2) {} }
-      else { try { a.volume = vv; } catch (e3) {} }
+      if (vv < 0.008) { bgm.vol[k] = 0; try { a.pause(); a.currentTime = 0; a.volume = 0; } catch (e2) {} }
+      else bgmSetElVol(k, a, vv);
     }
   }
 }
@@ -7673,13 +7933,16 @@ function warmAudioEl(a, keep) {
   if (!a) return;
   try {
     var vol = a.volume;
+    var nm = null; try { nm = a.getAttribute && a.getAttribute('data-bgm'); } catch (eN) {}
     try { a.volume = 0; } catch (e0) {}
+    if (nm && bgm.vol) bgm.vol[nm] = 0;   /* v7.15 — keep the logical volume in sync so updateBgm fades the kept track back in */
     var p = a.play();
     var after = function (ok) {
       /* v7.13 — 뮤트 상태(!SETTINGS.sound)에서는 keep 여부와 무관하게 즉시 멈추고 제자리로 되돌린다 */
       if (keep && ok && SETTINGS.sound) return;      /* wanted BGM keeps playing; updateBgm fades it in */
       try { a.pause(); a.currentTime = 0; } catch (e1) {}
       try { a.volume = vol; } catch (e2) {}
+      if (nm && bgm.vol) bgm.vol[nm] = vol;
     };
     if (p && typeof p.then === 'function') p.then(function () { after(true); }, function () { after(false); });
     else after(true);
@@ -7693,6 +7956,7 @@ function unlockAudio() {
   var k, i, els;
   initSfxPool();
   var webCtx = hasWebAudio ? webAudioInit() : null;   /* Safari / Chrome web link: decode SFX into AudioBuffers */
+  var webBgm = !!(webCtx && typeof bgmWebProtoOk === 'function' && bgmWebProtoOk());
   /* perf — the very first tap used to warm all 33 SFX <audio> elements AND all 7 BGM tracks
      (4 of them 300–830 KB base64 data URIs) synchronously inside the gesture, which is a
      200–500 ms main-thread stall on iPhone. Now the first gesture warms only:
@@ -7713,8 +7977,15 @@ function unlockAudio() {
   }
   var want = SETTINGS.sound ? bgmTrackFor() : '';
   if (SETTINGS.sound) { bgm.want = want; bgm.lastTry = audioNow(); }
-  if (want && bgm.els[want]) { warmAudioEl(bgm.els[want], true); bgm.warmed[want] = 1; }
   bgm.warmCheap = []; bgm.warmHeavy = []; bgm.urgentWarm = '';
+  if (webBgm) {
+    /* v7.15 — the WebAudio BGM engine takes over: fetch/decode → loop → GainNode. The <audio> elements stay
+       as the automatic fallback for a track whose fetch/decode fails, so no <audio> warming here (it would
+       download the same mp3 a second time). (file:// pages keep the plain <audio> path.) */
+    bgmWebBoot(want);
+    return;
+  }
+  if (want && bgm.els[want]) { warmAudioEl(bgm.els[want], true); bgm.warmed[want] = 1; }
   for (i = 0; i < sfxExtra.length; i++) bgm.warmCheap.push(sfxExtra[i]);
   var order = ['battle', 'boss', 'forest', 'evo1', 'evo2', 'evo3', 'ending'];
   for (i = 0; i < order.length; i++) {
@@ -7751,8 +8022,9 @@ function inActiveCombat() {
   return B.phase === 'fight' || B.phase === 'ready' || B.phase === 'boss' || B.phase === 'intro';
 }
 /* One tap = at most 4 cheap warms (tiny SFX voices / plain mp3 BGM) + 1 heavy base64 BGM cue.
-   The heavy cue is skipped during active combat and stays queued for the next calm screen
-   (title / rest / crossroads / evolution pause) or is warmed at once when urgentWarm needs it. */
+   The heavy cue is skipped during active combat AND while the opening comic is up (v7.15 — the tap
+   that advances a comic cut must never decode a 300–830 KB base64 track) and stays queued for the
+   next calm screen (title / rest / crossroads / evolution pause) or is warmed at once when urgentWarm needs it. */
 function warmNextAudio() {
   if (!audioUnlocked || !AUDIO_OK) return;
   var now = audioNow();
@@ -7762,16 +8034,23 @@ function warmNextAudio() {
   if (bgm.urgentWarm) {
     k = bgm.urgentWarm; bgm.urgentWarm = '';
     a = bgm.els[k];
-    if (a && !bgm.warmed[k]) {
-      warmAudioEl(a, false); bgm.warmed[k] = 1;
+    if (a && !bgm.warmed[k] && !bgmWebOwns(k)) {
+      var keepU = (k === bgm.want && !!SETTINGS.sound);   /* v7.15 — wanted track keeps playing (no play→pause→play) */
+      warmAudioEl(a, keepU); bgm.warmed[k] = 1;
       if (bgmSrcHeavy(k)) heavy = 1; else cheap = 1;
     }
   }
-  while (bgm.warmCheap.length && cheap < 4) { warmAudioEl(bgm.warmCheap.shift(), false); cheap++; }
-  if (!inActiveCombat()) {
+  while (bgm.warmCheap.length && cheap < 4) {
+    a = bgm.warmCheap.shift();
+    if (!a) continue;
+    var nm = null; try { nm = a.getAttribute && a.getAttribute('data-bgm'); } catch (e0) {}
+    if (nm && bgmWebOwns(nm)) continue;                    /* WebAudio owns this track: never warm its <audio> twin */
+    warmAudioEl(a, !!(nm && nm === bgm.want && SETTINGS.sound)); cheap++;
+  }
+  if (!inActiveCombat() && !inIntroStory()) {
     while (bgm.warmHeavy.length && heavy < 1) {
       k = bgm.warmHeavy.shift(); a = bgm.els[k];
-      if (a && !bgm.warmed[k]) { warmAudioEl(a, false); bgm.warmed[k] = 1; }
+      if (a && !bgm.warmed[k] && !bgmWebOwns(k)) { warmAudioEl(a, false); bgm.warmed[k] = 1; }
       heavy++;
     }
   }
@@ -14498,9 +14777,12 @@ function dealHuntDamage(dmg, crit, kind, wx, wy) {
   } else if (kind === 'tap') {
     hfxText(px, py - 8, fmtNum(final), '#ffe27a', crit ? 19 : 15, crit);
     hfxBurst(px, py, C.accent, 4);
+    /* v7.15 — 보스 토벌 수동 타격도 일반 스테이지처럼 hit/crit 타격음을 겹쳐 준다 */
+    if (hasWebAudio) sfx(crit ? 'crit' : 'hit');
   } else {
     hfxText(px, py - 8, fmtNum(final), '#c9d4ff', 12);
     hfxBurst(px, py, C.b, 2);
+    if (hasWebAudio) sfx(crit ? 'crit' : 'hit');
   }
   if (crit) shakeHunt(3, 0.12);
   if (kind === 'skill' && final >= b.maxHp * 0.03) shakeHunt(5, 0.2);
@@ -18598,7 +18880,11 @@ function bindEvents() {
   }
   window.addEventListener('pagehide', function () { if (S && S.started) saveState(); });
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { if (S && S.started) saveState(); pauseAllBgm(); }
+    if (document.hidden) {
+      if (S && S.started) saveState();
+      pauseAllBgm();
+      if (typeof bgmWebPauseAll === 'function') bgmWebPauseAll();   /* v7.15 — WebAudio BGM 도 위치를 기억한 채 멈춘다 */
+    }
     /* visible again: the rAF loop's updateBgm() resumes the wanted track from where it stopped */
   });
   /* v4.2 — iOS only lets <audio> start from timers after it was first played inside a user gesture:
@@ -18738,6 +19024,9 @@ function boot() {
     refreshTitle();
   }
   startBootLoader(crit);
+  /* v7.15 — pull the two light opening tracks (forest + battle) in the background from the title screen,
+     so the first tap decodes from memory and the opening comic cuts 1~3 → 4 crossfade with no buffering. */
+  if (typeof bgmWebPrefetchTitle === 'function' && typeof setTimeout === 'function') setTimeout(bgmWebPrefetchTitle, 450);
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(frame);
 }
 if (!HEADLESS) boot();
@@ -18816,8 +19105,16 @@ G.__SR_UI__ = {
     var b = {}, k;
     for (k in bgm.els) {
       var s = bgm.els[k].src || '';
+      /* v7.15 — a track owned by the WebAudio BGM engine reports its live state (paused / t / vol)
+         in the same shape as the <audio> elements, so both paths are observable the same way. */
+      if (typeof bgmWebOwns === 'function' && bgmWebOwns(k)) {
+        var ws = bgmWebStatus(k);
+        b[k] = { paused: ws.paused, t: ws.t, vol: ws.vol, loop: true, srcLen: s.length,
+          src: s.indexOf('data:') === 0 ? s.slice(0, 22) + '…(' + s.length + ')' : s.split('/').pop(), web: true, ready: ws.ready, loading: ws.loading };
+        continue;
+      }
       b[k] = { paused: !!bgm.els[k].paused, t: +bgm.els[k].currentTime.toFixed(2), vol: +bgm.els[k].volume.toFixed(2), loop: !!bgm.els[k].loop, srcLen: s.length,
-        src: s.indexOf('data:') === 0 ? s.slice(0, 22) + '…(' + s.length + ')' : s.split('/').pop() };
+        src: s.indexOf('data:') === 0 ? s.slice(0, 22) + '…(' + s.length + ')' : s.split('/').pop(), web: false };
     }
     var pools = {}, n = 0;
     for (k in sfxPool) { pools[k] = sfxPool[k].els.length; n += sfxPool[k].els.length; }
@@ -18826,8 +19123,21 @@ G.__SR_UI__ = {
       hasWebAudio: !!hasWebAudio, webAudio: !!(weba && weba.ctx), webBufs: weba ? Object.keys(weba.bufs).length : 0,
       webDecodeLeft: webSfxQueue.length, webState: (weba && weba.ctx) ? weba.ctx.state : '',
       webThrottled: webSfxThrottled, webPending: weba && weba.pending ? weba.pending.length : 0, webPendingPlays: webSfxPendingPlays,
-      warmed: Object.keys(bgm.warmed), warmHeavyLeft: bgm.warmHeavy.slice(), urgent: bgm.urgentWarm };
+      webDecodeWait: weba && weba.decodeWait ? Object.keys(weba.decodeWait).filter(function (q) { return weba.decodeWait[q] > 0; }) : [],
+      warmed: Object.keys(bgm.warmed), warmHeavyLeft: bgm.warmHeavy.slice(), urgent: bgm.urgentWarm,
+      bgmWeb: { on: (typeof bgmWebOn === 'function') && bgmWebOn(), booted: !!(bgmWeb && bgmWeb.booted), bufs: bgmWeb ? Object.keys(bgmWeb.bufs) : [],
+        loading: bgmWeb ? Object.keys(bgmWeb.loading).filter(function (q) { return !!bgmWeb.loading[q]; }) : [], failed: bgmWeb ? Object.keys(bgmWeb.failed) : [],
+        queue: bgmWeb ? bgmWeb.queue.slice() : [], pre: bgmWeb ? Object.keys(bgmWeb.pre).filter(function (q) { return !!bgmWeb.pre[q]; }) : [],
+        playing: bgmWeb ? Object.keys(bgmWeb.st).filter(function (q) { return bgmWeb.st[q] && bgmWeb.st[q].playing; }) : [],
+        st: bgmWeb ? Object.keys(bgmWeb.st).reduce(function (o, q) { var z = bgmWeb.st[q]; o[q] = { playing: !!z.playing, vol: +(z.vol || 0).toFixed(3), offset: +(z.offset || 0).toFixed(2) }; return o; }, {}) : {} },
+      bgmRetryMs: BGM_RETRY_MS, bgmLastTry: bgm.lastTry, webSfxGap: WEB_SFX_MIN_GAP_MS, webSfxGain: WEB_SFX_GAIN };
   },
+  /* v7.15 — test hooks: the <audio> BGM element + BGM retry bookkeeping (fallback path verification) */
+  bgmElFor: function (k) { return bgm.els[k] || null; },
+  bgmTestState: function () { var o = {}; for (var q in bgm.els) o[q] = { paused: !!bgm.els[q].paused, vol: +(bgm.els[q].volume || 0).toFixed(3), t: +bgm.els[q].currentTime.toFixed(2), inFlight: !!bgm.els[q].__bgmInFlight, ready: bgm.els[q].readyState, net: bgm.els[q].networkState }; return { want: bgm.want, cur: bgm.cur, lastTry: bgm.lastTry, retryMs: BGM_RETRY_MS, els: o, vol: bgm.vol }; },
+  bgmTestResetTry: function () { bgm.lastTry = audioNow(); },
+  bgmTestClearTry: function () { bgm.lastTry = audioNow() - BGM_RETRY_MS; },
+  sfxTestForget: function (kind) { if (weba && weba.bufs && weba.bufs[kind]) { delete weba.bufs[kind]; return true; } return false; },
   updateBgm: updateBgm, unlockAudio: unlockAudio, bgmTrackFor: bgmTrackFor, playSfx: playSfxEl,
   /* v7.13 — 테스트용 WebAudio 일시정지/재개 훅 */ suspendWebAudio: function () { if (weba && weba.ctx && weba.ctx.suspend) return weba.ctx.suspend(); return null; },
   resumeWebAudio: function () { return webAudioKick(); },
