@@ -319,22 +319,23 @@ h1, h2, h3, p { margin: 0; }
   100% { opacity: 0; transform: translate(-50%, -56%) scale(1); }
 }
 
-/* v7.8 — 토템·장비 획득 알림은 스테이지 최상단(전투 종료 후에 뜨므로 적 HP바를 덮어도 무방)으로. */
+/* v7.8 — 토템·장비 획득 알림은 스테이지 최상단(전투 종료 후에 뜨므로 적 HP바를 덮어도 무방)으로.
+   v7.16 — IMG_0288: 정령 말풍선(#speechBar)과 동시에 뜰 때 화면을 덜 가리도록 토스트를 더 슬림하게(높이 ~38px). */
 .drop-toast {
   position: absolute; left: 50%; top: 8px; bottom: auto; transform: translate(-50%, -14px); z-index: 6;
-  display: flex; align-items: center; gap: 9px; max-width: 92%;
+  display: flex; align-items: center; gap: 8px; max-width: 92%;
   background: rgba(9, 11, 36, 0.88); border: 1px solid var(--line);
-  border-radius: 16px; padding: 7px 13px 7px 9px;
+  border-radius: 14px; padding: 4px 12px 4px 7px;
   opacity: 0; transition: opacity 0.22s ease-out, transform 0.22s ease-out;
   pointer-events: none; z-index: 4;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
 }
 .drop-toast.show { opacity: 1; transform: translate(-50%, 0); }
-.drop-toast .t-ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.08); flex: none; }
-.drop-toast .t-ico svg { width: 22px; height: 22px; }
-.drop-toast .t-main { min-width: 0; text-align: left; }
-.drop-toast .t-name { font-size: 13.5px; font-weight: 800; white-space: nowrap; }
-.drop-toast .t-sub { font-size: 11.5px; color: var(--quiet); white-space: nowrap; }
+.drop-toast .t-ico { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.08); flex: none; }
+.drop-toast .t-ico svg { width: 18px; height: 18px; }
+.drop-toast .t-main { min-width: 0; text-align: left; font-size: 10.5px; line-height: 1.12; }
+.drop-toast .t-name { font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+.drop-toast .t-sub { font-size: 10.5px; color: var(--quiet); white-space: nowrap; }
 
 .tap-hint {
   position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
@@ -1961,6 +1962,9 @@ body {
 .stage-wrap:has(#speechBar:not([hidden])) .buff-row { visibility: hidden !important; pointer-events: none !important; }
 .speech-bar.show { opacity: 1; transform: translateY(0); }
 .speech-bar[hidden] { display: none; }
+/* v7.16 — IMG_0288: 획득 토스트(#dropToast)와 말풍선(#speechBar)이 동시에 보이면 말풍선을 토스트의 실제 높이 + 6px 아래로 내려 겹침 0.
+   (--toast-h 는 토스트를 띄울 때 JS가 측정해 넣는다. 토스트가 없을 때 말풍선은 기존 위치 top 56px 그대로.) */
+.stage-wrap.toast-on .speech-bar { top: calc(8px + var(--toast-h, 38px) + 6px); }
 .speech-name { font-size: 11.5px; font-weight: 800; }
 .speech-text { font-size: 13px; line-height: 1.45; color: #f8f3df; }
 .evo-line { font-size: 13px; line-height: 1.5; color: #f6efd8; text-align: center; padding: 8px 10px; border-radius: 12px; background: rgba(4, 18, 12, 0.45); box-shadow: inset 0 0 0 1px rgba(239, 199, 102, 0.2); }
@@ -8144,8 +8148,9 @@ function ensureLayout() {
   /* v3: a roomier stage — larger fighters and more vertical depth */
   var u = clamp(Math.min(W, H * 1.5) / 345, 0.76, 1.5);
   var fw = Math.min(W, H * 2.05), ox = (W - fw) / 2;
-  var spR = (33 + tier * 4.4) * u;
-  var spScale = (typeof SPR_SPIRIT_SCALE !== 'undefined' ? SPR_SPIRIT_SCALE : [2.75, 3.3, 3.6, 3.95])[Math.min(3, Math.max(0, tier | 0))];
+  /* v7.16 — 정령 크기: 1차(spR 37.4u) 그대로 · 2차 1차×1.09(40.77u) · 3차 2차×1.09(44.44u) — SPR_SPIRIT_SCALE 이 1~3차 같아진 만큼 반지름이 점진 성장을 맡는다 */
+  var spR = (tier === 0 ? 33 : 37.4 * spiritTierMult(tier)) * u;
+  var spScale = (typeof SPR_SPIRIT_SCALE !== 'undefined' ? SPR_SPIRIT_SCALE : [2.75, 3.3, 3.3, 3.3])[Math.min(3, Math.max(0, tier | 0))];
   /* v7.6 — 물약 바가 우측 상단으로 옮겨 좌측 하단이 비었다. 물약 캡슐 안전선(v7.2)을 없애고,
      내 정령과 발밑 그림자를 스테이지 하단 금테두리 바로 위까지 내려 좌측 하단 근경에 크게 세운다
      (가까이 있어서 큰 거다 — 라는 2.5D 원근 효과). 스프라이트 하단(오른·호흡 포함)이 groundY 에 닿는다. */
@@ -8352,6 +8357,8 @@ function beginFight() {
   if (B.phase !== 'ready') return false;
   B.phase = 'fight'; B.autoT = 0; B.tapCd = 0;
   if (el.readyPrompt) el.readyPrompt.hidden = true;
+  /* v7.16 — IMG_0288: 클리어 후 붙잡아 둔 토스트·말풍선 hold를 첫 터치에서 풀고 짧은 꼬리만 남긴다 */
+  if (typeof releaseClearMessages === 'function') releaseClearMessages();
   return true;
 }
 
@@ -8394,9 +8401,10 @@ function startDungeonWave(slot, wave) {
   if (typeof leaveVictoryStageUI === 'function') leaveVictoryStageUI();
   FX.parts.length = 0; FX.texts.length = 0; FX.shots.length = 0; FX.rings.length = 0; FX.lines.length = 0; FX.slashes.length = 0;
   B.dung = { slot: slot, wave: wave, total: cfg.waves.length };
-  if (typeof speech !== 'undefined') { speech.text = ''; speech.t = 0; }
+  if (typeof speech !== 'undefined') { speech.text = ''; speech.t = 0; speech.hold = false; }
   if (typeof speechCache !== 'undefined') speechCache = '';
   if (el.speechBar) { el.speechBar.hidden = true; el.speechBar.classList.remove('show'); }
+  if (typeof releaseClearMessages === 'function') releaseClearMessages();   /* v7.16 — 던전 웨이브 시작 시 이전 클리어 토스트 hold 해제 */
   B.node = S.node;
   B.info = { node: S.node, kind: 'dung', chapter: cfg.tier, stage: wave, theme: cfg.theme, xp: 0, chapterName: cfg.name, dungSlot: slot, dungWave: wave };
   B.enemy = makeDungEnemy(w);
@@ -8559,7 +8567,8 @@ function useSkill(i) {
   var hits = sk.hits || 1;
   var ls = st.lifesteal + (sk.lifesteal || 0);
   for (var h = 0; h < hits; h++) {
-    B.pending.push({ t: 0.04 + h * 0.11, dmg: total / hits, crit: crit, kind: 'skill', ls: ls, skLs: sk.lifesteal || 0, lsCap: sk.lsCap || 0 });
+    /* v7.16 — 타격음 싱크: 스킬 효과음('skill')은 발동 순간이 아니라 첫 데미지가 들어오고 숫자가 뜨는 그 프레임으로 (skSfx) */
+    B.pending.push({ t: 0.04 + h * 0.11, dmg: total / hits, crit: crit, kind: 'skill', ls: ls, skLs: sk.lifesteal || 0, lsCap: sk.lsCap || 0, skSfx: h === 0 });
   }
   if (sk.stun && B.enemy) {
     B.enemy.atkTimer += sk.stun;
@@ -8579,7 +8588,7 @@ function useSkill(i) {
   if (sk.heal) healPlayer(sk.heal, false, false);
   B.spirit.lunge = 1;
   skillFx(sk, i, st);
-  sfx('skill');
+  /* v7.16 — 타격음 싱크: 여기서는 'skill'을 울리지 않는다. 첫 데미지·숫자가 뜨는 pending 착지점(updateGame)에서 울린다. */
 }
 
 function skillFx(sk, i, st) {
@@ -8937,6 +8946,8 @@ function killEnemy() {
   B.holdVisual = evos.length ? preVis : null;
   B.phase = 'clear';
   B.phaseT = evos.length ? 0.75 : (info.kind === 'final' ? 1.9 : 1.2);
+  /* v7.16 — IMG_0288: 클리어 직후 뜬 획득 토스트·정령 말풍선은 다음 전투 첫 터치까지 유지한다 */
+  if (typeof holdClearMessages === 'function') holdClearMessages();
   saveState();
   updateHud(); updateEnemyBar(true);
 }
@@ -9099,6 +9110,8 @@ function updateGame(dt) {
     B.pending = rest;
     for (i = 0; i < ready.length; i++) {
       if (B.phase !== 'fight') break;
+      /* v7.16 — 타격음 싱크: 스킬 효과음은 실제 데미지 적용·데미지 숫자 스폰(addText)과 같은 프레임에 울린다 */
+      if (ready[i].skSfx) sfx('skill');
       damageEnemy(ready[i].dmg, ready[i].crit, ready[i].kind, ready[i].ls, ready[i].skLs, ready[i].lsCap);
     }
     if (B.phase !== 'fight') return;
@@ -9325,7 +9338,12 @@ var SPR = { img: {}, bg: {} };
 var LAST_DRAW = { titleBg: '', stageBg: '', spirit: '', enemy: '' };
 /* key -> [callback,...] waiting for that sprite to settle (decoded or finally failed) */
 var SPR_WAIT = {};
-var SPR_SPIRIT_SCALE = [2.75, 3.3, 3.6, 3.95];   /* sprite size per spirit radius r by tier */
+/* v7.16 — 정령 크기(1→2→3차): 1차는 그대로, 2차는 1차의 ×1.09, 3차는 2차의 ×1.09(1차 대비 ×1.1881)만 커진다.
+   예전에는 반지름(spR: tier×4.4)과 스프라이트 배율(3.3→3.6→3.95)이 동시에 커져 2차 +22% · 3차 +21%씩 확 커졌다.
+   이제 배율은 1차~3차 같게 두고(3.3) 성장은 반지름의 SPR_SPIRIT_TIER_MULT가 맡는다(그림자·오라·발끝 접지도 함께 자연스럽게). */
+var SPR_SPIRIT_SCALE = [2.75, 3.3, 3.3, 3.3];   /* sprite size per spirit radius r by tier */
+var SPR_SPIRIT_TIER_MULT = [1, 1, 1.09, 1.09 * 1.09];   /* 1차 기준 누적 크기: tier0 1 · tier1 1 · tier2 ×1.09 · tier3 ×1.1881 */
+function spiritTierMult(tier) { return SPR_SPIRIT_TIER_MULT[Math.min(3, Math.max(0, tier | 0))]; }
 var SPR_SPIRIT_VIEW = 0.94;                       /* v7.4 — near-foreground spirit drawn 6% smaller (bottom-anchored, ground line unchanged) */
 var SPR_MON_SCALE = 2.7;                          /* monster / boss sprite size per enemy radius r */
 /* v6.3 (Wave 11) — full-body painted sprites (new goblins): their feet touch
@@ -13056,6 +13074,9 @@ function drawTitle(t) {
     drawBackground(ctx, W, H, 'title', t, THEMES.title);
   }
   var r = clamp(Math.min(W, H) * 0.17, 44, 78);
+  var titleTier = (S && S.started) ? (S.tier | 0) : 0;
+  /* v7.16 — 타이틀 정령도 새 1~3차 크기 비율(1차 그대로 · 2차 ×1.09 · 3차 ×1.1881)을 그대로 따른다 */
+  if (titleTier >= 1) r *= spiritTierMult(titleTier);
   var cx = W / 2, cy = H * 0.475;
   var pedY = tbg ? H * 0.775 : cy + r * 1.22;   /* the glowing altar pedestal in bg_title */
   var gg = getCachedGradient('titlePed|' + W + '|' + H + '|' + Math.round(r), function () {
@@ -13087,7 +13108,8 @@ function drawSpiritPreview(cv, size, elKey, tier, t) {
   var g = ctx.createRadialGradient(size / 2, size / 2, 2, size / 2, size / 2, size * 0.5);
   g.addColorStop(0, rgba(C.glow, 0.34)); g.addColorStop(1, rgba(C.glow, 0));
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(size / 2, size / 2, size * 0.5, 0, TAU); ctx.fill();
-  var r = size * (tier >= 3 ? 0.125 : tier === 2 ? 0.145 : 0.17);
+  /* v7.16 — 1~3차 스프라이트 배율이 3.3으로 같아진 만큼 미리보기 반지름을 보정해 예전과 같은 화면 크기를 유지 */
+  var r = size * (tier >= 3 ? 0.15 : tier === 2 ? 0.158 : 0.17);
   drawSpirit(ctx, size / 2, size / 2 + size * 0.03, r, elKey, tier, t, { lunge: 0, hurt: 0, happy: Math.sin(t * 1.6) > 0.6 ? 1 : 0, mouthOpen: false, look: 0 });
 }
 
@@ -13633,7 +13655,8 @@ function buildShareCard(skipBg) {
 
   /* spirit on the golden magic circle */
   drawShadow(ctx, W / 2, 520, 128, 0.34);
-  drawSpirit(ctx, W / 2, 384, S.tier >= 3 ? 82 : S.tier === 2 ? 88 : 96, S.element, S.tier, 1.2, { lunge: 0, hurt: 0, happy: 1, mouthOpen: false, look: 0 });
+  /* v7.16 — 1~3차 스프라이트 배율 통일(3.3)에 맞춰 공유 카드 정령 반지름 보정(예전 화면 크기 유지) */
+  drawSpirit(ctx, W / 2, 384, S.tier >= 3 ? 98 : 96, S.element, S.tier, 1.2, { lunge: 0, hurt: 0, happy: 1, mouthOpen: false, look: 0 });
 
   ctx.font = '400 54px Jua, Pretendard, system-ui, sans-serif';
   ctx.fillStyle = '#ffffff';
@@ -14107,7 +14130,8 @@ function drawCutscene(t) {
     ctx.restore();
   }
   /* --- the actual raised spirit, 3rd evolution, own element art & face, floating above the golden circle --- */
-  var spR = clamp(W * 0.158, 44, 76);
+  /* v7.16 — 3차 스프라이트 배율이 3.95 → 3.3으로 바뀜에 따라 엔딩 컷신 정령 반지름을 보정(예전 화면 크기 유지) */
+  var spR = clamp(W * 0.189, 52, 90);
   var bob = Math.sin(t * 1.6) * spR * 0.035;
   var spX = W / 2;
   var spY0 = H * 0.196;                          /* resting centre just above the painted magic circle */
@@ -14235,12 +14259,13 @@ function huntLayout() {
   var u = clamp(Math.min(W, Ht * 0.62) / 390, 0.72, 1.2);
   var groundY = Ht * 0.80;                      /* 근경(내 정령)의 발밑 바닥선 */
   var bossR = 44 * (H.cfg ? H.cfg.size : 1) * u;
-  var spR = (30 + tr * 3.6) * u;
+  /* v7.16 — 정령 크기: 1차 그대로, 2차는 1차×1.09, 3차는 2차×1.09 (spiritTierMult — 메인 전투와 동일) */
+  var spR = (tr === 0 ? 30 : 33.6 * spiritTierMult(tr)) * u;
   /* v7.6 — 내 정령은 하단 왼쪽 근경에 발밑(스프라이트 보이는 하단)을 groundY 에 딱 맞춰 세운다.
      예전 spY = groundY - spR - Ht*0.10 은 화면 높이(Ht)에 비례한 0.10·Ht 가 커서(844 화면에서 84px)
      정령이 자기 그림자 위로 60px 넘게 떠 있었다. 메인 전투 ensureLayout 과 같은 0.48·spR·spScale
      기준으로 스프라이트 하단을 groundY 에 앵커한다. */
-  var spScale = (typeof SPR_SPIRIT_SCALE !== 'undefined' ? SPR_SPIRIT_SCALE : [2.75, 3.3, 3.6, 3.95])[Math.min(3, Math.max(0, tr | 0))];
+  var spScale = (typeof SPR_SPIRIT_SCALE !== 'undefined' ? SPR_SPIRIT_SCALE : [2.75, 3.3, 3.3, 3.3])[Math.min(3, Math.max(0, tr | 0))];
   var spHalf = 0.48 * spR * spScale;
   var spX = W * 0.23, spY = groundY - spHalf;
   /* v7.6 — 보스 토벌도 메인 전투(v7.4)·고블린 던전과 같은 2.5D 대각선 원근 구도:
@@ -14801,9 +14826,10 @@ function huntWeakHit(lay, w) {
   hfxRing(w.x, w.y, '#ffd35c', w.r * 0.4, w.r * 2.4, 0.45, 5);
   hfxRing(w.x, w.y, '#ffffff', w.r * 0.2, w.r * 1.6, 0.3, 3);
   hfxBurst(w.x, w.y, '#ffd35c', 14);
-  sfx('crit');
   shakeHunt(4, 0.16);
+  /* v7.16 — 타격음 싱크: '약점!' 숫자가 뜨는 dealHuntDamage(weak) 직후에 crit 타격음 */
   dealHuntDamage(dmg, crit, 'weak', w.x, w.y - w.r * 0.5);
+  sfx('crit');
   if (H.ended) return;
   if (H.weakHits >= cfg.weakNeed) {
     H.weakHits = 0;
@@ -14866,8 +14892,9 @@ function useHuntSkill(i) {
   hfxRing(H.boss.x, H.boss.y, C.b, H.boss.r * 0.5, H.boss.r * 2.4, 0.45, 6);
   hfxRing(H.boss.x, H.boss.y, C.accent, H.boss.r * 0.3, H.boss.r * 1.8, 0.35, 3);
   if (staggered) hfxBurst(H.boss.x, H.boss.y, C.a, 14);
-  sfx('skill');
+  /* v7.16 — 타격음 싱크: 스킬 피해 숫자가 뜨는 dealHuntDamage(skill) 직후에 'skill' 효과음 */
   dealHuntDamage(dmg, crit, 'skill');
+  sfx('skill');
   updateHuntHud(true);
 }
 
@@ -14896,9 +14923,10 @@ function huntTap(x, y) {
   var dmg = TAP_MULT * st.atk * mult * (1 + (st.bossDmg || 0)) * (crit ? st.critMult : 1);
   H.spirit.lunge = Math.max(H.spirit.lunge, 0.85);
   gainMp(MP_TAP_GAIN * 0.5);
-  sfx('tap');
-  /* 데미지 숫자·버스트는 드래곤 몸통 위에 뜬다(dealHuntDamage 기본 좌표 — 어디를 눌러도 딜은 드래곤에게 간다) */
+  /* 데미지 숫자·버스트는 드래곤 몸통 위에 뜬다(dealHuntDamage 기본 좌표 — 어디를 눌러도 딜은 드래곤에게 간다.)
+     v7.16 — 타격음 싱크: 'tap' 효과음은 실제 데미지 적용·숫자 스폰(dealHuntDamage) 바로 그 지점으로 이동 */
   dealHuntDamage(dmg, crit, staggered ? 'tap' : 'chip');
+  sfx('tap');
 }
 
 function huntEnd(win) {
@@ -15277,6 +15305,50 @@ function showBanner(main, sub) {
   void el.banner.offsetWidth;
   el.banner.classList.add('show');
 }
+/* v7.16 — IMG_0288: setTimeout 대신 프레임 시계 타이머로 전환.
+   · 보스 상자·휴식·갈림길·진화/전조·시트 등 오버레이가 열려 있는 동안(paused)에는 남은 시간이 줄지 않는다.
+   · 보스 격파/스테이지 클리어 직후 뜬 토스트는 다음 전투의 첫 터치(beginFight)까지 hold로 붙잡아 둔다.
+   · 토스트가 떠 있는 동안에는 wrap.toast-on + --toast-h(실제 높이)로 #speechBar를 토스트 아래(+6px)로 내려 겹침 0. */
+var dropToastState = { t: 0, hold: false };
+function syncDropToastLayout() {
+  var wrap = el && el.stageWrap;
+  if (!wrap || !el.dropToast) return;
+  var on = el.dropToast.classList.contains('show');
+  if (on) {
+    var h = Math.ceil(el.dropToast.getBoundingClientRect().height || el.dropToast.offsetHeight || 0);
+    if (h > 0) wrap.style.setProperty('--toast-h', h + 'px');
+  }
+  wrap.classList.toggle('toast-on', on);
+}
+function hideDropToast() {
+  if (el && el.dropToast) el.dropToast.classList.remove('show');
+  dropToastState.t = 0; dropToastState.hold = false;
+  syncDropToastLayout();
+}
+function updateDropToast(dt) {
+  if (!el || !el.dropToast) return;
+  if (dropToastState.t <= 0) return;
+  if (paused) return;                 /* v7.16 — 보상·선택 오버레이가 열려 있는 동안 일시정지 */
+  if (dropToastState.hold) return;    /* v7.16 — 클리어 직후 토스트: 다음 전투 첫 터치까지 유지 */
+  dropToastState.t -= dt;
+  if (dropToastState.t <= 0) {
+    dropToastState.t = 0; dropToastState.hold = false;
+    el.dropToast.classList.remove('show');
+    syncDropToastLayout();
+  }
+}
+/* v7.16 — 클리어 직후의 획득 토스트·정령 말풍선을 다음 전투 첫 터치까지 붙잡아 둔다 */
+function holdClearMessages() {
+  if (dropToastState.t > 0) dropToastState.hold = true;
+  if (typeof speech !== 'undefined' && speech.t > 0 && speech.text) speech.hold = true;
+}
+/* v7.16 — 첫 터치(beginFight)에서 hold를 풀고, 전투를 오래 가리지 않도록 남은 시간을 짧은 꼬리(토스트 0.9s · 말풍선 0.7s)로 줄인다 */
+function releaseClearMessages() {
+  var did = false;
+  if (dropToastState.hold) { dropToastState.hold = false; if (dropToastState.t > 0.9) dropToastState.t = 0.9; did = true; }
+  if (typeof speech !== 'undefined' && speech.hold) { speech.hold = false; if (speech.t > 0.7) speech.t = 0.7; did = true; }
+  return did;
+}
 function showDropToast(t, equipped) {
   var rr = TOTEM_RAR[t.rarity];
   var sd = TOTEM_SETS[t.set];
@@ -15284,8 +15356,8 @@ function showDropToast(t, equipped) {
     '<span class="t-main"><span class="t-name" style="color:' + rr.color + '">' + esc(totemName(t)) + '</span><br>' +
     '<span class="t-sub">' + esc(totemStat(t)) + (sd ? ' · ' + esc(sd.tag) + ' 세트' : '') + ' · 가방에 보관</span></span>';
   el.dropToast.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { el.dropToast.classList.remove('show'); }, 2600);
+  dropToastState.t = 2.6; dropToastState.hold = false;
+  syncDropToastLayout();
 }
 /* v5.6 — 스테이지 클리어 시 랜덤 장비 드랍 알림 (토템 알림과 같은 형태의 반짝 토스트) */
 function showGearDropToast(inst, equipped) {
@@ -15296,8 +15368,8 @@ function showGearDropToast(inst, equipped) {
     '<span class="t-main"><span class="t-name" style="color:' + rr.color + '">장비 획득 · ' + esc(d.name) + '</span><br>' +
     '<span class="t-sub">' + rr.label + ' · ' + esc(gearSlotName(d.slot)) + ' · ' + esc(gearStatText(d)) + (sd ? ' · ' + sd.icon + ' ' + esc(sd.tag) + ' 세트' : '') + ' · 장비 가방에 보관</span></span>';
   el.dropToast.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { el.dropToast.classList.remove('show'); }, 3000);
+  dropToastState.t = 3.0; dropToastState.hold = false;
+  syncDropToastLayout();
 }
 
 /* ------------------------------------------------------ active buff chips */
@@ -15610,8 +15682,9 @@ function onStageTap(x, y) {
   var dmg = TAP_MULT * st.atk * (crit ? st.critMult : 1) * bossDmgMult(st, B.enemy);
   B.spirit.lunge = Math.max(B.spirit.lunge, 0.85);
   damageEnemy(dmg, crit, 'tap', st.lifesteal);
-  gainMp(MP_TAP_GAIN);
+  /* v7.16 — 타격음 싱크: 실제 데미지 적용·데미지 숫자 스폰(damageEnemy → addText) 바로 그 지점에서 타격음 */
   sfx('tap');
+  gainMp(MP_TAP_GAIN);
   S.taps = (S.taps || 0) + 1;
   if (!B.hintHidden && S.taps >= 3) { B.hintHidden = true; el.tapHint.style.opacity = '0'; }
 }
@@ -17440,6 +17513,10 @@ function resetBattleState() {
   B.lsPool = 0; B.passiveLsCd = 0; B.dung = null; B.savedRest = false; dungExitArmed = false;
   if (el.dungExit) el.dungExit.hidden = true;
   if (el.deathQuitBtn) el.deathQuitBtn.hidden = true;
+  /* v7.16 — 새 여정·처음부터 시작 등 전투 상태 초기화 시 남아 있던 토스트·말풍선도 지운다 */
+  if (typeof hideDropToast === 'function') hideDropToast();
+  if (typeof speech !== 'undefined') { speech.text = ''; speech.t = 0; speech.hold = false; speechCache = ''; }
+  if (el.speechBar) { el.speechBar.hidden = true; el.speechBar.classList.remove('show'); }
   FX.parts.length = 0; FX.texts.length = 0; FX.shots.length = 0; FX.rings.length = 0; FX.lines.length = 0; FX.slashes.length = 0;
 }
 function doResetRun() {
@@ -17959,7 +18036,8 @@ function drawEvoPreview(t) {
   var g = ctx.createRadialGradient(size / 2, size / 2, 10, size / 2, size / 2, 112);
   g.addColorStop(0, rgba(C.glow, 0.42)); g.addColorStop(1, rgba(C.glow, 0));
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(size / 2, size / 2, 112, 0, TAU); ctx.fill();
-  var r = (currentEvo.tier >= 3 ? 32 : currentEvo.tier === 2 ? 34 : 36);
+  /* v7.16 — 1~3차 스프라이트 배율 통일(3.3)에 맞춰 진화 미리보기 반지름 보정(예전 화면 크기 유지) */
+  var r = (currentEvo.tier >= 3 ? 38 : currentEvo.tier === 2 ? 37 : 36);
   drawSpirit(ctx, size / 2, size / 2 + 12, r, currentEvo.element, currentEvo.tier, t, { lunge: 0, hurt: 0, happy: Math.sin(t * 2) > 0.55 ? 1 : 0, mouthOpen: false, look: 0 });
   if (currentEvo.rarity === 'ultra' || currentEvo.rarity === 'rare' || currentEvo.rarity === 'secret') {
     var ult = currentEvo.rarity !== 'rare';
@@ -18133,7 +18211,7 @@ function openStageRest() {
   if (el.skillBar) el.skillBar.classList.add('rest-suppressed');   /* keep its height (stage never shrinks) but hide it */
   if (el.potionBar) el.potionBar.classList.add('rest-suppressed');
   if (el.tapHint) el.tapHint.classList.add('rest-suppressed');
-  if (typeof speech !== 'undefined') { speech.text = ''; speech.t = 0; }   /* the dialogue replaces any leftover speech bubble under the panel */
+  if (typeof speech !== 'undefined') { speech.text = ''; speech.t = 0; speech.hold = false; }   /* the dialogue replaces any leftover speech bubble under the panel */
   renderStageRest();
   if (el.restOverlay) el.restOverlay.hidden = false;
   updateRestSpiritLift();
@@ -18621,18 +18699,19 @@ function toggleSound() {
 
 /* ------------------------------------------------------------ main loop */
 /* ---------------------------------------------------- spirit speech bubbles */
-var speech = { text: '', t: 0 };
+var speech = { text: '', t: 0, hold: false };
 var speechCache = '';
 function showSpiritSpeech(text, secs) {
   if (!text) return;
-  speech.text = text; speech.t = secs || 5.6; speechCache = '';
+  speech.text = text; speech.t = secs || 5.6; speech.hold = false; speechCache = '';
   updateSpeech(0);
 }
 function updateSpeech(dt) {
   if (!el.speechBar) return;
-  if (speech.t > 0) {
+  /* v7.16 — IMG_0288: 보상·선택 오버레이(paused) 동안과 클리어 직후 hold 동안에는 말풍선 타이머가 줄지 않는다 */
+  if (speech.t > 0 && !paused && !speech.hold) {
     speech.t -= dt;
-    if (speech.t <= 0) { speech.text = ''; speech.t = 0; }
+    if (speech.t <= 0) { speech.text = ''; speech.t = 0; speech.hold = false; }
   }
   var key = speech.text || '';
   if (key === speechCache) return;
@@ -18688,6 +18767,7 @@ function frame(now) {
       drawStage();
     }
     updateSpeech(dt);
+    updateDropToast(dt);
   } else if (view === 'title') {
     /* v4.7 — skip the idle title canvas while the opening comic, evolution prelude, birth cutscene
        or boot loader covers it. Behind the boot loader the quiet loading wash is painted once and
@@ -19071,6 +19151,11 @@ G.__SR_UI__ = {
   getChest: function () { return { active: chestState.active, chapter: chestState.chapter, picked: chestState.picked, rewards: chestState.rewards.map(function (r) { return { tier: r.tier, type: r.type, label: r.label, gold: r.gold, potions: r.potions.slice(), gearKey: r.gear ? r.gear.key : null, gearUid: r.gear ? r.gear.uid : 0, totemId: r.totem ? r.totem.id : 0, totem: r.totem || null }; }), granted: chestState.granted }; },
   getDungLast: function () { return dungLast; }, getDungExit: function () { return { hidden: !!(el.dungExit && el.dungExit.hidden), armed: !!dungExitArmed, text: el.dungExit ? el.dungExit.textContent : '' }; },
   renderHelp: renderHelp, showDropToast: showDropToast, showGearDropToast: showGearDropToast, showSpiritSpeech: showSpiritSpeech,
+  /* v7.16 — 토스트·말풍선 프레임 타이머 훅(테스트·검수용) */
+  updateDropToast: updateDropToast, updateSpeech: updateSpeech, hideDropToast: hideDropToast, holdClearMessages: holdClearMessages, releaseClearMessages: releaseClearMessages,
+  getSpiritSizes: function () { return { scale: SPR_SPIRIT_SCALE.slice(), mult: SPR_SPIRIT_TIER_MULT.slice() }; },
+  getToast: function () { return { t: dropToastState.t, hold: dropToastState.hold, show: !!(el.dropToast && el.dropToast.classList.contains('show')) }; },
+  getSpeech: function () { return { text: speech.text, t: speech.t, hold: speech.hold, hidden: !!(el.speechBar && el.speechBar.hidden) }; },
   getDebuffPillHTML: function () { return el.buffRow ? el.buffRow.innerHTML : ''; },
   renderChallengeSheet: renderChallengeSheet, onChallengeAction: onChallengeAction, doGachaPull: doGachaPull,
   excavArtIdx: excavArtIdx, excavArtName: excavArtName, getExcavArt: getExcavArt, digArtState: digArtState, digArtPreload: digArtPreload, paintExcavBoard: paintExcavBoard,
