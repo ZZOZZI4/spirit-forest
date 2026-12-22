@@ -1160,15 +1160,48 @@ h1, h2, h3, p { margin: 0; }
 .buff-chip.enemy-debuff.db-burn { background: linear-gradient(90deg, #ffb38a 0%, #ff6f8f 100%); }
 .buff-chip.enemy-debuff.db-slow { background: linear-gradient(90deg, #a9e6ff 0%, #b68cff 100%); }
 .dung-exit {
-  position: absolute; top: 58px; right: 8px; z-index: 5; min-width: 38px; height: 38px; padding: 0 10px;
+  position: absolute; top: 22px; right: 10px; z-index: 5; min-width: 38px; height: 38px; padding: 0 10px;
   border: 0; border-radius: 999px; background: rgba(4, 18, 12, 0.78); color: #f0e6c4;
   font-size: 14px; font-weight: 800; display: grid; place-items: center;
   box-shadow: inset 0 0 0 1px rgba(239, 199, 102, 0.36), 0 4px 10px rgba(0, 0, 0, 0.35);
 }
 .dung-exit[hidden] { display: none; }
 .dung-exit.armed { width: auto; background: #ff5d7a; color: #2a0009; font-size: 12px; }
-.hunt-buff { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+/* v7.10 — 장비 던전: ✕ 는 적 체력바와 같은 최상단 줄의 우측 끝(HP바와 수직 중앙 정렬).
+   그만큼 적 체력바(enemyBar)의 오른쪽을 비워 두고, 물약 바는 일반 스테이지와 완전히 같은
+   우측 상단 자리(체력바 바로 아래)를 그대로 유지한다 — 보스 고블린 얼굴을 가리지 않는다. */
+.stage-wrap:has(#dungExit:not([hidden])) .enemy-bar { left: 37px; right: 58px; width: auto; transform: none; }
+/* v7.10 — 상단 헤더: 긴 던전 제목(⛏️ 2단계 중급 던전)이 [던전 2-1] 뱃지·스피커 아이콘을 침범하지 않게 */
+.chapter-info { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+#chapterLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#stageLabel { flex: none; }
+.top-actions { flex: none; }
+#gameScreen:has(#dungExit:not([hidden])) .chapter-info { gap: 4px; }
+#gameScreen:has(#dungExit:not([hidden])) #chapterLabel { font-size: 14.5px; }
+#gameScreen:has(#dungExit:not([hidden])) #stageLabel { font-size: 11px; padding: 2px 6px; }
+.hunt-buff { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-start; max-width: 100%; }
 .hunt-buff[hidden] { display: none; }
+.hunt-buff .buff-chip { white-space: normal; line-height: 1.25; max-width: 100%; box-sizing: border-box; }
+/* v7.10 — 보스 토벌 물약 바: 일반 스테이지·장비 던전과 같은 "체력바 우측 하단" 자리(상단 HUD 자세 줄 오른쪽).
+   플라스크 3종 + 사용 한도, 버튼 44×44(터치 최소 크기), 에메랄드+금테 알약 모양. */
+.hunt-top .hunt-potion-bar {
+  flex: none; width: auto; max-width: none; margin: 0; padding: 3px 6px 3px 5px; gap: 4px;
+  display: flex; align-items: center; justify-content: flex-start;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(8, 26, 19, 0.8) 0%, rgba(4, 16, 11, 0.88) 100%);
+  box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.46), inset 0 1px 0 rgba(255, 240, 190, 0.16), 0 4px 12px rgba(0, 0, 0, 0.42);
+  touch-action: manipulation;
+}
+.hunt-potion-bar .potion-btn { flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 12px; display: grid; place-items: center; gap: 0; }
+.hunt-potion-bar .potion-btn .pt-ico { display: grid; place-items: center; }
+.hunt-potion-bar .potion-btn .pt-ico .potion-flask { width: 26px; height: 26px; }
+.hunt-potion-bar .potion-btn .pt-name { display: none; }
+.hunt-potion-bar .potion-btn .pt-count { position: absolute; top: -5px; right: -3px; z-index: 2; line-height: 1; font-size: 9.5px; padding: 2px 5px; border-radius: 999px;
+  box-shadow: 0 0 0 1px rgba(8, 24, 17, 0.92), 0 1px 4px rgba(0, 0, 0, 0.45) !important; }
+.hunt-potion-bar .potion-btn .pt-cd { border-radius: 12px; }
+.hunt-potion-bar .potion-btn .pt-cd-txt { font-size: 11px; }
+.hunt-potion-bar .potion-cap { font-size: 8px; gap: 0; padding: 0 2px 0 1px; line-height: 1.05; color: #b6cdb9; }
+.hunt-potion-bar .potion-cap b { font-size: 11px; line-height: 1.1; color: #ffe7a6; }
 
 /* ------------------------------------------------------------ BOSS HUNT */
 #huntOverlay { padding: 0; align-items: stretch; justify-content: flex-start; background: #070a1c; z-index: 65; }
@@ -1179,15 +1212,48 @@ h1, h2, h3, p { margin: 0; }
   display: flex; flex-direction: column; gap: 6px; pointer-events: none;
 }
 .hunt-top > * { pointer-events: auto; }
-.hunt-toprow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.hunt-title { font-family: var(--display); font-size: 18px; color: #fff; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* v7.10 — 1줄: 제목 · 타이머 · ✕(우측 끝). 체력바는 그 아래 숨 쉬는 여백을 두고 조금 내려온다. */
+.hunt-toprow { display: flex; align-items: center; justify-content: flex-start; gap: 8px; }
+.hunt-title { flex: 1 1 auto; font-family: var(--display); font-size: 18px; color: #fff; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .hunt-timer { font-family: var(--display); font-size: 20px; color: #ffe08a; background: rgba(7, 10, 28, 0.72); border-radius: 999px; padding: 2px 12px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14); white-space: nowrap; flex: none; }
 .hunt-timer.low { color: #ff8b9d; animation: huntPulse 0.55s ease-in-out infinite alternate; }
 @keyframes huntPulse { from { transform: scale(1); } to { transform: scale(1.09); } }
-.hunt-ehp { height: 16px; }
+/* v7.10 — 보스 토벌 체력바: 두툼한(24px) 보스전 전용 바 — 이중 금테 프레임 + 드래곤 크레스트 원화(SVG) +
+   진홍→호박→황금 다단 그라데이션 + 상단 하이라이트 광택 + 잔여 데미지 잔상 바 + 보호 자세/그로기 테두리 글로우 */
+.hunt-hpwrap {
+  position: relative; margin-top: 8px; padding: 2px; border-radius: 999px;
+  background: linear-gradient(180deg, #fff0c0 0%, #e2ba62 18%, #8a5a20 50%, #e2ba62 80%, #fff3c9 100%);
+  box-shadow: 0 0 0 1px rgba(58, 28, 8, 0.95), 0 2px 0 rgba(20, 8, 4, 0.9), 0 5px 14px rgba(0, 0, 0, 0.55), 0 0 16px rgba(255, 160, 80, 0.22);
+  transition: box-shadow 0.2s;
+}
+.hunt-hpwrap::before {
+  content: ''; position: absolute; inset: 1px; border-radius: 999px; pointer-events: none; z-index: 1;
+  border: 1px solid rgba(70, 28, 12, 0.85);
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 190, 0.35);
+}
+.hunt-hpwrap.guard { box-shadow: 0 0 0 1px rgba(58, 28, 8, 0.95), 0 2px 0 rgba(20, 8, 4, 0.9), 0 5px 14px rgba(0, 0, 0, 0.55), 0 0 16px rgba(120, 200, 255, 0.34); }
+.hunt-hpwrap.break { box-shadow: 0 0 0 1px rgba(58, 28, 8, 0.95), 0 2px 0 rgba(20, 8, 4, 0.9), 0 5px 14px rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 210, 90, 0.9); animation: huntHpBreakPulse 0.8s ease-in-out infinite alternate; }
+@keyframes huntHpBreakPulse { from { filter: brightness(1); } to { filter: brightness(1.14); } }
+.hunt-hp-crest { position: absolute; left: 3px; top: -13px; width: 42px; height: 26px; z-index: 2; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.55)); }
+.hunt-hpbar {
+  position: relative; height: 24px; border-radius: 999px; overflow: hidden;
+  background: linear-gradient(180deg, #1a0508 0%, #340c12 55%, #150406 100%);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), inset 0 -1px 2px rgba(0, 0, 0, 0.55);
+}
+.hunt-hp-lag { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #fff0b0 0%, #ffc64d 100%); opacity: 0.92; }
+.hunt-hp-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #d81b3c 0%, #ff3d4f 22%, #ff7b3a 48%, #ffb43c 72%, #ffd95e 90%, #ffeaa0 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -4px 6px rgba(96, 0, 16, 0.55), 0 0 10px rgba(255, 110, 60, 0.5);
+  transition: width 0.09s linear; }
+.hunt-hp-gloss { position: absolute; left: 5px; right: 5px; top: 1.5px; height: 8px; border-radius: 999px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.08) 70%, rgba(255, 255, 255, 0) 100%); }
+.hunt-hp-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
+  font-family: var(--body); font-size: 13px; font-weight: 900; letter-spacing: 0.02em; color: #fffbe8;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 6px rgba(30, 6, 4, 0.9); }
 .hunt-row2 { display: flex; align-items: center; gap: 8px; }
 .hunt-stance {
-  flex: 1; min-width: 0; font-size: 11.5px; font-weight: 800; padding: 6px 10px; border-radius: 999px;
+  flex: 1; min-width: 0; font-size: 11px; font-weight: 800; padding: 6px 8px; border-radius: 999px;
   background: rgba(7, 10, 28, 0.68); color: #9fe8ff; box-shadow: inset 0 0 0 1px rgba(120, 190, 255, 0.26);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
@@ -1816,7 +1882,13 @@ body {
     linear-gradient(180deg, rgba(3,12,9,0) 37%, rgba(3,12,9,0.46) 47%, rgba(3,12,9,0.62) 58%, rgba(3,12,9,0.58) 78%, rgba(3,12,9,0.14) 92%, rgba(3,12,9,0) 100%);
 }
 .cut-skip { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; z-index: 6; border: 0; border-radius: 999px; padding: 8px 13px; font-size: 12px; font-weight: 800; color: #f0e6c4; background: rgba(4, 18, 12, 0.6); box-shadow: inset 0 0 0 1px rgba(239, 199, 102, 0.32); cursor: pointer; }
-.cut-text { position: absolute; left: 50%; top: 45.5%; transform: translateX(-50%); z-index: 4; width: 90%; max-width: 336px; text-align: center; pointer-events: none; display: flex; flex-direction: column; align-items: center; }
+/* v7.10 — 엔딩 컷신 하단: 문구(.cut-text)와 [여정 기록 보기](#cutNext)를 한 flex-column 안에 순서대로 배치한다.
+   상단 .cut-topspace(45.5%, flex-shrink)가 390×844에서는 기존과 같은 높이를 잡고, 짧은 뷰포트(667~740)에서는
+   이 여백만 먼저 줄어들어 버튼이 언제나 결말 문구 아래에 놓인다 — 버튼이 문구를 가리는 일이 없다. */
+.cut-bottom { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 0; gap: clamp(8px, 1.6vh, 14px); pointer-events: none; }
+.cut-bottom[hidden] { display: none; }
+.cut-topspace { flex: 0 1 45.5%; min-height: 0; width: 100%; }
+.cut-text { position: relative; flex: none; z-index: 4; width: 90%; max-width: 336px; text-align: center; pointer-events: none; display: flex; flex-direction: column; align-items: center; }
 .cut-title-row { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
 .cut-leaf { flex: none; background: center / 100% 100% no-repeat; filter: drop-shadow(0 0 7px rgba(255,220,130,0.5)); opacity: 0; transition: opacity 1.2s ease; }
 .cut-title-row.show .cut-leaf { opacity: 1; }
@@ -1846,19 +1918,28 @@ body {
 .cut-msg-line { font-size: 16.5px; font-weight: 800; color: #fff6dc; line-height: 1.62; margin-bottom: 8px; text-wrap: balance; }
 .cut-msg-sub { font-size: 12.5px; font-weight: 800; color: #ffe08a; letter-spacing: 0.01em; }
 .cut-msg-end { font-size: 13px; color: #dcebda; line-height: 1.68; text-wrap: pretty; }
-.cut-bottom { position: absolute; left: 0; right: 0; bottom: calc(15px + env(safe-area-inset-bottom)); z-index: 5; display: flex; justify-content: center; pointer-events: none; }
-.cut-bottom[hidden] { display: none; }
 .cut-next {
-  position: relative; pointer-events: auto; width: 232px; height: 92px; padding: 0 30px 12px; border: 0; cursor: pointer;
+  position: relative; flex: none; pointer-events: auto; width: 152px; height: 56px; padding: 0 16px 4px; border: 0; cursor: pointer;
+  margin-top: auto; margin-bottom: calc(14px + env(safe-area-inset-bottom));
   display: inline-flex; align-items: center; justify-content: center;
-  font-family: var(--display); font-size: 19.5px; color: #33200a; font-weight: 800; letter-spacing: 0.01em;
+  font-family: var(--display); font-size: 15.5px; color: #33200a; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap;
   background: var(--evo-btn) center / 100% 100% no-repeat;
-  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
   text-shadow: 0 1px 0 rgba(255, 248, 220, 0.55);
   transition: transform 0.12s ease-out, filter 0.15s;
 }
 .cut-next[hidden] { display: none; }
 .cut-next:active { transform: translateY(2px) scale(0.98); filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.5)) brightness(1.04); }
+/* v7.10 — 짧은 아이폰 인앱 브라우저(높이 740px 이하)에서는 문구 사이 간격·글자를 살짝 조여
+   버튼 위로 결말 문구가 한 글자도 가리지 않고 다 들어오게 한다 (390×844 비율은 그대로). */
+@media (max-height: 740px) {
+  .cut-crown { line-height: 1.08; }
+  .cut-title-rule { margin: 2px 0 6px; }
+  .cut-diamond { margin: 7px auto; }
+  .cut-msg-line { font-size: 15.5px; line-height: 1.55; margin-bottom: 6px; }
+  .cut-msg-sub { font-size: 12px; }
+  .cut-msg-end { font-size: 12.5px; line-height: 1.58; }
+}
 
 /* spirit speech bubble & evo line */
 /* v7.8 — 정령 말풍선은 스테이지 상단(적 이름/HP바 바로 아래)으로: 하단 근경 정령·몬스터를 가리지 않는다. */
@@ -2967,7 +3048,7 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
    가로 물약줄을 없애고 그만큼 전투 스테이지를 넓힘. 터치 버블링은 JS에서 stopPropagation으로 차단. */
 /* v7.2 — 물약 바를 좌측 하단으로 내리고, 전투창 금테두리·좌측 나뭇잎 코너 안쪽(14px 여백)에 깔끔히 */
 .stage-wrap .potion-bar {
-  position: absolute; left: auto; right: 8px; top: 54px; bottom: auto; z-index: 5;
+  position: absolute; left: auto; right: 10px; top: 62px; bottom: auto; z-index: 5;
   width: auto; max-width: none; margin: 0; padding: 4px 6px 4px 5px; gap: 4px;
   display: flex; align-items: center; justify-content: flex-start;
   border-radius: 16px;
@@ -2975,13 +3056,10 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
   box-shadow: inset 0 0 0 1px rgba(226, 186, 98, 0.42), inset 0 1px 0 rgba(255, 240, 190, 0.14), 0 4px 12px rgba(0, 0, 0, 0.42);
   touch-action: manipulation;
 }
-/* v7.6 — 물약 바를 스테이지 우측 상단(적 이름/HP 바 바로 아래, top 54·right 8)으로 옮겼다.
-   좌상단 top 54의 버프/디버프 칩 줄과 겹치지 않게 버프 줄 폭을 제한하고, 던전 ✕ 버튼(top 58·right 8·38px,
-   두 번 누르면 넓어지는 '한 번 더 누르면 나가기' 포함)이 보일 때는 그 아래(top 102)로 내려 겹침·터치 가로채기를 막는다.
-   좌측 하단이 비은 만큼 내 정령을 스테이지 하단 금테두리 바로 위 근경까지 내린다. */
-.stage-wrap:has(#dungExit:not([hidden])) .potion-bar { right: 8px; top: 102px; }
-.stage-wrap .buff-row { max-width: calc(100% - 176px); }
-.stage-wrap:has(#dungExit:not([hidden])) .buff-row { max-width: calc(100% - 54px); }
+/* v7.10 — 물약 바는 일반 스테이지·장비 던전 모두 같은 우측 상단(적 HP 바 바로 아래, right 10·top 62).
+   던전 ✕ 가 적 HP 바 줄 우측 끝(top 22·right 10·38px)으로 들어가도 물약 바는 내려가지 않는다(보스 고블린 얼굴 비가림).
+   top 62 는 던전 ✕ 아랫감(60)을 피하고 적 HP 바 아랫줄(≈48) 바로 아래에 오는 자리. */
+.stage-wrap .buff-row { max-width: calc(100% - 188px); }
 .stage-wrap .buff-row .buff-chip { white-space: normal; line-height: 1.25; max-width: 100%; box-sizing: border-box; }
 /* v7.4 — IMG_0246: 스테이지 대화가 열려 있는 동안(정령과의 대화 #restOverlay · 정령 말풍선 #speechBar)에는
    물약 바와 터치 안내를 절대 위에 겹쳐 띄우지 않는다. JS의 .rest-suppressed 동기화 + CSS :has() 이중 보장. */
@@ -3615,18 +3693,21 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
   <canvas id="cutCanvas"></canvas>
   <div class="cut-veil" aria-hidden="true"></div>
   <button id="cutSkip" class="cut-skip">건너뛰기 ▸</button>
-  <div class="cut-text">
-    <div id="cutTitleRow" class="cut-title-row">
-      <span class="cut-leaf l" aria-hidden="true"></span>
-      <h2 id="cutCrown" class="cut-crown">동글</h2>
-      <span class="cut-leaf r" aria-hidden="true"></span>
+  <div class="cut-bottom">
+    <div class="cut-topspace" aria-hidden="true"></div>
+    <div class="cut-text">
+      <div id="cutTitleRow" class="cut-title-row">
+        <span class="cut-leaf l" aria-hidden="true"></span>
+        <h2 id="cutCrown" class="cut-crown">동글</h2>
+        <span class="cut-leaf r" aria-hidden="true"></span>
+      </div>
+      <div id="cutTitleRule" class="cut-title-rule" aria-hidden="true"><span class="cut-rule-gem"></span></div>
+      <div id="cutName" class="cut-name"></div>
+      <div class="cut-diamond" aria-hidden="true"></div>
+      <div id="cutMsg" class="cut-msg"></div>
     </div>
-    <div id="cutTitleRule" class="cut-title-rule" aria-hidden="true"><span class="cut-rule-gem"></span></div>
-    <div id="cutName" class="cut-name"></div>
-    <div class="cut-diamond" aria-hidden="true"></div>
-    <div id="cutMsg" class="cut-msg"></div>
+    <button id="cutNext" class="cut-next" hidden>여정 기록 보기</button>
   </div>
-  <div class="cut-bottom"><button id="cutNext" class="cut-next" hidden>여정 기록 보기</button></div>
 </div>
 <div id="endingOverlay" class="overlay ending" hidden>
   <div class="ending-inner">
@@ -3733,19 +3814,38 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
     <div class="hunt-toprow">
       <span id="huntTitle" class="hunt-title"></span>
       <span id="huntTimer" class="hunt-timer">60.0초</span>
-    </div>
-    <div class="ehp hunt-ehp"><div id="huntHpFill"></div><span id="huntHpText"></span></div>
-    <div class="hunt-row2">
-      <span id="huntStance" class="hunt-stance"></span>
       <button id="huntForfeit" class="hunt-close" aria-label="사냥 포기">✕</button>
     </div>
+    <div id="huntHpWrap" class="hunt-hpwrap guard">
+      <svg class="hunt-hp-crest" viewBox="0 0 64 40" aria-hidden="true">
+        <defs>
+          <linearGradient id="hhcGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffeeb4"/><stop offset="0.55" stop-color="#e2ba62"/><stop offset="1" stop-color="#8a5a20"/></linearGradient>
+          <linearGradient id="hhcGem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a9c"/><stop offset="0.5" stop-color="#e02f55"/><stop offset="1" stop-color="#7a0f24"/></linearGradient>
+        </defs>
+        <path d="M25 17C19 8 10 4 2 7c6 4 10 8 13 12-5-1-9 0-11 4 7-2 14 0 21 5z" fill="url(#hhcGold)" stroke="#6d4318" stroke-width="1"/>
+        <path d="M39 17c6-9 15-13 23-10-6 4-10 8-13 12 5-1 9 0 11 4-7-2-14 0-21 5z" fill="url(#hhcGold)" stroke="#6d4318" stroke-width="1"/>
+        <path d="M32 1 43 16 32 38 21 16z" fill="url(#hhcGem)" stroke="#ffeeb4" stroke-width="1.4"/>
+        <path d="M32 7 37.5 16 32 30 26.5 16z" fill="rgba(255,255,255,0.28)"/>
+        <circle cx="30" cy="12" r="1.6" fill="#fff6d0"/>
+      </svg>
+      <div id="huntHpBar" class="hunt-hpbar">
+        <div id="huntHpLag" class="hunt-hp-lag"></div>
+        <div id="huntHpFill" class="hunt-hp-fill"></div>
+        <span class="hunt-hp-gloss" aria-hidden="true"></span>
+        <span id="huntHpText" class="hunt-hp-text"></span>
+      </div>
+    </div>
+    <div class="hunt-row2">
+      <span id="huntStance" class="hunt-stance"></span>
+      <div id="huntPotionBar" class="potion-bar hunt-potion-bar" aria-label="보스 토벌 물약"></div>
+    </div>
+    <div id="huntBuff" class="hunt-buff" hidden></div>
   </div>
   <div class="hunt-bottom">
     <div class="hunt-prow">
       <span id="huntHearts" class="hunt-hearts"></span>
       <div class="hunt-mpbar"><div id="huntMpFill"></div><span id="huntMpText"></span></div>
     </div>
-    <div id="huntBuff" class="hunt-buff" hidden></div>
     <div id="huntSkills" class="hunt-skills"></div>
     <div class="hunt-tip" id="huntTip">빛나는 약점을 터치해 보호 자세를 무너뜨려요!</div>
   </div>
@@ -3899,13 +3999,26 @@ var DEBUFFS = {
    e.g. 🔥 맹독 저주 초당 피해 -1 · 4초 · 🌀 마력 침식 공격력 -20% · 5초 · 타오르는 투지 공격력 +35% · 8초 */
 function debuffPillText(dk, dd) {
   var D = DEBUFFS[dk]; if (!D) return '';
+  /* v7.10 — 중첩(stacks)을 허용하는 디버프(보스 토벌 2단계)는 ×N 을 붙이고 지속 피해도 중첩만큼 커진다 */
+  var stk = (dd && dd.stacks > 1) ? dd.stacks : 1;
   var eff = D.fx;
-  if (dk === 'burn') eff = '초당 피해 -' + ((dd && dd.dps) ? dd.dps : 1);
-  return D.icon + ' ' + D.name + ' ' + eff + ' · <b>' + Math.max(1, Math.ceil(dd.t)) + '초</b>';
+  if (dk === 'burn') eff = '초당 피해 -' + (((dd && dd.dps) ? dd.dps : 1) * stk);
+  else if (stk > 1) {
+    if (D.atkPct) eff = '공격력 ' + Math.round(D.atkPct * stk * 100) + '%';
+    else if (D.asPct) eff = '공격속도 ' + Math.round(D.asPct * stk * 100) + '%';
+    else if (D.dmgTaken) eff = '받는 피해 +' + Math.round(D.dmgTaken * stk * 100) + '%';
+  }
+  return D.icon + ' ' + D.name + (stk > 1 ? ' ×' + stk : '') + ' ' + eff + ' · <b>' + Math.max(1, Math.ceil(dd.t)) + '초</b>';
 }
 function debuffEffectText(dk, dd) {
   var D = DEBUFFS[dk]; if (!D) return '';
-  if (dk === 'burn') return D.desc + (dd && dd.dps ? ' (초당 피해 ' + dd.dps + ')' : '');
+  var stk = (dd && dd.stacks > 1) ? dd.stacks : 1;
+  if (dk === 'burn') return D.desc + (dd && dd.dps ? ' (초당 피해 ' + (dd.dps * stk) + ')' : '');
+  if (stk > 1) {
+    if (D.atkPct) return D.dur + '초간 공격력 ' + Math.round(D.atkPct * stk * 100) + '% (×' + stk + ' 중첩)';
+    if (D.asPct) return D.dur + '초간 공격속도 ' + Math.round(D.asPct * stk * 100) + '% (×' + stk + ' 중첩)';
+    if (D.dmgTaken) return D.dur + '초간 받는 피해 +' + Math.round(D.dmgTaken * stk * 100) + '% (×' + stk + ' 중첩)';
+  }
   return D.desc;
 }
 var DEBUFF_CLEANSE_TIP = '🌿 정화 물약으로 즉시 해제';
@@ -5563,6 +5676,9 @@ var BOSS_HUNT = [
     hp: 6800, atk: 5.5, int: 3.4, time: 60,
     weakInt: 2.3, weakLife: 2.0, weakR: 0.085, weakNeed: 3, weakMult: 2.2,
     staggerT: 4.5, activeMult: 0.20, staggerMult: 2.4, winGold: 150, loseGold: 0,
+    /* v7.10 — 보스 토벌 디버프 패턴: 텔레그래프 예고(DEBUFF_TELEGRAPH) 뒤 한 종류가 착지한다.
+       1단계는 단일 디버프(🔥 맹독 저주, 1중첩)만 주기적으로 — 정화 물약이나 HP 회복으로 충분히 맞설 수 있다. */
+    debuff: { first: 6.5, every: 10.0, keys: ['burn'], stacks: 1, burnDps: 1 },
     step: '1단계', arena: '푸른 유적 아레나', recPower: 10000, recLv: 'Lv.5~8',
     desc: '1차 진화 보스 — 첫 번째 토벌 기회'
   },
@@ -5572,6 +5688,9 @@ var BOSS_HUNT = [
     hp: 48000, atk: 9, int: 3.0, time: 70,
     weakInt: 1.75, weakLife: 1.45, weakR: 0.068, weakNeed: 3, weakMult: 2.4,
     staggerT: 4.0, activeMult: 0.18, staggerMult: 2.4, winGold: 450, loseGold: 0,
+    /* v7.10 — 2단계는 더 높은 난이도: 🌀 마력 침식(공격력 -40%) ↔ 🔥 맹독 저주(초당 -2)를 번갈아 2중첩으로 건다.
+       한 번에 2중첩으로 착지하고, 정화 물약(🌿)이 모든 디버프·중첩을 즉시 지운다. */
+    debuff: { first: 5.5, every: 9.0, keys: ['weaken', 'burn'], stacks: 2, burnDps: 1 },
     step: '2단계', arena: '용암 수정 아레나', recPower: 30000, recLv: 'Lv.15~18',
     desc: '3차 진화 보스 — 훨씬 강력하지만 보상도 크다'
   }
@@ -7762,11 +7881,13 @@ function applyDebuffMods(st, debuffs) {
   for (k in debuffs) {
     var d = debuffs[k]; if (!d || d.t <= 0) continue;
     var D = DEBUFFS[k]; if (!D) continue;
+    /* v7.10 — 중첩(stacks): 보스 토벌 2단계의 2중첩 디버프는 효과도 2배(예: 침식 ×2 = 공격력 -40%) */
+    var sn = (d.stacks && d.stacks > 1) ? d.stacks : 1;
     if (!out) { out = {}; for (var kk in st) out[kk] = st[kk]; }
-    if (D.atkPct) out.atk = out.atk * (1 + D.atkPct);
-    if (D.asPct) out.aps = Math.max(0.25, out.aps * (1 + D.asPct));
-    if (D.dmgTaken) out.dmgTaken = out.dmgTaken * (1 + D.dmgTaken);
-    if (D.mpRegenPct) out.mpRegen = out.mpRegen * (1 + D.mpRegenPct);
+    if (D.atkPct) out.atk = out.atk * (1 + D.atkPct * sn);
+    if (D.asPct) out.aps = Math.max(0.25, out.aps * (1 + D.asPct * sn));
+    if (D.dmgTaken) out.dmgTaken = out.dmgTaken * (1 + D.dmgTaken * sn);
+    if (D.mpRegenPct) out.mpRegen = out.mpRegen * (1 + D.mpRegenPct * sn);
   }
   return out || st;
 }
@@ -13661,7 +13782,9 @@ var H = {
   t: 0, timeLeft: 0, timeMax: 0,
   boss: null, weak: null, weakTimer: 0, weakHits: 0, staggerT: 0,
   cds: [0, 0, 0, 0], tapCd: 0, enemyHitT: 0,
-  dmgDealt: 0, result: null, goldGain: 0, gearDrop: null, resultShown: false,
+  /* v7.10 — 보스 토벌 물약(일반 스테이지와 같은 규칙: 판당 최대 2회 · 공용 8초 쿨타임) · 보스 디버프 · 텔레그래프 캐스팅 */
+  potCd: 0, potUsed: 0, debuffs: {}, debuffIdx: 0, debuffTimer: 0, castT: 0, castKey: '',
+  dmgDealt: 0, hpLag: 0, hpLagHold: 0, result: null, goldGain: 0, gearDrop: null, resultShown: false,
   fx: { parts: [], texts: [], rings: [] },
   buffs: [],
   spirit: { lunge: 0, hurt: 0, happy: 0 },
@@ -13681,7 +13804,8 @@ function huntStats() {
   S.retry = 0;
   var st = computeStats();
   S.retry = r;
-  return applyBuffMods(st, H.buffs);
+  /* v7.10 — 보스가 건 디버프(약화·맹독 등, 중첩 포함)를 일반 전투 battleStats 와 같은 방식으로 적용 */
+  return applyDebuffMods(applyBuffMods(st, H.buffs), H.debuffs);
 }
 
 /* perf — the hunt canvas size is cached (measured on huntStart / resize / ResizeObserver)
@@ -13735,8 +13859,11 @@ function huntLayout() {
   var bossFly = (typeof SPR_FLYING !== 'undefined' && H.cfg && SPR_FLYING[H.cfg.sprite]) ? 1 : 0;
   if (bossFly) {
     bossX = W * 0.655;
-    /* 상단 HUD(제목·HP·자세 줄) 아래로 날개 윗부분이 걸치지 않게 + 폭포 앞 하늘(H·31.5%) */
-    var flyMinY = 108 * u + bossS * 0.46;
+    /* v7.10 — 상단 HUD(제목·✕ 줄 → 체력바 → 자세·물약 줄 → 알약 줄, 끝 y≈176) 아래로 비행 드래곤과 예고 문구(y 188)
+       가 겹치지 않게: 드래곤의 보이는 윗변(α-top 0.138~0.144·bossS)이 204px 아래에 오도록 최소 y 를 잡는다.
+       390×844 에서는 기존 비행 위치에서 조금만 내려가고, 짧은 화면에서도 체력바·알약과 겹치지 않는다. */
+    var flySafeY = 204 + bossS * 0.365;
+    var flyMinY = Math.max(108 * u + bossS * 0.46, flySafeY);
     bossY = clamp(Math.max(Ht * 0.315, flyMinY), bossS * 0.5 + 4, Ht * 0.52);
     bossShadowY = 0;
   }
@@ -13834,6 +13961,8 @@ function huntStart(slot) {
   };
   H.weak = null; H.weakTimer = 1.5; H.weakHits = 0; H.staggerT = 0;
   H.cds = [0, 0, 0, 0]; H.tapCd = 0; H.enemyHitT = 0; H.dmgDealt = 0; H.buffs = [];
+  H.hpLag = cfg.hp; H.hpLagHold = 0;
+  H.potCd = 0; H.potUsed = 0; H.debuffs = {}; H.debuffIdx = 0; H.debuffTimer = cfg.debuff ? (cfg.debuff.first || 6) : 0; H.castT = 0; H.castKey = '';
   H.result = null; H.goldGain = 0; H.gearDrop = null; H.ended = false; H.active = true; H.resultShown = false;
   H.shakeT = 0; H.shakeMag = 0;
   H.fx.parts.length = 0; H.fx.texts.length = 0; H.fx.rings.length = 0;
@@ -13853,6 +13982,7 @@ function huntStart(slot) {
   if (el.huntForfeit) { el.huntForfeit.classList.remove('armed'); el.huntForfeit.textContent = '✕'; el.huntForfeit.setAttribute('aria-label', '사냥 포기'); }
   el.huntTitle.textContent = cfg.name + ' · ' + cfg.sub;
   renderHuntSkills();
+  renderHuntPotionBar();
   recomputePaused();
   measureHuntSize();
   huntLayout();
@@ -13916,10 +14046,11 @@ function updateHuntSkillFrame() {
   }
 }
 
-/* v7.7 — 보스 머리 위 안내 문구 y: 비행 드래곤은 상단 HUD(약 104u) 아래로 내려 겹치지 않게 */
+/* v7.10 — 보스 머리 위 안내 문구 y: 비행 드래곤이면 상단 HUD(물약 칸 끝 y≈172 · 디버프 알약 y≈176) 아래
+   예고/파괴 문구 자리(y 188)로 내리고, 그 아래로 드래곤의 보이는 날개(≈y 204+)가 온다. */
 function huntBossTextY(lay, off) {
   var y = lay.bossTop - off;
-  if (lay.bossFly) y = Math.max(y, 112 * lay.u);
+  if (lay.bossFly) y = Math.max(y, 188);
   return y;
 }
 /* ------------------------------------------------------------- hunt loop */
@@ -13945,10 +14076,16 @@ function updateHunt(dt) {
   b.hitFlash = Math.max(0, b.hitFlash - dt * 7);
   b.lunge = Math.max(0, b.lunge - dt * 4.2);
   b.knock = Math.max(0, b.knock - dt * 6);
+  /* v7.10 — 체력바 잔상(잔여 데미지 바): 잠깐 멈췄다가 실제 HP 를 늦게 따라가며 줄어든다 */
+  if (H.hpLag > b.hp) {
+    if (H.hpLagHold > 0) H.hpLagHold = Math.max(0, H.hpLagHold - dt);
+    else H.hpLag = Math.max(b.hp, H.hpLag - Math.max(b.maxHp * 0.06, (H.hpLag - b.hp) * 3.0) * dt);
+  } else { H.hpLag = b.hp; H.hpLagHold = 0; }
   if (H.shakeT > 0) H.shakeT = Math.max(0, H.shakeT - dt);
   if (H.shakeT <= 0) H.shakeMag = 0;
   for (var i = 0; i < 4; i++) if (H.cds[i] > 0) H.cds[i] = Math.max(0, H.cds[i] - dt);
   H.tapCd = Math.max(0, H.tapCd - dt);
+  if (H.potCd > 0) H.potCd = Math.max(0, H.potCd - dt);
   for (i = H.buffs.length - 1; i >= 0; i--) { H.buffs[i].t -= dt; if (H.buffs[i].t <= 0) H.buffs.splice(i, 1); }
   /* v3.1 — no passive MP regen: only MP-regen buff skills recharge MP over time */
   var mpRate = buffMpRegenRate(st, H.buffs);
@@ -13969,6 +14106,45 @@ function updateHunt(dt) {
     } else {
       H.weakTimer -= dt;
       if (H.weakTimer <= 0) spawnHuntWeak(lay);
+    }
+  }
+  /* v7.10 — 보스가 건 디버프: 지속 시간이 줄고, 🔥 맹독은 1초마다 중첩만큼 피해를 준다(일반 전투와 같은 규칙) */
+  var dbKeys = Object.keys(H.debuffs || {});
+  if (dbKeys.length) {
+    var dbChanged = false;
+    for (i = 0; i < dbKeys.length; i++) {
+      var dbk = dbKeys[i], dbv = H.debuffs[dbk];
+      if (!dbv) continue;
+      dbv.t -= dt;
+      if (dbk === 'burn' && dbv.t > 0) {
+        var bstk = (dbv.stacks && dbv.stacks > 1) ? dbv.stacks : 1;
+        dbv.tick = (dbv.tick || 0) + dt;
+        while (dbv.tick >= 1) {
+          dbv.tick -= 1;
+          var bdps = (dbv.dps || 1) * bstk;
+          S.hp -= bdps;
+          hfxText(lay.spX + rand(-8, 8), lay.spTop - 12, '-' + bdps, '#ff8a4d', 14);
+          hfxBurst(lay.spX, lay.spY, '#ff8a4d', 4);
+          updateHuntHud(true);
+          if (S.hp <= 0) { S.hp = 0; huntEnd(false); return; }
+        }
+      }
+      if (dbv.t <= 0) { delete H.debuffs[dbk]; dbChanged = true; }
+    }
+    if (dbChanged) updateHuntHud(true);
+  }
+  /* v7.10 — 보스 디버프 시전 텔레그래프(예고) → DEBUFF_TELEGRAPH 초 뒤 착지 */
+  var dcfg = H.cfg.debuff;
+  if (dcfg) {
+    if (H.castT > 0) {
+      H.castT -= dt;
+      if (H.castT <= 0) {
+        var ck = H.castKey; H.castKey = '';
+        if (ck) { huntApplyDebuff(ck); if (H.ended) return; }
+      }
+    } else {
+      H.debuffTimer -= dt;
+      if (H.debuffTimer <= 0) huntDebuffCastStart();
     }
   }
   /* boss attack */
@@ -13996,6 +14172,186 @@ function huntBossHit() {
   if (S.hp <= 0) { S.hp = 0; huntEnd(false); }
 }
 
+/* =======================================================================
+   v7.10 — 보스 토벌 확장: 보스 디버프 패턴 · 물약 3종
+   일반 전투의 DEBUFFS(🔥 맹독 저주 · 🌀 마력 침식 …)·POTIONS·공용 8초 쿨타임·판당 2회 한도 규칙을
+   그대로 재사용한다. 1단계는 단일 디버프, 2단계는 2종을 번갈아 2중첩으로 건다.
+   ======================================================================= */
+function huntHasDebuffs() {
+  if (!H.debuffs) return false;
+  for (var k in H.debuffs) if (H.debuffs[k] && H.debuffs[k].t > 0) return true;
+  return false;
+}
+/* --- 보스 디버프 시전: 텔레그래프 예고 → DEBUFF_TELEGRAPH 초 뒤 착지 --- */
+function huntDebuffCastStart() {
+  var dcfg = H.cfg && H.cfg.debuff;
+  if (!dcfg || H.ended) return;
+  var keys = dcfg.keys || [];
+  if (!keys.length) return;
+  var key = keys[(H.debuffIdx || 0) % keys.length];
+  H.debuffIdx = (H.debuffIdx || 0) + 1;
+  H.debuffTimer = dcfg.every || 9;
+  H.castT = DEBUFF_TELEGRAPH;
+  H.castKey = key;
+  var D = DEBUFFS[key];
+  if (!D) return;
+  var lay = H.layout || huntLayout();
+  var stk = Math.max(1, dcfg.stacks || 1);
+  /* 드래곤 머리 위에 예고 문구(비행 드래곤도 상단 HUD 아래) + 색 링 + 흔들림 + 전투 효과음 */
+  hfxText(lay.bossX, huntBossTextY(lay, 26), D.icon + ' ' + D.name + (stk > 1 ? ' ×' + stk : '') + '!', D.color, 18, true);
+  hfxRing(lay.bossX, lay.bossY, D.color, lay.bossR * 0.6, lay.bossR * 2.2, 0.5, 4);
+  hfxBurst(lay.bossX, lay.bossY, D.color, 8);
+  shakeHunt(3, 0.16);
+  sfx('enemy');
+}
+function huntApplyDebuff(key) {
+  if (H.ended || !H.active) return;
+  var D = DEBUFFS[key];
+  var dcfg = (H.cfg && H.cfg.debuff) || {};
+  if (!D) return;
+  var st = huntStats();
+  /* v5.4 와 같은 규칙: 정화 토템·투구의 디버프 지속 감소(debuffRes)가 보스 토벌에서도 들는다 */
+  var res = Math.max(0, Math.min(0.75, st.debuffRes || 0));
+  var dur = Math.max(1, Math.round(D.dur * (1 - res) * 10) / 10);
+  var maxStk = Math.max(1, dcfg.stacks || 1);
+  var prev = H.debuffs[key];
+  var stacks = (dcfg.stacks > 1) ? maxStk : 1;
+  /* 같은 디버프가 아직 남아 있는 동안 또 걸리면 최대 중첩까지 한 겹 더 쌓인다 */
+  if (prev && prev.t > 0) stacks = Math.min(maxStk, Math.max(stacks, (prev.stacks || 1) + 1));
+  H.debuffs[key] = { key: key, t: dur, dur: dur, dps: key === 'burn' ? (dcfg.burnDps || 1) : 0, tick: 0, stacks: stacks };
+  var lay = H.layout || huntLayout();
+  hfxText(lay.spX, lay.spTop - 22, D.icon + ' ' + D.name + (stacks > 1 ? ' ×' + stacks : '') + '!', D.color, 16, true);
+  hfxBurst(lay.spX, lay.spY, D.color, 10);
+  hfxRing(lay.spX, lay.spY, D.color, lay.spR * 0.5, lay.spR * 2.5, 0.45, 4);
+  shakeHunt(4, 0.18);
+  sfx('hurt');
+  updateHuntHud(true);
+}
+/* --- 물약(HP · MP · 정화): 일반 스테이지와 같은 규칙(판당 2회 · 공용 8초 쿨타임 · 풀/무디버프 안전장치) --- */
+function huntPotionBlockReason(key) {
+  if (!S || !POTIONS[key]) return 'none';
+  if (H.potUsed >= POTION_STAGE_CAP) return 'cap';
+  if (H.potCd > 0) return 'cd';
+  if ((S.potions && (S.potions[key] | 0)) <= 0) return 'empty';
+  var st = huntStats();
+  if (key === 'hp' && S.hp >= st.maxHp - 0.5) return 'full';
+  if (key === 'mp' && S.mp >= st.maxMp - 0.5) return 'full';
+  if (key === 'cure' && !huntHasDebuffs()) return 'clean';
+  return '';
+}
+function useHuntPotion(key) {
+  if (!H.active || H.ended) return false;
+  var P = POTIONS[key];
+  if (!P) return false;
+  if (!S.potions) S.potions = { hp: 0, mp: 0, cure: 0 };
+  var lay = H.layout || huntLayout();
+  if (H.potUsed >= POTION_STAGE_CAP) {
+    sfx('mpfail');
+    hfxText(lay.spX, lay.spTop - 16, '물약 사용 한도 (' + POTION_STAGE_CAP + '/' + POTION_STAGE_CAP + ')!', '#ffb0bd', 13);
+    return false;
+  }
+  if (H.potCd > 0) return false;
+  if ((S.potions[key] | 0) <= 0) {
+    sfx('mpfail');
+    hfxText(lay.spX, lay.spTop - 16, P.name + ' 없음!', '#ffb0bd', 13);
+    return false;
+  }
+  var st = huntStats();
+  if (key === 'hp') {
+    if (S.hp >= st.maxHp - 0.5) { sfx('mpfail'); hfxText(lay.spX, lay.spTop - 16, '체력이 가득 찼어요', '#9fe8ff', 13); return false; }
+    S.potions.hp -= 1; H.potUsed += 1; H.potCd = POTION_CD;
+    var hpBefore = S.hp;
+    S.hp = Math.min(st.maxHp, S.hp + P.heal);
+    hfxText(lay.spX, lay.spTop - 30, P.icon + ' HP +' + Math.round(S.hp - hpBefore), '#8ff0b6', 15, true);
+    hfxRing(lay.spX, lay.spY, '#ff9db1', lay.spR * 0.5, lay.spR * 2.1, 0.45, 4);
+  } else if (key === 'mp') {
+    if (S.mp >= st.maxMp - 0.5) { sfx('mpfail'); hfxText(lay.spX, lay.spTop - 16, 'MP가 가득 찼어요', '#9fe8ff', 13); return false; }
+    S.potions.mp -= 1; H.potUsed += 1; H.potCd = POTION_CD;
+    var mpBefore = S.mp;
+    S.mp = Math.min(st.maxMp, S.mp + P.mp);
+    hfxText(lay.spX, lay.spTop - 30, P.icon + ' MP +' + Math.round(S.mp - mpBefore), '#9fe8ff', 15, true);
+    hfxRing(lay.spX, lay.spY, '#6fe0ff', lay.spR * 0.5, lay.spR * 2.1, 0.45, 4);
+  } else if (key === 'cure') {
+    if (!huntHasDebuffs()) { sfx('mpfail'); hfxText(lay.spX, lay.spTop - 16, '지울 디버프가 없어요', '#9fe8ff', 13); return false; }
+    S.potions.cure -= 1; H.potUsed += 1; H.potCd = POTION_CD;
+    H.debuffs = {};   /* 정화: 보스 토벌의 모든 디버프·중첩을 즉시 해제 */
+    hfxText(lay.spX, lay.spTop - 30, P.icon + ' 정화!', '#c9ffdd', 16, true);
+    hfxRing(lay.spX, lay.spY, '#b9ffe0', lay.spR * 0.5, lay.spR * 2.7, 0.55, 5);
+    hfxRing(lay.spX, lay.spY, '#ffffff', lay.spR * 0.3, lay.spR * 1.9, 0.4, 3);
+    hfxBurst(lay.spX, lay.spY, '#c9ffdd', 12);
+    shakeHunt(3, 0.14);
+  }
+  H.spirit.happy = 1;
+  sfx('equip');
+  saveState();
+  updateHuntHud(true);
+  updateHuntPotionBarFrame();
+  return true;
+}
+/* --- 보스 토벌 물약 바(플라스크 3종 + 사용 한도) — 일반 스테이지 물약 바와 같은 모양·규칙 --- */
+var huntPotionUi = [];
+var huntPotionBarCache = '';
+function renderHuntPotionBar() {
+  if (!el.huntPotionBar) return;
+  var h = '', i;
+  for (i = 0; i < POTION_ORDER.length; i++) {
+    var k = POTION_ORDER[i], P = POTIONS[k];
+    h += '<button class="potion-btn" data-hpotion="' + k + '" aria-label="' + esc(P.name) + ' 사용">' +
+      '<span class="pt-ico" aria-hidden="true">' + potionIconHtml(k) + '</span>' +
+      '<span class="pt-name">' + esc(P.name) + '</span>' +
+      '<span class="pt-count">0</span>' +
+      '<span class="pt-cd"></span><span class="pt-cd-txt"></span></button>';
+  }
+  h += '<span class="potion-cap" aria-label="이번 사냥 물약 사용 한도"><span>물약</span><b>0/2</b></span>';
+  el.huntPotionBar.innerHTML = h;
+  huntPotionUi = [];
+  var btns = el.huntPotionBar.querySelectorAll('.potion-btn[data-hpotion]');
+  for (i = 0; i < btns.length; i++) {
+    var b = btns[i];
+    huntPotionUi.push({ btn: b, key: b.getAttribute('data-hpotion'), count: b.querySelector('.pt-count'), cd: b.querySelector('.pt-cd'), txt: b.querySelector('.pt-cd-txt'), cap: null,
+      state: '', cnt: -1, pct: -1, label: null });
+  }
+  var cap = el.huntPotionBar.querySelector('.potion-cap b');
+  if (cap && huntPotionUi.length) huntPotionUi[0].cap = cap;
+  huntPotionBarCache = '';
+  updateHuntPotionBarFrame();
+}
+function updateHuntPotionBarFrame() {
+  if (!el.huntPotionBar || !S || !H.active) return;
+  if (!huntPotionUi.length) return;
+  var capHit = H.potUsed >= POTION_STAGE_CAP;
+  var cd = H.potCd || 0;
+  var cdPct = POTION_CD > 0 ? clamp(cd / POTION_CD * 100, 0, 100) : 0;
+  var cdQ = cd > 0.02 ? Math.round(cdPct / 5) * 5 : 0;
+  var cdTxt = cd > 0.02 ? (cd >= 1 ? String(Math.ceil(cd)) : cd.toFixed(1)) : '';
+  var capTxt = H.potUsed + '/' + POTION_STAGE_CAP;
+  for (var k = 0; k < huntPotionUi.length; k++) {
+    var ui = huntPotionUi[k], P = POTIONS[ui.key];
+    if (!P) continue;
+    var cnt = (S.potions && (S.potions[ui.key] | 0)) || 0;
+    var br = (capHit || cd > 0.02 || cnt <= 0) ? '' : huntPotionBlockReason(ui.key);
+    var state = capHit ? 'cap' : (cd > 0.02 ? 'c' : (cnt <= 0 ? 'e' : ((br === 'full' || br === 'clean') ? 'x' : 'r')));
+    var pctQ = (state === 'c') ? cdQ : 0;
+    var txt = (state === 'c') ? cdTxt : (state === 'cap' ? '한도' : '');
+    var kr = state + '|' + pctQ + '|' + txt;
+    if (ui.cnt !== cnt) { ui.cnt = cnt; if (ui.count) ui.count.textContent = String(cnt); }
+    if (ui.label !== kr) {
+      ui.label = kr;
+      ui.btn.classList.toggle('cooling', state === 'c');
+      ui.btn.classList.toggle('empty', state === 'e');
+      ui.btn.classList.toggle('usedup', state === 'cap');
+      ui.btn.classList.toggle('idle', state === 'x');
+      ui.btn.setAttribute('data-lock', (state === 'r') ? '0' : '1');
+      if (ui.txt) ui.txt.textContent = txt;
+      if (ui.state !== state && state === 'r' && ui.state === 'c') { ui.btn.classList.remove('ready'); void ui.btn.offsetWidth; ui.btn.classList.add('ready'); }
+      ui.state = state;
+    }
+    if (ui.pct !== pctQ) { ui.pct = pctQ; if (ui.cd) ui.btn.style.setProperty('--p', pctQ ? cdPct.toFixed(1) : '0'); }
+  }
+  var capEl = huntPotionUi[0] && huntPotionUi[0].cap;
+  if (capEl && huntPotionBarCache !== capTxt) { huntPotionBarCache = capTxt; capEl.textContent = capTxt; }
+}
+
 function dealHuntDamage(dmg, crit, kind, wx, wy) {
   if (H.ended) return;
   var b = H.boss, lay = H.layout || huntLayout();
@@ -14003,6 +14359,8 @@ function dealHuntDamage(dmg, crit, kind, wx, wy) {
   b.hp -= final;
   H.dmgDealt += final;
   b.hitFlash = 1; b.knock = 1;
+  if (H.hpLagHold <= 0) H.hpLagHold = 0.22;   /* v7.10 — 잔상 바가 잠깐 머물렀다가 따라오게 */
+  if (H.hpLag < b.hp + final) H.hpLag = Math.max(H.hpLag, b.hp + final);
   var C = (ELEMENTS[S.element] || ELEMENTS.none).colors;
   var px = (wx !== undefined) ? wx : b.x + rand(-b.r * 0.3, b.r * 0.3);
   var py = (wy !== undefined) ? wy : b.y - b.r * 0.2 + rand(-b.r * 0.25, b.r * 0.25);
@@ -14139,6 +14497,8 @@ function huntEnd(win) {
   if (H.ended) return;
   H.ended = true;
   H.weak = null;
+  /* v7.10 — 사냥 종료 시 보스 디버프·캐스팅 예고·물약 쿨타임을 모두 초기화 */
+  H.debuffs = {}; H.castT = 0; H.castKey = ''; H.debuffTimer = 0; H.potCd = 0;
   var cfg = H.cfg;
   H.result = win ? 'win' : 'lose';
   var winSt = huntStats();
@@ -14184,6 +14544,7 @@ function showHuntResult() {
 function closeHuntOverlay() {
   if (el.huntOverlay) el.huntOverlay.hidden = true;
   H.active = false; H.ended = true; H.resultShown = false; H.weak = null;
+  H.debuffs = {}; H.castT = 0; H.castKey = ''; H.debuffTimer = 0; H.potCd = 0; H.potUsed = 0;
   var wasRest = !!H.savedRest; H.savedRest = false;
   var st = huntStats();
   S.hp = st.maxHp; S.mp = st.maxMp; clampHp();
@@ -14294,20 +14655,37 @@ function updateHuntHud(force) {
   if (el._huntTimerTxt !== tTxt) { el._huntTimerTxt = tTxt; el.huntTimer.textContent = tTxt; }
   if (el._huntTimerLow !== low) { el._huntTimerLow = low; el.huntTimer.classList.toggle('low', low); }
   var b = H.boss;
+  /* v7.10 — 물약 바·체력바 잔상은 프레임마다(쿨타임 스윕·잔상 바 추적) 갱신 */
+  updateHuntPotionBarFrame();
+  if (el.huntHpLag) {
+    var lagW = clamp((H.hpLag === undefined ? b.hp : H.hpLag) / b.maxHp * 100, 0, 100).toFixed(1) + '%';
+    if (el._huntHpLagW !== lagW) { el._huntHpLagW = lagW; el.huntHpLag.style.width = lagW; }
+  }
   /* perf — the timer ticks separately (el._huntTimerTxt); this big HUD block only re-renders when
-     HP / stagger / hearts / MP actually change (was every 0.1s because of timeLeft in the key) */
-  var key = Math.round(b.hp) + '|' + Math.round(H.staggerT * 10) + '|' + H.weakHits + '|' + Math.round(S.hp) + '|' + Math.round(S.mp * 2) + '|' + b.maxHp;
+     HP / stagger / hearts / MP / 디버프 actually change (was every 0.1s because of timeLeft in the key) */
+  var dbSig = '';
+  if (H.debuffs) for (var dk0 in H.debuffs) { var dd0 = H.debuffs[dk0]; if (dd0 && dd0.t > 0) dbSig += dk0 + ':' + Math.ceil(dd0.t) + ':' + (dd0.stacks || 1) + '|'; }
+  var key = Math.round(b.hp) + '|' + Math.round(H.staggerT * 10) + '|' + H.weakHits + '|' + Math.round(S.hp) + '|' + Math.round(S.mp * 2) + '|' + b.maxHp + '|' + dbSig;
   if (!force && key === huntHudCache) return;
   huntHudCache = key;
   var pct = clamp(b.hp / b.maxHp * 100, 0, 100);
   el.huntHpFill.style.width = pct.toFixed(1) + '%';
   el.huntHpText.textContent = fmtNum(Math.max(0, b.hp)) + ' / ' + fmtNum(b.maxHp);
   if (H.staggerT > 0) {
-    el.huntStance.textContent = '균열! 모든 피해 ×' + H.cfg.staggerMult + ' (남은 ' + H.staggerT.toFixed(1) + '초)';
+    el.huntStance.textContent = '균열! 모든 피해 ×' + H.cfg.staggerMult + ' · ' + H.staggerT.toFixed(1) + '초';
     el.huntStance.className = 'hunt-stance break';
   } else {
-    el.huntStance.textContent = '보호 자세 · 약점 파괴 ' + H.weakHits + ' / ' + H.cfg.weakNeed + ' — 빛나는 약점을 직접 터치!';
+    el.huntStance.textContent = '보호 자세 · 약점 파괴 ' + H.weakHits + ' / ' + H.cfg.weakNeed;
     el.huntStance.className = 'hunt-stance';
+  }
+  /* v7.10 — 보스 체력바 테두리 글로우: 보호 자세(가드) = 서늘한 남빛 / 그로기(균열) = 타오르는 황금 */
+  if (el.huntHpWrap) {
+    var brk = H.staggerT > 0;
+    if (el._huntHpWrapBrk !== brk) {
+      el._huntHpWrapBrk = brk;
+      el.huntHpWrap.classList.toggle('break', brk);
+      el.huntHpWrap.classList.toggle('guard', !brk);
+    }
   }
   var st = huntStats();
   var full = Math.max(0, Math.min(st.maxHearts, Math.ceil(Math.max(0, S.hp) / 10)));
@@ -14318,9 +14696,18 @@ function updateHuntHud(force) {
   el.huntMpText.textContent = 'MP ' + Math.floor(S.mp) + ' / ' + st.maxMp;
   if (el.huntBuff) {
     var bh = '';
+    /* v7.10 — 보스가 건 디버프를 일반 전투 HUD 와 같은 알약(.buff-chip.enemy-debuff)으로 먼저 보여 준다 */
+    if (H.debuffs) {
+      var hdks = Object.keys(H.debuffs);
+      for (var di = 0; di < hdks.length; di++) {
+        var hdk = hdks[di], hdd = H.debuffs[hdk], hD = DEBUFFS[hdk];
+        if (!hdd || hdd.t <= 0 || !hD) continue;
+        bh += '<span class="buff-chip enemy-debuff db-' + hdk + '" data-debuff="' + hdk + '" title="' + esc(hD.name) + ' — ' + esc(debuffEffectText(hdk, hdd)) + ' · ' + DEBUFF_CLEANSE_TIP + '">' + debuffPillText(hdk, hdd) + '</span>';
+      }
+    }
     for (var bi2 = 0; bi2 < H.buffs.length; bi2++) bh += '<span class="buff-chip">' + esc(H.buffs[bi2].name) + ' <b>' + Math.ceil(H.buffs[bi2].t) + '초</b></span>';
     if (el._huntBuffHtml !== bh) { el._huntBuffHtml = bh; el.huntBuff.innerHTML = bh; }
-    el.huntBuff.hidden = H.buffs.length === 0;
+    el.huntBuff.hidden = bh === '';
   }
   updateHuntSkillFrame();
 }
@@ -17869,7 +18256,7 @@ function cacheEl() {
     'deathBtn', 'deathBuff', 'deathTitle', 'deathSub', 'deathQuitBtn', 'endingOverlay', 'endingStory', 'endingStats', 'endingNewBtn', 'sharePreview', 'endingShareLink', 'endingCopyBtn', 'shareTextBox',
     'statusSheet', 'statusBody', 'totemSheet', 'totemBody', 'infoSheet', 'infoBody', 'menuSheet', 'menuBody',
     'goldChip', 'btnChallenge', 'icoChallenge', 'btnShop', 'icoShop', 'challengeSheet', 'challengeHead', 'challengeBody', 'shopSheet', 'shopBody', 'gachaSheet', 'gachaBody', 'gachaTabs', 'gachaHead', 'helpSheet', 'helpBody',
-    'huntOverlay', 'huntCanvas', 'huntTitle', 'huntTimer', 'huntHpFill', 'huntHpText', 'huntStance', 'huntForfeit', 'huntHearts', 'huntMpFill', 'huntMpText', 'huntSkills', 'huntTip', 'huntResult', 'huntBuff', 'ticketPick', 'ticketPickHead', 'ticketPickBody',
+    'huntOverlay', 'huntCanvas', 'huntTitle', 'huntTimer', 'huntHpWrap', 'huntHpBar', 'huntHpLag', 'huntHpFill', 'huntHpText', 'huntStance', 'huntForfeit', 'huntHearts', 'huntMpFill', 'huntMpText', 'huntSkills', 'huntTip', 'huntResult', 'huntBuff', 'huntPotionBar', 'ticketPick', 'ticketPickHead', 'ticketPickBody',
     'chestOverlay', 'chestKicker', 'chestTitle', 'chestSub', 'chestRow', 'chestResult', 'chestClaim',
     'introOverlay', 'introPanel', 'introFrame', 'introArt', 'introCount', 'introSkip', 'introNext', 'introDots', 'introKicker', 'introTitle', 'introText', 'introCaption',
     'evoPreludeOverlay', 'evoPreludeCount', 'evoPreludeSkip', 'evoPreludePanel', 'evoPreludeFrame', 'evoPreludeArt', 'evoPreludeArtText', 'evoPreludeCaption', 'evoPreludeKicker', 'evoPreludeTitle', 'evoPreludeText', 'evoPreludeNext', 'evoPreludeFlash', 'bootLoading'];
@@ -17905,6 +18292,15 @@ function bindEvents() {
     ev.preventDefault();
     initAudio();
     useHuntSkill(btn.getAttribute('data-hskill') | 0);
+  });
+  if (el.huntPotionBar) el.huntPotionBar.addEventListener('pointerdown', function (ev) {
+    /* v7.10 — 보스 토벌 물약 버튼: 스테이지 탭(기본 공격)·다른 오버레이로 전파되지 않게 막는다 */
+    ev.stopPropagation();
+    var btn = ev.target.closest ? ev.target.closest('.potion-btn[data-hpotion]') : null;
+    if (!btn) return;
+    ev.preventDefault();
+    initAudio();
+    useHuntPotion(btn.getAttribute('data-hpotion'));
   });
   el.huntForfeit.addEventListener('click', onHuntForfeit);
   /* v5.8 — 🎁 챕터 보스 보물상자 3택1 컷신 */
@@ -18192,6 +18588,8 @@ G.__SR_UI__ = {
   /* v3 */
   H: H, huntStart: huntStart, huntTap: huntTap, useHuntSkill: useHuntSkill, updateHunt: updateHunt, drawHunt: drawHunt,
   closeHuntOverlay: closeHuntOverlay, onHuntForfeit: onHuntForfeit, huntEnd: huntEnd,
+  useHuntPotion: useHuntPotion, huntPotionBlockReason: huntPotionBlockReason, huntHasDebuffs: huntHasDebuffs,
+  huntDebuffCastStart: huntDebuffCastStart, huntApplyDebuff: huntApplyDebuff, updateHuntHud: updateHuntHud, huntStats: huntStats,
   /* v5.6 — 🗡️ 장비 던전 · 상태이상 팝오버 · ? 도움말 */
   dungeonStart: dungeonStart, exitDungeon: exitDungeon, finishDungeon: finishDungeon, onDungeonExitTap: onDungeonExitTap, quitDungeonFromDeath: quitDungeonFromDeath,
   startDungeonWave: startDungeonWave, renderChallengeDung: renderChallengeDung, renderDungeonResult: renderDungeonResult, dungeonGearRangeLabel: dungeonGearRangeLabel,
