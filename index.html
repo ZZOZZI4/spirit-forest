@@ -14114,22 +14114,25 @@ function huntTap(x, y) {
     var rr = w.r * 1.3 + 10;
     if (huntDist2(x, y, w.x, w.y) <= rr * rr) { huntWeakHit(lay, w); return; }
   }
-  var b = H.boss;
-  if (huntDist2(x, y, b.x, b.y) <= (b.r * 1.18) * (b.r * 1.18)) {
-    if (H.tapCd > 0) return;
-    var st = huntStats();
-    H.tapCd = tapCooldownFor(st);   /* v3.4: attack speed shortens the tap cooldown in boss hunt too */
-    var crit = Math.random() < st.crit;
-    var staggered = H.staggerT > 0;
-    var mult = staggered ? H.cfg.staggerMult : H.cfg.activeMult;
-    var dmg = TAP_MULT * st.atk * mult * (1 + (st.bossDmg || 0)) * (crit ? st.critMult : 1);
-    H.spirit.lunge = Math.max(H.spirit.lunge, 0.85);
-    gainMp(MP_TAP_GAIN * 0.5);
-    sfx('tap');
-    dealHuntDamage(dmg, crit, staggered ? 'tap' : 'chip', x, y - 8);
-  } else {
-    hfxRing(x, y, '#c9d4ff', 4, 26, 0.28, 2);
-  }
+  /* v7.9 — 약점 구슬만 최우선으로 가로채고, 그 밖의 스테이지 아무 곳(배경 포함)을 눌러도
+     기본 타격이 들어간다. 일반 스테이지(onStageTap)·장비 던전과 같은 손맛이다.
+     예전에는 드래곤 몸통(b.r * 1.18) 안을 누를 때만 딜이 들어가고 배경은 파란 링만 떴는데,
+     v7.7 에서 드래곤이 우측 상단 하늘로 올라간 뒤 배경 연타 시 딜이 끊겨 어색했다. */
+  var st = huntStats();
+  var C = (ELEMENTS[S.element] || ELEMENTS.none).colors;
+  /* 누른 자리에 옅은 탭 링 — 일반 스테이지와 같은 피드백(쿨타임 중 탭에도 반응) */
+  hfxRing(x, y, C.accent, 4, 30, 0.32, 2.5);
+  if (H.tapCd > 0) return;
+  H.tapCd = tapCooldownFor(st);   /* v3.4: attack speed shortens the tap cooldown in boss hunt too */
+  var crit = Math.random() < st.crit;
+  var staggered = H.staggerT > 0;
+  var mult = staggered ? H.cfg.staggerMult : H.cfg.activeMult;
+  var dmg = TAP_MULT * st.atk * mult * (1 + (st.bossDmg || 0)) * (crit ? st.critMult : 1);
+  H.spirit.lunge = Math.max(H.spirit.lunge, 0.85);
+  gainMp(MP_TAP_GAIN * 0.5);
+  sfx('tap');
+  /* 데미지 숫자·버스트는 드래곤 몸통 위에 뜬다(dealHuntDamage 기본 좌표 — 어디를 눌러도 딜은 드래곤에게 간다) */
+  dealHuntDamage(dmg, crit, staggered ? 'tap' : 'chip');
 }
 
 function huntEnd(win) {
