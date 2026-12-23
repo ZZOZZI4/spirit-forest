@@ -6438,20 +6438,22 @@ var LS_PASSIVE_CAP = 1;       /* 그림자 포식 max heal per proc (HP) */
 var GACHA_POTION_PACK_N = 2;
 var GACHA_POTION_OVERFLOW_GOLD = 15;
 /* v5.7 — 가챠 토템·장비 뽑기권도 속성 변경권처럼 3등급으로 분리 (일반·희귀 / 에픽 / 전설).
-   일반·희귀 뽑기권은 흔하게, 에픽 뽑기권은 놀라운 한 방, 전설 뽑기권은 1% 잭팟! (합계 = 100) */
+   일반·희귀 뽑기권은 흔하게, 에픽 뽑기권은 놀라운 한 방, 전설 뽑기권은 희귀 잭팟 (합계 = 100).
+   v7.35 — 드랍률 상향(v7.26) 이후 최대 240금화 유료 가챠의 메리트 회복: 꽝·금화 주머니·물약 꾸러미·일반·희귀 뽑기권을 줄이고
+   에픽·전설 뽑기권과 속성 변경권(표준·에픽·전설)을 소폭 상향. 확률표(renderGachaOdds)는 이 가중치에서 자동 계산된다. */
 var GACHA_REWARDS = [
-  { key: 'goldPouch', label: '금화 주머니', w: 17 },
-  { key: 'potionPack', label: '전투 물약 꾸러미', w: 15 },
-  { key: 'totemStd', label: '일반·희귀 토템 뽑기권', w: 13 },
-  { key: 'totemEpic', label: '에픽 토템 뽑기권', w: 5 },
-  { key: 'totemLegend', label: '전설 토템 뽑기권', w: 2 },
-  { key: 'gearStd', label: '일반·희귀 장비 뽑기권', w: 13 },
-  { key: 'gearEpic', label: '에픽 장비 뽑기권', w: 5 },
-  { key: 'gearLegend', label: '전설 장비 뽑기권', w: 2 },
-  { key: 'elStd', label: '표준 속성 변경권', w: 7 },
-  { key: 'elEpic', label: '에픽 속성 변경권', w: 3 },
-  { key: 'elLegend', label: '전설 속성 변경권', w: 1 },
-  { key: 'miss', label: '꽝', w: 17 }
+  { key: 'goldPouch', label: '금화 주머니', w: 13 },         /* 17 -> 13 */
+  { key: 'potionPack', label: '전투 물약 꾸러미', w: 12 },   /* 15 -> 12 */
+  { key: 'totemStd', label: '일반·희귀 토템 뽑기권', w: 11 }, /* 13 -> 11 */
+  { key: 'totemEpic', label: '에픽 토템 뽑기권', w: 8 },      /* 5 -> 8 */
+  { key: 'totemLegend', label: '전설 토템 뽑기권', w: 3 },    /* 2 -> 3 */
+  { key: 'gearStd', label: '일반·희귀 장비 뽑기권', w: 11 },  /* 13 -> 11 */
+  { key: 'gearEpic', label: '에픽 장비 뽑기권', w: 8 },       /* 5 -> 8 */
+  { key: 'gearLegend', label: '전설 장비 뽑기권', w: 3 },     /* 2 -> 3 */
+  { key: 'elStd', label: '표준 속성 변경권', w: 9 },          /* 7 -> 9 */
+  { key: 'elEpic', label: '에픽 속성 변경권', w: 7 },         /* 3 -> 7 */
+  { key: 'elLegend', label: '전설 속성 변경권', w: 3 },       /* 1 -> 3 */
+  { key: 'miss', label: '꽝', w: 12 }                         /* 17 -> 12 */
 ];
 var TICKET_SELL = { elStd: 40, elEpic: 100, elLegend: 240 };
 /* Element change ticket grades: [표준, 에픽, 레전더리] odds — exact numbers are never shown in the UI.
@@ -6957,7 +6959,8 @@ function spiritLine(kind, el, idx) {
   var i = (idx === undefined || idx === null) ? 0 : Math.abs(idx | 0) % arr.length;
   return String(arr[i]).replace(/\{name\}/g, displayName());
 }
-/* v7.28 — 숲의 갈림길 금화 보상 현실화(사용자 확정): spring 80/180 · shrine 140 · hotspring 180 · herb 220 · starroad 260/480 · sanctum 320 */
+/* v7.28 — 숲의 갈림길 금화 보상 현실화(사용자 확정): spring 80/180 · shrine 140 · hotspring 180 · herb 220 · starroad 260/480 · sanctum 320
+   v7.35 — 제단·온천의 도박 경험치 보상을 금화로 교체(사용자 확정): shrine 도박 금화 +280 · hotspring 도박 금화 +360 (경험치는 처치만으로 충분) */
 var CROSS_EVENTS = [
   { id: 'spring', title: '빛나는 샘터', ico: '⛲', hue: '#6fd0ff',
     text: '이끼 낀 바위 사이로 은빛 샘이 솟아나요. 물결에 별빛이 잔뜩 흔들리고 있어요.',
@@ -6978,14 +6981,14 @@ var CROSS_EVENTS = [
     choices: [
       { ico: '🪙', label: '제단 틈의 금화를 챙긴다', hint: '금화 +140 (확정)', reward: { gold: 140 }, done: '오래된 돌제단 틈새에서 반짝이는 금화를 챙겼어요! (금화 +140)' },
       { ico: '💨', label: '바람의 축복을 받는다', hint: '다음 장에서 공격속도 +12% · 스킬 피해 +10% (확정)', reward: { buff: { name: '바람의 축복', mods: { asPct: 0.12, skillDmg: 0.10 } } }, done: '발끝이 가벼워졌어요! (다음 장 공격속도 +12% · 스킬 피해 +10%)' },
-      { ico: '🎲', label: '금 간 제단을 살펴본다', hint: '도박 · 70% 추가 경험치 / 30% 다음 장 공격속도 -8%', reward: { gamble: { chance: 0.7, win: { xpPct: 0.55 }, lose: { buff: { name: '고대의 무게', mods: { asPct: -0.08 } } }, winText: '제단 틈에서 고대의 지혜가 흘러나와 경험치를 얻었어요!', loseText: '제단의 함정에 발이 걸렸어요… (다음 장 공격속도 -8%)' } } }
+      { ico: '🎲', label: '금 간 제단을 살펴본다', hint: '도박 · 70% 금화 +280 / 30% 다음 장 공격속도 -8%', reward: { gamble: { chance: 0.7, win: { gold: 280 }, lose: { buff: { name: '고대의 무게', mods: { asPct: -0.08 } } }, winText: '제단 틈에서 숨겨진 고대 금화 주머니를 찾았어요! (금화 +280)', loseText: '제단의 함정에 발이 걸렸어요… (다음 장 공격속도 -8%)' } } }
     ] },
   { id: 'hotspring', title: '얼어붙은 온천', ico: '♨️', hue: '#7fe0ff',
     text: '하얀 김을 내뿜는 온천이 얼음 절벽 사이로 고요히 빛나요. 수면 아래로 푸른빛 얼음꽃이 잔뜩 피어 있어요.',
     choices: [
       { ico: '🔥', label: '온천의 온기를 몸에 담는다', hint: '다음 장에서 받는 피해 -12% · 공격력 +6% (확정)', reward: { buff: { name: '온천의 온기', mods: { dmgRed: 0.12, atkPct: 0.06 } } }, done: '몸 깊숙이 온기가 번져요! (다음 장 받는 피해 -12% · 공격력 +6%)' },
       { ico: '🪙', label: '얼음 틈의 동전을 캐낸다', hint: '금화 +180 (확정)', reward: { gold: 180 }, done: '얼음 속에 박힌 반짝이는 동전을 캐냈어요! (금화 +180)' },
-      { ico: '🎲', label: '깊은 온천 속을 들여다본다', hint: '도박 · 70% 경험치 +35% / 30% 다음 장 공격속도 -8%', reward: { gamble: { chance: 0.7, win: { xpPct: 0.35 }, lose: { buff: { name: '혹한의 냉기', mods: { asPct: -0.08 } } }, winText: '온천 바닥의 빙정이 지혜를 비춰 줬어요! (경험치 +35%)', loseText: '차가운 물안개가 얼굴을 덮쳤어요… (다음 장 공격속도 -8%)' } } }
+      { ico: '🎲', label: '깊은 온천 속을 들여다본다', hint: '도박 · 70% 금화 +360 / 30% 다음 장 공격속도 -8%', reward: { gamble: { chance: 0.7, win: { gold: 360 }, lose: { buff: { name: '혹한의 냉기', mods: { asPct: -0.08 } } }, winText: '온천 바닥의 빙정 틈에서 보물 동전을 건졌어요! (금화 +360)', loseText: '차가운 물안개가 얼굴을 덮쳤어요… (다음 장 공격속도 -8%)' } } }
     ] },
   { id: 'herb', title: '정화의 약초밭', ico: '🌿', hue: '#8fe388',
     text: '안개가 걷힌 작은 빈터에 은빛잎 약초가 촘촘히 자라고 있어요. 늪의 독기를 막아 주는 귀한 풀잎이에요.',
@@ -16075,7 +16078,7 @@ function updateHud() {
   }
   if (hudC.chapter !== chTxt) { hudC.chapter = chTxt; el.chapterLabel.textContent = chTxt; }
   if (hudC.stage !== stTxt) { hudC.stage = stTxt; el.stageLabel.textContent = stTxt; }
-  var bagTxt = String((S.gearBag || []).length); if (hudC.bag !== bagTxt) { hudC.bag = bagTxt; el.bagCount.textContent = bagTxt; }   /* v5.5 — ⚔️ 장비 button badge = gear bag count */
+  var bagTxt = String((S.bag ? S.bag.length : 0) + (S.gearBag ? S.gearBag.length : 0) + bagTicketCount()); if (hudC.bag !== bagTxt) { hudC.bag = bagTxt; el.bagCount.textContent = bagTxt; }   /* v7.35 — 하단 가방 버튼 배지 = 미장착 토템 + 미장착 장비 + 뽑기권·속성 변경권 전체 합계 */
   var goldTxt = '금화 ' + (S.gold || 0); if (el.goldChip && hudC.gold !== goldTxt) { hudC.gold = goldTxt; el.goldChip.textContent = goldTxt; }
 }
 var ehpStatic = '', ehpTxt = '';
@@ -16610,9 +16613,16 @@ function gearSetRowsHTML(gearEq) {
   return h;
 }
 var bagTab = 'gear';   /* v5.5 — ⚔️ 장비 first (open from the start); 🔮 토템 second (unlocks at Tier 2); v5.9 — 🎒 가방 third */
+/* v7.35 — 🎒 가방 탭 배지·요약 카운터: 미장착 장비·토템 개수가 아니라 실제로 가방 탭에 보이는 뽑기권 6종 + 속성 변경권 3종 합계 */
+function bagTicketCount() {
+  var tk = S.tickets || {}, n = 0, i;
+  var keys = ['elStd', 'elEpic', 'elLegend', 'totemStd', 'totemEpic', 'totemLegend', 'gearStd', 'gearEpic', 'gearLegend'];
+  for (i = 0; i < keys.length; i++) n += Math.max(0, tk[keys[i]] | 0);
+  return n;
+}
 function bagTabsHTML() {
   var eqT = equippedTotems().length, eqG = equippedGearList().length;
-  var bagN = (S.bag ? S.bag.length : 0) + (S.gearBag ? S.gearBag.length : 0);
+  var bagN = bagTicketCount();   /* v7.35 — 뽑기권 + 속성 변경권 개수 */
   return '<div class="bag-tabs">' +
     '<button class="bag-tab' + (bagTab === 'gear' ? ' on' : '') + '" data-act="bagtab" data-tab="gear">⚔️ 장비 <b>' + eqG + '/' + EQUIP_SLOTS.length + '</b></button>' +
     '<button class="bag-tab' + (bagTab === 'totem' ? ' on' : '') + '" data-act="bagtab" data-tab="totem">🔮 토템 <b>' + eqT + '/' + MAX_TOTEM_SLOTS + '</b></button>' +
@@ -16625,7 +16635,7 @@ function bagOverviewHTML() {
   var h = '<div class="bag-overview">';
   h += '<div class="bag-summary">' +
     '<div class="bag-sum-card gold"><span class="bs-k">💰 보유 금화</span><span class="bs-v">' + (S.gold || 0) + '</span></div>' +
-    '<div class="bag-sum-card"><span class="bs-k">🎒 보관 아이템</span><span class="bs-v">' + ((S.bag ? S.bag.length : 0) + (S.gearBag ? S.gearBag.length : 0)) + '</span></div>' +
+    '<div class="bag-sum-card"><span class="bs-k">🎟️ 뽑기권·변경권</span><span class="bs-v">' + bagTicketCount() + '</span></div>' +
     '</div>';
   h += '<div class="sec-title"><span>전투 물약</span><span>최대 ' + POTIONS.hp.max + '개 보유</span></div>';
   h += '<div class="bag-potions">';
