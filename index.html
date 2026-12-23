@@ -4550,6 +4550,7 @@ var THEMES = {
 /* ------------------------------------------------------------- chapters */
 /* v3.1 — every monster & boss is an illustrated corrupted-forest creature
    (sprite: key in sprites/*.png; shape/colors remain as procedural fallback). */
+/* v7.28 — 금화 수익 증가(갈림길·보스 토벌)에 맞춘 난이도 상향: 4~8장 hp/bhp/atk/batk +15% (전: 3255/8715/6.88/5.38 · 5215/14425/8.95/6.6 · 8025/22700/11.7/8.75 · 9825/26525/12.5/9.55 · 15450/42375/7.15/6.1) */
 var CHAPTERS = [
   {
     id: 1, name: '새싹 들판', theme: 'meadow', xp: 20, bxp: 80, hp: 210, bhp: 720, atk: 2.7, batk: 3.7, int: 2.4, bint: 2.2, gold: 5,
@@ -4584,7 +4585,7 @@ var CHAPTERS = [
     boss: { name: '불꽃 협곡의 화염룡', sprite: 'b3_flame_dragon', shape: 'dragon', colors: { a: '#ffd7a0', b: '#d2522a', c: '#3a1210' }, size: 1.78 }
   },
   {
-    id: 4, name: '바람의 봉우리', theme: 'peak', xp: 62, bxp: 240, hp: 3255, bhp: 8715, atk: 6.88, batk: 5.38, int: 2.15, bint: 1.95, gold: 16,   /* v5.6 — 4-1 Lv.11 막힘 해소: hp 3300→3150 · atk 7.4→6.7 · bhp 8800→8400 · batk 5.6→5.2 */
+    id: 4, name: '바람의 봉우리', theme: 'peak', xp: 62, bxp: 240, hp: 3743, bhp: 10022, atk: 7.91, batk: 6.19, int: 2.15, bint: 1.95, gold: 16,   /* v5.6 — 4-1 Lv.11 막힘 해소: hp 3300→3150 · atk 7.4→6.7 · bhp 8800→8400 · batk 5.6→5.2 */
     mobs: [
       { name: '바람 슬라임', sprite: 'c4_wind_slime', shape: 'slime', colors: { a: '#eaf6ff', b: '#8ac6f0', c: '#26405a' }, size: 0.92 },
       { name: '봉우리 바람매', sprite: 'c4_peak_raptor', shape: 'winged', colors: { a: '#e8f2ff', b: '#6a9ae8', c: '#1e3050' }, size: 0.92 },
@@ -4595,7 +4596,7 @@ var CHAPTERS = [
   },
   {
     /* v6.0 — Ch.5 얼어붙은 빙하: bespoke frost monsters & boss 빙하의 서리룡 (b5_frost_dragon, slow) */
-    id: 5, name: '얼어붙은 빙하', theme: 'glacier', xp: 95, bxp: 420, hp: 5215, bhp: 14425, atk: 8.95, batk: 6.6, int: 2.13, bint: 1.93, gold: 18,
+    id: 5, name: '얼어붙은 빙하', theme: 'glacier', xp: 95, bxp: 420, hp: 5997, bhp: 16589, atk: 10.29, batk: 7.59, int: 2.13, bint: 1.93, gold: 18,
     mobs: [
       { name: '빙결 슬라임', sprite: 'c5_frost_slime', shape: 'slime', colors: { a: '#e0f8ff', b: '#4ab8f0', c: '#123a66' }, size: 0.92 },
       { name: '설원 여우', sprite: 'c5_snowfox', shape: 'imp', colors: { a: '#f0f8ff', b: '#8ac4f0', c: '#223e5e' }, size: 0.92 },
@@ -4607,7 +4608,7 @@ var CHAPTERS = [
   {
     /* v6.0 — Ch.6 안개 낀 독늪: bespoke swamp monsters & boss 독늪의 패왕 바실리스크 (b6_basilisk, burn/curse)
        v5.6 — 장비 던전·스테이지 장비 드랍으로 늘어난 전력 상쇄를 위해 Ch.6–8 소폭 강화 (hp/atk +15%) */
-    id: 6, name: '안개 낀 독늪', theme: 'swamp', xp: 110, bxp: 520, hp: 8025, bhp: 22700, atk: 11.7, batk: 8.75, int: 2.11, bint: 1.91, gold: 20,
+    id: 6, name: '안개 낀 독늪', theme: 'swamp', xp: 110, bxp: 520, hp: 9229, bhp: 26105, atk: 13.45, batk: 10.06, int: 2.11, bint: 1.91, gold: 20,
     mobs: [
       { name: '독늪 슬라임', sprite: 'c6_swamp_slime', shape: 'slime', colors: { a: '#e6ffd8', b: '#6ac84a', c: '#2a3420' }, size: 0.92 },
       { name: '독늪 두꺼비', sprite: 'c6_swamp_toad', shape: 'golem', colors: { a: '#dcffd8', b: '#5a9a4a', c: '#1c2a1e' }, size: 0.94 },
@@ -4617,7 +4618,7 @@ var CHAPTERS = [
     boss: { name: '독늪의 패왕 바실리스크', sprite: 'b6_basilisk', shape: 'dragon', colors: { a: '#e8c8ff', b: '#7a3ac8', c: '#200a3a' }, size: 1.84 }
   },
   {
-    id: 7, name: '별의 성채', theme: 'citadel', xp: 165, bxp: 760, hp: 9825, bhp: 26525, atk: 12.5, batk: 9.55, int: 2.1, bint: 1.9, gold: 23,
+    id: 7, name: '별의 성채', theme: 'citadel', xp: 165, bxp: 760, hp: 11299, bhp: 30504, atk: 14.37, batk: 10.98, int: 2.1, bint: 1.9, gold: 23,
     mobs: [
       { name: '별빛 슬라임', sprite: 'c7_star_slime', shape: 'slime', colors: { a: '#e6dcff', b: '#7a6ae8', c: '#1c1450' }, size: 0.92 },
       { name: '성좌 여우', sprite: 'c7_constellation_fox', shape: 'imp', colors: { a: '#f0e8ff', b: '#9a8ae8', c: '#241a56' }, size: 0.92 },
@@ -4629,7 +4630,7 @@ var CHAPTERS = [
   {
     /* v6.0 — Ch.8 타락한 성역: bespoke corrupted monsters & final boss 타락한 정령왕 (b8_corrupt_king)
        mobs: 8-1 타락 슬라임 · 8-2 타락 늑대 · 8-3 정예 타락 나무정령 · 8-4 타락 마도령(+타락 늑대 연전), 8-5 타락한 정령왕 */
-    id: 8, name: '타락한 성역', theme: 'corrupt', xp: 230, bxp: 1050, hp: 15450, bhp: 42375, atk: 7.15, batk: 6.1, int: 2.2, bint: 2.05, gold: 30,
+    id: 8, name: '타락한 성역', theme: 'corrupt', xp: 230, bxp: 1050, hp: 17768, bhp: 48731, atk: 8.22, batk: 7.01, int: 2.2, bint: 2.05, gold: 30,
     mobs: [
       { name: '타락 슬라임', sprite: 'c8_corrupt_slime', shape: 'slime', colors: { a: '#e6ccff', b: '#8a3fe0', c: '#28104a' }, size: 0.92 },
       { name: '타락 늑대', sprite: 'c8_corrupt_wolf', shape: 'imp', colors: { a: '#f0d0ff', b: '#9a4ae8', c: '#2a1048' }, size: 0.94 },
@@ -5886,7 +5887,7 @@ var BOSS_HUNT = [
     colors: { a: '#ffe0d2', b: '#c9484e', c: '#3a1016' }, size: 1.84, crown: true, theme: 'ruins',
     hp: 6800, atk: 5.5, int: 3.4, time: 60,
     weakInt: 2.3, weakLife: 2.0, weakR: 0.085, weakNeed: 3, weakMult: 2.2,
-    staggerT: 4.5, activeMult: 0.20, staggerMult: 2.4, winGold: 150, loseGold: 0,
+    staggerT: 4.5, activeMult: 0.20, staggerMult: 2.4, winGold: 350, loseGold: 0,
     /* v7.10 — 보스 토벌 디버프 패턴: 텔레그래프 예고(DEBUFF_TELEGRAPH) 뒤 한 종류가 착지한다.
        1단계는 단일 디버프(🔥 맹독 저주, 1중첩)만 주기적으로 — 정화 물약이나 HP 회복으로 충분히 맞설 수 있다. */
     debuff: { first: 6.5, every: 10.0, keys: ['burn'], stacks: 1, burnDps: 1 },
@@ -5898,7 +5899,7 @@ var BOSS_HUNT = [
     colors: { a: '#ffd0f4', b: '#7a3cc8', c: '#16042e' }, size: 2.04, crown: false, theme: 'lava',
     hp: 48000, atk: 9, int: 3.0, time: 70,
     weakInt: 1.75, weakLife: 1.45, weakR: 0.068, weakNeed: 3, weakMult: 2.4,
-    staggerT: 4.0, activeMult: 0.18, staggerMult: 2.4, winGold: 450, loseGold: 0,
+    staggerT: 4.0, activeMult: 0.18, staggerMult: 2.4, winGold: 900, loseGold: 0,
     /* v7.10 — 2단계는 더 높은 난이도: 🌀 마력 침식(공격력 -40%) ↔ 🔥 맹독 저주(초당 -2)를 번갈아 2중첩으로 건다.
        한 번에 2중첩으로 착지하고, 정화 물약(🌿)이 모든 디버프·중첩을 즉시 지운다. */
     debuff: { first: 5.5, every: 9.0, keys: ['weaken', 'burn'], stacks: 2, burnDps: 1 },
@@ -6768,13 +6769,14 @@ function spiritLine(kind, el, idx) {
   var i = (idx === undefined || idx === null) ? 0 : Math.abs(idx | 0) % arr.length;
   return String(arr[i]).replace(/\{name\}/g, displayName());
 }
+/* v7.28 — 숲의 갈림길 금화 보상 현실화(사용자 확정): spring 80/180 · shrine 140 · hotspring 180 · herb 220 · starroad 260/480 · sanctum 320 */
 var CROSS_EVENTS = [
   { id: 'spring', title: '빛나는 샘터', ico: '⛲', hue: '#6fd0ff',
     text: '이끼 낀 바위 사이로 은빛 샘이 솟아나요. 물결에 별빛이 잔뜩 흔들리고 있어요.',
     choices: [
       { ico: '✨', label: '별빛 이슬을 마신다', hint: '경험치 +45 (확정)', reward: { xp: 45 }, done: '별빛 이슬이 몸에 스며들며 정령이 한층 성숙해졌어요! (경험치 +45)' },
-      { ico: '🪙', label: '샘가의 동전을 주워요', hint: '금화 +14 (확정)', reward: { gold: 14 }, done: '반짝이는 동전을 주웠어요! (금화 +14)' },
-      { ico: '🎲', label: '깊은 샘 속을 들여다본다', hint: '도박 · 70% 금화 +32 / 30% 다음 장 공격력 -8%', reward: { gamble: { chance: 0.7, win: { gold: 32 }, lose: { buff: { name: '차가운 한기', mods: { atkPct: -0.08 } } }, winText: '샘 밑에서 보물 동전 뭉치를 건졌어요! (금화 +32)', loseText: '차가운 물에 손이 얼떨떨… (다음 장 공격력 -8%)' } } }
+      { ico: '🪙', label: '샘가의 동전을 주워요', hint: '금화 +80 (확정)', reward: { gold: 80 }, done: '반짝이는 동전을 주웠어요! (금화 +80)' },
+      { ico: '🎲', label: '깊은 샘 속을 들여다본다', hint: '도박 · 70% 금화 +180 / 30% 다음 장 공격력 -8%', reward: { gamble: { chance: 0.7, win: { gold: 180 }, lose: { buff: { name: '차가운 한기', mods: { atkPct: -0.08 } } }, winText: '샘 밑에서 보물 동전 뭉치를 건졌어요! (금화 +180)', loseText: '차가운 물에 손이 얼떨떨… (다음 장 공격력 -8%)' } } }
     ] },
   { id: 'merchant', title: '떠돌이 토템 상인의 수레', ico: '🛒', hue: '#ffb56b',
     text: '낡은 수레를 끄는 여우 상인이 히죽 웃으며 물건을 펼쳐 보여요. “다음 장에서 쓸 물건인데, 값은 마음대로 치러도 좋아!”',
@@ -6786,7 +6788,7 @@ var CROSS_EVENTS = [
   { id: 'shrine', title: '고대 정령의 제단', ico: '🗿', hue: '#c9a8ff',
     text: '이끼 덮인 돌제단 위로 온기가 번져요. 오래된 문양이 숨을 쉬듯 은은하게 빛납니다.',
     choices: [
-      { ico: '🪙', label: '제단 틈의 금화를 챙긴다', hint: '금화 +22 (확정)', reward: { gold: 22 }, done: '오래된 돌제단 틈새에서 반짝이는 금화를 챙겼어요! (금화 +22)' },
+      { ico: '🪙', label: '제단 틈의 금화를 챙긴다', hint: '금화 +140 (확정)', reward: { gold: 140 }, done: '오래된 돌제단 틈새에서 반짝이는 금화를 챙겼어요! (금화 +140)' },
       { ico: '💨', label: '바람의 축복을 받는다', hint: '다음 장에서 공격속도 +12% · 스킬 피해 +10% (확정)', reward: { buff: { name: '바람의 축복', mods: { asPct: 0.12, skillDmg: 0.10 } } }, done: '발끝이 가벼워졌어요! (다음 장 공격속도 +12% · 스킬 피해 +10%)' },
       { ico: '🎲', label: '금 간 제단을 살펴본다', hint: '도박 · 70% 추가 경험치 / 30% 다음 장 공격속도 -8%', reward: { gamble: { chance: 0.7, win: { xpPct: 0.55 }, lose: { buff: { name: '고대의 무게', mods: { asPct: -0.08 } } }, winText: '제단 틈에서 고대의 지혜가 흘러나와 경험치를 얻었어요!', loseText: '제단의 함정에 발이 걸렸어요… (다음 장 공격속도 -8%)' } } }
     ] },
@@ -6794,27 +6796,27 @@ var CROSS_EVENTS = [
     text: '하얀 김을 내뿜는 온천이 얼음 절벽 사이로 고요히 빛나요. 수면 아래로 푸른빛 얼음꽃이 잔뜩 피어 있어요.',
     choices: [
       { ico: '🔥', label: '온천의 온기를 몸에 담는다', hint: '다음 장에서 받는 피해 -12% · 공격력 +6% (확정)', reward: { buff: { name: '온천의 온기', mods: { dmgRed: 0.12, atkPct: 0.06 } } }, done: '몸 깊숙이 온기가 번져요! (다음 장 받는 피해 -12% · 공격력 +6%)' },
-      { ico: '🪙', label: '얼음 틈의 동전을 캐낸다', hint: '금화 +26 (확정)', reward: { gold: 26 }, done: '얼음 속에 박힌 반짝이는 동전을 캐냈어요! (금화 +26)' },
+      { ico: '🪙', label: '얼음 틈의 동전을 캐낸다', hint: '금화 +180 (확정)', reward: { gold: 180 }, done: '얼음 속에 박힌 반짝이는 동전을 캐냈어요! (금화 +180)' },
       { ico: '🎲', label: '깊은 온천 속을 들여다본다', hint: '도박 · 70% 경험치 +35% / 30% 다음 장 공격속도 -8%', reward: { gamble: { chance: 0.7, win: { xpPct: 0.35 }, lose: { buff: { name: '혹한의 냉기', mods: { asPct: -0.08 } } }, winText: '온천 바닥의 빙정이 지혜를 비춰 줬어요! (경험치 +35%)', loseText: '차가운 물안개가 얼굴을 덮쳤어요… (다음 장 공격속도 -8%)' } } }
     ] },
   { id: 'herb', title: '정화의 약초밭', ico: '🌿', hue: '#8fe388',
     text: '안개가 걷힌 작은 빈터에 은빛잎 약초가 촘촘히 자라고 있어요. 늪의 독기를 막아 주는 귀한 풀잎이에요.',
     choices: [
       { ico: '🌿', label: '정화의 약초를 챙긴다', hint: '다음 장에서 스킬 피해 +14% · 방어력 +10 (확정)', reward: { buff: { name: '정화의 가호', mods: { skillDmg: 0.14, def: 10 } } }, done: '정화의 약초를 품에 넣었어요! (다음 장 스킬 피해 +14% · 방어력 +10)' },
-      { ico: '🪙', label: '약초밭 주인의 금화 주머니를 찾는다', hint: '금화 +28 (확정)', reward: { gold: 28 }, done: '약초밭 돌틈에서 묵직한 금화 주머니를 찾았어요! (금화 +28)' },
+      { ico: '🪙', label: '약초밭 주인의 금화 주머니를 찾는다', hint: '금화 +220 (확정)', reward: { gold: 220 }, done: '약초밭 돌틈에서 묵직한 금화 주머니를 찾았어요! (금화 +220)' },
       { ico: '🎲', label: '안개 너머의 쉼터를 살핀다', hint: '도박 · 65% 세트 토템 1개 / 35% 다음 장 받는 피해 +8%', reward: { gamble: { chance: 0.65, win: { totem: true }, lose: { buff: { name: '독안개의 저주', mods: { dmgRed: -0.08 } } }, winText: '안개 너머 쉼터의 상자에서 세트 토템을 찾았어요!', loseText: '독안개가 스며들어 몸이 무거워요… (다음 장 받는 피해 +8%)' } } }
     ] },
   { id: 'starroad', title: '별이 떨어진 갈림길', ico: '🌠', hue: '#ffd35c',
     text: '밤하늘이 갈라지며 별똥별이 숲길 한가운데 떨어졌어요. 성채의 별빛이 이제 코앞이에요.',
     choices: [
       { ico: '🌟', label: '별의 가호를 받는다', hint: '다음 장에서 치명타 확률 +12% · 공격력 +8% (확정)', reward: { buff: { name: '별의 가호', mods: { crit: 0.12, atkPct: 0.08 } } }, done: '머리 위로 별빛이 감돌아요! (다음 장 치명타 확률 +12% · 공격력 +8%)' },
-      { ico: '💰', label: '별똥별 조각을 줍는다', hint: '금화 +24 (확정)', reward: { gold: 24 }, done: '따뜻한 별똥별 조각을 주웠어요! (금화 +24)' },
-      { ico: '🎲', label: '유성의 흔적을 따라간다', hint: '도박 · 60% 금화 +40 / 40% 다음 장 공격력 -8%', reward: { gamble: { chance: 0.6, win: { gold: 40 }, lose: { buff: { name: '별의 잔불', mods: { atkPct: -0.08 } } }, winText: '유성의 꼬리 끝에서 금빛 가루를 긁어 모았어요! (금화 +40)', loseText: '뜨거운 잔불에 데였어요… (다음 장 공격력 -8%)' } } }
+      { ico: '💰', label: '별똥별 조각을 줍는다', hint: '금화 +260 (확정)', reward: { gold: 260 }, done: '따뜻한 별똥별 조각을 주웠어요! (금화 +260)' },
+      { ico: '🎲', label: '유성의 흔적을 따라간다', hint: '도박 · 60% 금화 +480 / 40% 다음 장 공격력 -8%', reward: { gamble: { chance: 0.6, win: { gold: 480 }, lose: { buff: { name: '별의 잔불', mods: { atkPct: -0.08 } } }, winText: '유성의 꼬리 끝에서 금빛 가루를 긁어 모았어요! (금화 +480)', loseText: '뜨거운 잔불에 데였어요… (다음 장 공격력 -8%)' } } }
     ] },
   { id: 'sanctum', title: '타락한 성역의 문턱', ico: '🏛️', hue: '#c08cff',
     text: '달빛에 물든 무너진 석문 너머로 보랏빛 룬이 희미하게 맥동해요. 성역 깊은 곳에서 낮게 울리는 정령들의 속삭임이 들려와요.',
     choices: [
-      { ico: '🪙', label: '고대 금화 주머니를 챙긴다', hint: '금화 +30 (확정)', reward: { gold: 30 }, done: '무너진 석문 틈에서 반짝이는 고대 금화 주머니를 챙겼어요! (금화 +30)' },
+      { ico: '🪙', label: '고대 금화 주머니를 챙긴다', hint: '금화 +320 (확정)', reward: { gold: 320 }, done: '무너진 석문 틈에서 반짝이는 고대 금화 주머니를 챙겼어요! (금화 +320)' },
       { ico: '🛡️', label: '성역의 결의를 다진다', hint: '다음 장에서 공격력 +8% · 받는 피해 -10% (확정)', reward: { buff: { name: '성역의 결의', mods: { atkPct: 0.08, dmgRed: 0.10 } } }, done: '성역의 룬이 반짝이며 결의를 북돋아 줘요! (다음 장 공격력 +8% · 받는 피해 -10%)' },
       { ico: '🎲', label: '룬 석문에 손을 얹어 본다', hint: '도박 · 65% 세트 토템 1개 / 35% 다음 장 공격력 -5% · 받는 피해 +8%', reward: { gamble: { chance: 0.65, win: { totem: true }, lose: { buff: { name: '성역의 저주', mods: { dmgRed: -0.08, atkPct: -0.05 } } }, winText: '석문의 룬이 번쩍이며 세트 토템을 토해 냈어요!', loseText: '튀어나온 룬 기운에 손이 얼얼해요… (다음 장 공격력 -5% · 받는 피해 +8%)' } } }
     ] }
