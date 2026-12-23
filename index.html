@@ -3233,7 +3233,7 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
   --evo-star: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20d%3D'M12%201.5C12.9%207.4%2016.6%2011.1%2022.5%2012C16.6%2012.9%2012.9%2016.6%2012%2022.5C11.1%2016.6%207.4%2012.9%201.5%2012C7.4%2011.1%2011.1%207.4%2012%201.5Z'%20fill%3D'%23ffe7a6'%2F%3E%3C%2Fsvg%3E");
   --evo-leaf: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2034%2024'%20fill%3D'none'%3E%3Cpath%20d%3D'M32%2020C25%208%2014%204%203%206C9%2012%2017%2018%2027%2020Z'%20fill%3D'%23f0cf7a'%2F%3E%3Cpath%20d%3D'M27%2021C21%2014%2012%2012%204%2014C10%2019%2018%2022%2025%2022Z'%20fill%3D'%23e2ba62'%2F%3E%3Cpath%20d%3D'M21%2015C19%209%2013%206%205%206C8%2010%2014%2014%2021%2015Z'%20fill%3D'%238fd08c'%2F%3E%3Cpath%20d%3D'M11%2022C7%2018%204%2013%206%208C10%2012%2012%2017%2012%2022Z'%20fill%3D'%23c99a3e'%2F%3E%3Ccircle%20cx%3D'3'%20cy%3D'6'%20r%3D'1.6'%20fill%3D'%23fff3c4'%2F%3E%3C%2Fsvg%3E");
   --evo-vine: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2044%2040'%20fill%3D'none'%3E%3Cpath%20d%3D'M40%2034C32%2012%2018%206%204%2010C10%2020%2022%2030%2036%2034Z'%20fill%3D'%23f0cf7a'%2F%3E%3Cpath%20d%3D'M33%2036C24%2024%2012%2020%203%2024C11%2032%2024%2037%2033%2036Z'%20fill%3D'%23e2ba62'%2F%3E%3Cpath%20d%3D'M24%2024C22%2012%2016%208%207%209C10%2017%2016%2023%2024%2024Z'%20fill%3D'%238fd08c'%2F%3E%3Cpath%20d%3D'M18%2034C10%2030%205%2022%207%2013C13%2018%2017%2027%2018%2034Z'%20fill%3D'%23c99a3e'%2F%3E%3Ccircle%20cx%3D'4'%20cy%3D'10'%20r%3D'1.8'%20fill%3D'%23fff3c4'%2F%3E%3Ccircle%20cx%3D'13'%20cy%3D'33'%20r%3D'1.4'%20fill%3D'%23ffe9a8'%2F%3E%3C%2Fsvg%3E");
-  padding: calc(44px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+  padding: calc(26px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
   flex-direction: column; align-items: center; justify-content: flex-start;
   background:
     radial-gradient(72% 46% at 50% 38%, var(--evoGlow, rgba(120, 220, 160, 0.28)) 0%, rgba(4, 14, 10, 0) 72%),
@@ -3262,7 +3262,7 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
 .evo-frame .evo-leaves.bl { left: 0; bottom: 0; transform: scaleY(-1); }
 .evo-frame .evo-leaves.br { right: 0; bottom: 0; transform: scale(-1, -1); }
 .evo-frame .evo-crest { position: absolute; left: 50%; top: 0; width: 78px; height: 41px; margin-left: -39px; transform: translateY(-4px); background: var(--ui-crest) center / 100% 100% no-repeat; filter: drop-shadow(0 0 8px rgba(255, 226, 150, 0.5)); }
-#evolveOverlay > .evo-inner { position: relative; z-index: 2; padding: 6px 8px 4px; margin: auto 0; }
+#evolveOverlay > .evo-inner { position: relative; z-index: 2; padding: 2px 8px 4px; margin: auto 0; gap: 4px; }
 #evolveOverlay .evo-head { width: 100%; display: block; text-align: center; margin-bottom: 2px; }
 #evolveOverlay .evo-step {
   display: inline; font-family: var(--body); font-size: 17.5px; font-weight: 900; letter-spacing: 0.01em; color: #fff8e2;
@@ -3272,7 +3272,7 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
   content: ''; display: inline-block; width: 13px; height: 13px; vertical-align: -1px; margin: 0 8px;
   background: var(--evo-star) center / 100% 100% no-repeat; filter: drop-shadow(0 0 5px rgba(255, 220, 120, 0.8));
 }
-.evo-divider { position: relative; width: min(100%, 316px); height: 12px; display: flex; align-items: center; justify-content: center; margin: 4px auto 0; }
+.evo-divider { position: relative; width: min(100%, 316px); height: 8px; display: flex; align-items: center; justify-content: center; margin: 1px auto 0; }
 .evo-divider::before {
   content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; margin-top: -0.75px;
   background: linear-gradient(90deg, rgba(226, 186, 98, 0), rgba(255, 226, 150, 0.85) 22%, rgba(255, 242, 196, 0.95) 50%, rgba(255, 226, 150, 0.85) 78%, rgba(226, 186, 98, 0));
@@ -3355,7 +3355,11 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
 @keyframes evoChargeBurst { 0% { transform: scale(1); } 55% { transform: scale(1.07); filter: brightness(1.25); } 100% { transform: scale(1.16); filter: brightness(1.5); } }
 @keyframes evoOrbCharge { 0% { transform: scale(1); } 60% { transform: scale(1.24); filter: brightness(1.4); } 100% { transform: scale(1.36); filter: brightness(1.7); } }
 /* 결과 화면: 금테 이중 보더 + 상단 다이아몬드 포인트 카드 (패시브 · 새로운 스킬 · 정령 대사) */
-#evolveOverlay .evo-reveal { gap: 5px; padding-bottom: 4px; }
+#evolveOverlay .evo-reveal { gap: 3px; padding-bottom: 2px; }
+/* v7.31 — 스크롤 힌트: 정령 스프라이트 크기(320/312px)는 그대로 두고, 결과 뷰의 상하 여백·gap 만 살짝 조여
+   390×844 · 390×700(카톡 인앱) 모두에서 확률 배지 아래로 패시브 설명표 윗부분이 화면 하단에 걸려 보이게 한다 */
+#evolveOverlay .evo-job { margin-top: 1px; }
+#evolveOverlay .evo-rarity { padding: 1px 12px; }
 /* v7.18 — 진화 결과창 정령을 엔딩 컷신(IMG_0294)만큼 크고 웅장하게: 무대·캔버스 180/168 → 320/312px
    (캔버스 논리 크기 220 그대로 → 같은 그림이 1.86배로 그려져 3차 정령이 방사형 광선 한가운데를 묵직하게 채운다) */
 #evolveOverlay .evo-stage { width: 320px; height: 320px; }
@@ -3424,6 +3428,11 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
 .evo-rate-vine { display: none !important; }
 #evolveOverlay .evo-rate::before, #evolveOverlay .evo-rate::after { content: none !important; display: none !important; }
 #evolveOverlay .evo-rate .tr { margin: 0 1px; padding: 1px 4px; }
+/* v7.31 — 확률 배지 줄바꿈 정리: 라벨은 한 줄, 칩은 한 줄. 칩 뒤 '·'는 같은 nowrap 셀 안에 있어 외톨이 구분점이 없다 */
+#evolveOverlay .evo-rate .rate-line { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; max-width: 100%; }
+#evolveOverlay .evo-rate .rate-lab { display: block; white-space: nowrap; }
+#evolveOverlay .evo-rate .rate-chips { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; }
+#evolveOverlay .evo-rate .tr-cell { display: inline-flex; align-items: center; gap: 2px; margin: 0 1px; white-space: nowrap; }
 #evolveOverlay .evo-mystery {
   width: 252px; height: 206px; margin: 2px 0 0;
   background: var(--evo-orb-aura) center / contain no-repeat;
@@ -3764,7 +3773,7 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
       <div id="evoKicker" class="evo-kicker">어떤 속성 정령이 깨어날까요?</div>
       <div class="evo-rate-wrap">
         <span class="evo-rate-vine l" aria-hidden="true"></span><span class="evo-rate-vine r" aria-hidden="true"></span>
-        <div id="evoRate" class="evo-rate" hidden>등급 확률 · <span class="tr tr-std">표준 69.6%</span> · <span class="tr tr-rare">에픽 27%</span> · <span class="tr tr-ultra">레전더리 3%</span> · <span class="tr tr-secret">시크릿 0.4%</span></div>
+        <div id="evoRate" class="evo-rate" hidden><span class="rate-line"><span class="rate-lab">등급 확률 · </span><span class="rate-chips"><span class="tr-cell"><span class="tr tr-std">표준 69.6%</span> · </span><span class="tr-cell"><span class="tr tr-rare">에픽 27%</span> · </span><span class="tr-cell"><span class="tr tr-ultra">레전더리 3%</span> · </span><span class="tr-cell"><span class="tr tr-secret">시크릿 0.4%</span></span></span></span></div>
       </div>
       <div id="evoRouletteWrap" class="evo-roulette-wrap" hidden>
         <div id="evoRoulette" class="evo-roulette">???</div>
@@ -3812,7 +3821,7 @@ body { background: #030c08; background-image: radial-gradient(90% 50% at 50% 0%,
       <div id="evoJob" class="evo-job"></div>
       <div class="evo-rate-wrap">
         <span class="evo-rate-vine l" aria-hidden="true"></span><span class="evo-rate-vine r" aria-hidden="true"></span>
-        <div id="evoRateReveal" class="evo-rate" hidden>1차 진화 등급 확률 · <span class="tr tr-std">표준 69.6%</span> · <span class="tr tr-rare">에픽 27%</span> · <span class="tr tr-ultra">레전더리 3%</span> · <span class="tr tr-secret">시크릿 0.4%</span></div>
+        <div id="evoRateReveal" class="evo-rate" hidden><span class="rate-line"><span class="rate-lab">1차 진화 등급 확률 · </span><span class="rate-chips"><span class="tr-cell"><span class="tr tr-std">표준 69.6%</span> · </span><span class="tr-cell"><span class="tr tr-rare">에픽 27%</span> · </span><span class="tr-cell"><span class="tr tr-ultra">레전더리 3%</span> · </span><span class="tr-cell"><span class="tr tr-secret">시크릿 0.4%</span></span></span></span></div>
       </div>
       <div class="evo-box"><div class="evo-box-t">패시브</div><div id="evoPassive" class="evo-box-b"></div></div>
       <div class="evo-box"><div class="evo-box-t">새로운 스킬</div><div id="evoSkill" class="evo-box-b"></div></div>
@@ -7666,6 +7675,8 @@ var SFX_POOL_N = { tap: 3, hit: 3, crit: 3, hurt: 2, enemy: 2, skill: 2, click: 
 var SFX_MIN_GAP_MS = { tap: 170, hit: 170, crit: 170, hurt: 55, enemy: 60, skill: 55, click: 30, mpfail: 50, equip: 50, crack: 70 };
 var sfxPool = {}, sfxLast = {}, sfxLog = [];
 var weba = null, webSfxQueue = [];   /* WebAudio state: AudioContext + decoded AudioBuffers */
+var webSfxFailStreak = 0;   /* v7.31 — webAudioStart 연속 실패 횟수(2회 연속 → webAudioRebuild) */
+var sfxFail = 0, sfxFailLog = [];   /* v7.31 — <audio> 폴백 play() 거부(reject) 카운트·기록 (메뉴 진단용) */
 /* v7.17 — 사용자 요청: 매너모드(무음 스위치)일 때는 BGM·효과음 모두 조용히. iOS 16.4+ WebAudio 의
    navigator.audioSession.type = 'ambient' 가 <audio> 폴백과 똑같이 벨소리/무음 스위치를 따르게 한다
    (무음이면 BGM·타격음 모두 꺼지고, 무음을 풀면 둘 다 다시 들린다). 구형 브라우저에는
@@ -7727,26 +7738,40 @@ function sfxLogPlay(kind, now) {
   sfxLog.push(kind + '@' + Math.round(now));
   if (sfxLog.length > 48) sfxLog.shift();
 }
-function webAudioInit() {
-  if (!hasWebAudio) return null;
-  if (weba) return weba;
-  ensureAmbientAudioSession();   /* v7.17 — iPhone silent (manner) mode silences WebAudio BGM + SFX too */
-  try {
-    var AC = G.AudioContext || G.webkitAudioContext;
-    var ctx = new AC();
-    weba = { ctx: ctx, bufs: {}, loading: {}, failed: {}, pending: [], resumeWait: null, decodeWait: {}, gain: {} };
-    /* v7.13 — iOS WebAudio: resume() 이 끝나기 전에 start(0) 하면 소리가 씹힌다.
-       statechange 로 running 이 되는 순간 대기열에 쌓인 소리를 재생한다. */
-    try { ctx.onstatechange = function () { if (ctx.state === 'running') webAudioFlushPending(); }; } catch (e2) {}
-    try { if (ctx.state !== 'running' && ctx.resume) { var rp = ctx.resume(); if (rp && typeof rp.catch === 'function') rp.catch(function () {}); } } catch (e1) {}
-  } catch (e) { hasWebAudio = false; return null; }
-  /* decode every SFX once into an AudioBuffer — combat sounds first, the rest in tiny batches */
+var webCtxSeq = 0;
+/* v7.31 — 새 AudioContext 상태 객체를 만든다(초기화·재생성 공용). statechange 로 running 이 되면 대기열을 재생하고
+   무음 1프레임 펄스로 출력 버스를 깨운다. */
+function makeWebAudio() {
+  var AC = G.AudioContext || G.webkitAudioContext;
+  var ctx = new AC();
+  webCtxSeq++;
+  var w = { ctx: ctx, id: webCtxSeq, bufs: {}, loading: {}, failed: {}, pending: [], resumeWait: null, decodeWait: {}, gain: {},
+    interruptedSeen: 0, rebuilds: (weba && weba.rebuilds) || 0, pulses: 0, badTimer: 0, lastRebuildAt: (weba && weba.lastRebuildAt) || 0, lastReason: '' };
+  /* v7.13 — iOS WebAudio: resume() 이 끝나기 전에 start(0) 하면 소리가 씹힌다.
+     statechange 로 running 이 되는 순간 대기열에 쌓인 소리를 재생한다. */
+  try { ctx.onstatechange = function () { if (weba !== w) return; if (ctx.state === 'running') { w.interruptedSeen = 0; if (w.badTimer) { clearTimeout(w.badTimer); w.badTimer = 0; } webAudioFlushPending(); webAudioPulse(); } }; } catch (e2) {}
+  return w;
+}
+/* v7.31 — SFX_DATA 20종을 전부 큐에 넣고 동기 PCM 로더로 적재한다(0ms). */
+function webAudioQueueAllSfx() {
   var first = ['tap', 'hit', 'crit', 'hurt', 'skill', 'enemy', 'kill', 'clear', 'click', 'drop', 'level', 'evolve'];
   var keys = [];
   for (var k in SFX_DATA) if (Object.prototype.hasOwnProperty.call(SFX_DATA, k)) keys.push(k);
   keys.sort(function (a, b) { var ia = first.indexOf(a), ib = first.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
   webSfxQueue = keys;
   webAudioDecodePump();
+}
+function webAudioInit() {
+  if (!hasWebAudio) return null;
+  if (weba) return weba;
+  ensureAmbientAudioSession();   /* v7.17 — iPhone silent (manner) mode silences WebAudio BGM + SFX too */
+  try {
+    weba = makeWebAudio();
+    var ctx = weba.ctx;
+    try { if (ctx.state !== 'running' && ctx.resume) { var rp = ctx.resume(); if (rp && typeof rp.catch === 'function') rp.catch(function () {}); } } catch (e1) {}
+  } catch (e) { hasWebAudio = false; weba = null; return null; }
+  /* decode every SFX once into an AudioBuffer — combat sounds first, the rest in tiny batches */
+  webAudioQueueAllSfx();
   return weba;
 }
 function webAudioDecodePump() {
@@ -7847,12 +7872,95 @@ function webAudioFlushPending() {
     if (buf) { webAudioStart(k, buf); webSfxPendingPlays++; }
   }
 }
+/* v7.31 — 재생성 빈도 제한(thrash guard): 방금 만든 AudioContext 는 다시 만들지 않는다 */
+function webAudioCanRebuild(w) { return !w || !w.lastRebuildAt || (audioNow() - w.lastRebuildAt) > 400; }
+/* v7.31 — 무음 1프레임 버퍼로 iOS 하드웨어 출력 버스를 깨운다: 첫 제스처 · visibilitychange(visible) ·
+   toggleSound(ON) · 전투 효과음 토글 ON · 재생성 직후. (ctx.createBuffer(1, 1, 22050) → src.start(0)) */
+function webAudioPulse() {
+  var w = weba, ctx = w && w.ctx;
+  if (!ctx || ctx.state !== 'running' || typeof ctx.createBuffer !== 'function') return false;
+  try {
+    var b = ctx.createBuffer(1, 1, 22050);
+    var s = ctx.createBufferSource();
+    s.buffer = b; s.connect(ctx.destination); s.start(0);
+    w.pulses = (w.pulses || 0) + 1;
+    return true;
+  } catch (e) { return false; }
+}
+/* v7.31 — iOS WKWebView/Safari 는 백그라운드·무음 스위치·<audio> 충돌 뒤 AudioContext 를 'closed' 또는
+   'interrupted' 로 잠그고, 단순 ctx.resume() 만으로는 소리 출력 버스가 되살아나지 않는 경우가 많다.
+   기존 ctx 를 정리(close)하고 새 AudioContext 를 만들어 SFX 20종을 동기 PCM 로더(wavPcm16ToBuffer)로
+   이 호출 안에서 0ms 재적재한다. bgmWeb 은 새 ctx 의 destination 에 GainNode 를 다시 연결하고
+   (재생 위치·볼륨 유지) 버퍼가 없으면 다시 디코드한다. */
+function webAudioRebuild(reason, force) {
+  if (!hasWebAudio) return false;
+  var old = weba;
+  if (old && !force && !webAudioCanRebuild(old)) return false;   /* thrash guard (사용자 토글 재생성은 force 로 통과) */
+  ensureAmbientAudioSession();
+  var oldPending = (old && old.pending) ? old.pending.slice(-4) : [];
+  var oldCtx = old && old.ctx;
+  /* 새 ctx 로 옮기기 전에 bgmWeb 재생 위치를 옛 ctx 시계로 확정해 둔다 */
+  if (typeof bgmWeb !== 'undefined' && bgmWeb && bgmWeb.st) {
+    for (var bk in bgmWeb.st) {
+      var st = bgmWeb.st[bk];
+      if (!st) continue;
+      if (st.playing && oldCtx && bgmWeb.bufs[bk]) {
+        var dur = bgmWeb.bufs[bk].duration || 1;
+        st.offset = (((oldCtx.currentTime - st.startedAt + st.offset) % dur) + dur) % dur;
+      }
+      if (st.srcNode) { try { st.srcNode.stop(0); } catch (e0) {} try { st.srcNode.disconnect(); } catch (e1) {} }
+      st.srcNode = null; st.playing = false; st.gain = null;   /* 새 ctx 에서 updateWebBgmTrack 이 다시 연결·재생 */
+    }
+  }
+  if (old && old.badTimer) { try { clearTimeout(old.badTimer); } catch (e2) {} old.badTimer = 0; }
+  if (oldCtx) {
+    try { oldCtx.onstatechange = null; } catch (e3) {}
+    try { if (oldCtx.state !== 'closed' && oldCtx.close) { var cp = oldCtx.close(); if (cp && typeof cp.catch === 'function') cp.catch(function () {}); } } catch (e4) {}
+  }
+  try {
+    weba = makeWebAudio();
+    weba.rebuilds = ((old && old.rebuilds) || 0) + 1;
+    weba.lastRebuildAt = audioNow();
+    weba.lastReason = String(reason || '');
+    weba.pending = oldPending;
+  } catch (e5) { weba = null; return false; }
+  webSfxLast = {}; webSfxThrottled = 0; webSfxPendingPlays = 0; webSfxFailStreak = 0;
+  var ctx = weba.ctx;
+  try { if (ctx.state !== 'running' && ctx.resume) { var rp = ctx.resume(); if (rp && typeof rp.catch === 'function') rp.catch(function () {}); } } catch (e6) {}
+  /* SFX 20종 재적재 — 16-bit PCM 동기 로더라 여기서 바로 20/20 */
+  webAudioQueueAllSfx();
+  if (ctx.state === 'running') webAudioPulse();
+  return true;
+}
 /* v7.13 — suspended(백그라운드 전환·무음 스위치 뒤)에서 resume() 을 보장하고, 끝나면 대기열 재생 */
 function webAudioKick() {
   var w = weba;
   if (!w || !w.ctx) return null;
   var ctx = w.ctx;
-  if (ctx.state === 'running') { webAudioFlushPending(); return null; }
+  if (ctx.state === 'running') { w.interruptedSeen = 0; if (w.badTimer) { clearTimeout(w.badTimer); w.badTimer = 0; } webAudioFlushPending(); return null; }
+  /* v7.31 — 닫힌 컨텍스트는 즉시 재생성 */
+  if (ctx.state === 'closed') { webAudioRebuild('closed'); return null; }
+  /* v7.31 — interrupted 가 1회 이상 지속되거나 resume 이 실패하면 새 AudioContext 로 교체한다 */
+  if (ctx.state === 'interrupted') {
+    w.interruptedSeen = (w.interruptedSeen || 0) + 1;
+    if (w.interruptedSeen >= 2 && webAudioCanRebuild(w)) { webAudioRebuild('interrupted'); return null; }
+    var pr = null;
+    try { pr = ctx.resume ? ctx.resume() : null; } catch (eI) { if (webAudioCanRebuild(w)) webAudioRebuild('resume-throw'); return null; }
+    if (pr && typeof pr.then === 'function') {
+      w.resumeWait = pr;
+      pr.then(function () {
+        if (w.resumeWait === pr) w.resumeWait = null;
+        if (weba !== w) return;
+        if (ctx.state === 'running') { w.interruptedSeen = 0; webAudioFlushPending(); }
+        else if (webAudioCanRebuild(w)) webAudioRebuild('interrupted-resumed-dead');
+      }, function () { if (w.resumeWait === pr) w.resumeWait = null; if (weba === w && webAudioCanRebuild(w)) webAudioRebuild('resume-reject'); });
+    }
+    if (!w.badTimer) w.badTimer = setTimeout(function () {
+      w.badTimer = 0;
+      if (weba === w && w.ctx === ctx && ctx.state !== 'running' && webAudioCanRebuild(w)) webAudioRebuild('interrupted-timeout');
+    }, 350);
+    return pr;
+  }
   if (!ctx.resume) return null;
   var p = null;
   try { p = ctx.resume(); } catch (e) { return null; }
@@ -7860,7 +7968,8 @@ function webAudioKick() {
     w.resumeWait = p;
     p.then(function () {
       if (w.resumeWait === p) w.resumeWait = null;
-      webAudioFlushPending();
+      if (weba !== w) return;
+      if (ctx.state === 'running') { w.interruptedSeen = 0; webAudioFlushPending(); }
     }, function () { if (w.resumeWait === p) w.resumeWait = null; });
   }
   return p;
@@ -7868,6 +7977,13 @@ function webAudioKick() {
 function webAudioPlay(kind) {
   var w = weba;
   if (!w || !w.ctx) return false;
+  var ctx0 = w.ctx;
+  /* v7.31 — closed / interrupted 컨텍스트는 타격음을 영영 삼키므로 새 AudioContext 로 교체한다 */
+  if (ctx0.state === 'closed' || (ctx0.state === 'interrupted' && webAudioCanRebuild(w))) {
+    webAudioRebuild(ctx0.state);
+    w = weba;
+    if (!w || !w.ctx) return false;
+  }
   var buf = w.bufs[kind];
   if (!buf) {
     if (w.failed[kind]) return false;   /* decode failed → caller falls back to <audio> */
@@ -7899,7 +8015,25 @@ function webAudioPlay(kind) {
     if (!w.resumeWait) webAudioKick();
     return true;
   }
-  return webAudioStart(kind, buf);
+  if (webAudioStart(kind, buf)) { webSfxFailStreak = 0; return true; }
+  /* v7.31 — start() 가 실패하면 연속 실패 횟수를 세고, 2회 연속이면 컨텍스트를 재생성한다.
+     첫 1회 실패는 호출부(playSfxEl)가 <audio> 풀로 임시 폴백한다. */
+  webSfxFailStreak++;
+  if (webSfxFailStreak >= 2 && webAudioCanRebuild(w)) {
+    webAudioRebuild('start-fail');
+    var w2 = weba, ctx2 = w2 && w2.ctx, b2 = w2 && w2.bufs[kind];
+    if (ctx2 && b2) {
+      if (ctx2.state === 'running') { if (webAudioStart(kind, b2)) { webSfxFailStreak = 0; return true; } }
+      else {
+        if (!w2.pending) w2.pending = [];
+        if (w2.pending.length >= 16) w2.pending.shift();
+        w2.pending.push(kind);
+        if (!w2.resumeWait) webAudioKick();
+        return true;
+      }
+    }
+  }
+  return false;
 }
 /* v7.13 — audioUnlocked 이후에도 백그라운드에서 돌아온 순간(visibilitychange · focus · pageshow)과
    첫 pointerdown 마다 WebAudio 가 suspended 로 남아 있지 않도록 resume() 을 보장한다. */
@@ -7919,13 +8053,15 @@ function warmFailedSfxEls() {
 }
 (function bindWebAudioResume() {
   if (typeof document === 'undefined' || !document.addEventListener) return;
-  function kick() {
-    ensureAmbientAudioSession();   /* v7.24 — 복귀(visibilitychange · focus · pageshow · pointerdown) 때마다 'ambient'(무음 스위치 존중) 유지 */
+  function kick(wake) {
+    var isWake = (wake === true);
+    ensureAmbientAudioSession();   /* v7.24 — 백그라운드에서 복귀할 때도 'ambient'(무음 스위치 존중) 유지 */
     if (!hasWebAudio || !audioUnlocked || !SETTINGS.sound || !weba || !weba.ctx) return;
     if (weba.ctx.state !== 'running') webAudioKick();
+    if (isWake && weba && weba.ctx && weba.ctx.state === 'running') webAudioPulse();   /* v7.31 — visibilitychange 복귀 시 무음 1프레임 펄스 */
     warmFailedSfxEls();
   }
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') kick(); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') kick(true); });
   document.addEventListener('pointerdown', kick, true);
   document.addEventListener('touchstart', kick, true);
   document.addEventListener('click', kick, true);
@@ -7960,7 +8096,7 @@ function playSfxEl(kind) {
   if (COMBAT_SFX[kind] && !isCombatSfxOn()) return false;   /* v4.9 — 전투 효과음 꺼짐: 타격/피격음 생략 */
   if (weba) {
     if (webAudioPlay(kind)) return true;   /* WebAudio: free playback, no AVPlayer (decoding hits are queued, not dropped) */
-    if (!weba.failed[kind]) return false;  /* AudioBuffer still decoding → queued; never touch an <audio> element mid-combat */
+    /* v7.31 — 여기까지 온 건 버퍼 실패(w.failed)·연속 start 실패·죽은 컨텍스트뿐: <audio> 풀로 임시 폴백한다 */
   }
   var pool = sfxPoolFor(kind);
   if (!pool) return false;
@@ -7970,16 +8106,80 @@ function playSfxEl(kind) {
   sfxLast[kind] = now;
   var a = pool.els[pool.i % pool.els.length];
   pool.i++;
+  sfxPlayElOn(pool, a, kind, now, false);
+  sfxLogPlay(kind, now);
+  return true;
+}
+/* v7.31 — <audio> 한 슬롯 재생 + 실패(reject) 감시: iOS WKWebView 가 play() 를 거부해도 조용히 삼키지 않는다.
+   sfxFail 카운트·기록을 남기고, 풀에 다른 슬롯이 있으면 그 슬롯으로 한 번만 재시도한다(다음 라운드로빈 슬롯). */
+function sfxPlayElOn(pool, a, kind, now, isRetry) {
+  if (!a) return;
+  a.__srPlayTok = (a.__srPlayTok || 0) + 1;   /* v7.31 — 워밍 정리 콜백이 이 실제 재생을 멈추지 않게 토큰 증가 */
   try { a.pause(); } catch (e0) {}
   try { a.currentTime = 0; } catch (e) {}
   try { a.volume = 1; } catch (e1) {}
-  safePlay(a);
-  sfxLogPlay(kind, now);
-  return true;
+  var pr = null;
+  try { pr = a.play(); } catch (e2) { sfxFail++; a.__srFail = (a.__srFail || 0) + 1; return; }
+  if (pr && typeof pr.then === 'function') {
+    pr.then(function () { a.__srFail = 0; }, function () {
+      sfxFail++; a.__srFail = (a.__srFail || 0) + 1;
+      if (sfxFailLog.length > 24) sfxFailLog.shift();
+      sfxFailLog.push(kind + '@' + Math.round(now));
+      if (!isRetry && pool && pool.els.length > 1) {
+        var b = pool.els[pool.i % pool.els.length];
+        if (b && b !== a) { pool.i++; sfxPlayElOn(pool, b, kind, audioNow(), true); }
+      }
+    });
+  }
 }
 function sfx(kind) {
   if (!SETTINGS.sound) return;
   playSfxEl(kind);
+}
+/* v7.31 — 소리 OFF→ON 공통 완전 리셋: WebAudio 대기열·스로틀·연속 실패 카운트와 <audio> 스로틀을 모두 비운다 */
+function resetSfxAudioState() {
+  webSfxLast = {};
+  sfxLast = {};
+  webSfxThrottled = 0;
+  webSfxFailStreak = 0;
+  if (weba) { weba.pending = []; if (weba.decodeWait) weba.decodeWait = {}; }
+}
+/* v7.31 — 메뉴 오디오 진단 한 줄: 경로 · ctx.state · 준비된 SFX 수(또는 <audio> 실패 수) · audioSession.type */
+function audioDiagText() {
+  var parts = [], path = '';
+  if (hasWebAudio) {
+    path = 'WebAudio';
+    var st = (weba && weba.ctx) ? weba.ctx.state : '대기';
+    var tot = 0, rdy = 0;
+    if (typeof SFX_DATA !== 'undefined' && SFX_DATA) {
+      for (var k in SFX_DATA) if (Object.prototype.hasOwnProperty.call(SFX_DATA, k)) { tot++; if (weba && weba.bufs && weba.bufs[k]) rdy++; }
+    }
+    parts.push('상태: ' + st);
+    parts.push('SFX ' + rdy + '/' + tot);
+    if (weba && weba.rebuilds) parts.push('재생성 ' + weba.rebuilds);
+  } else {
+    path = 'HTMLAudio';
+    parts.push('실패 ' + sfxFail);
+  }
+  var sess = null;
+  try { sess = (typeof navigator !== 'undefined' && navigator.audioSession) ? navigator.audioSession.type : null; } catch (e) {}
+  if (sess) parts.push('세션: ' + sess);
+  return '경로: ' + path + ' / ' + parts.join(' / ');
+}
+/* v7.31 — 소리/전투 효과음 OFF→ON 완전 리셋: ambient 재확인 · WebAudio 대기열/스로틀 초기화 ·
+   ctx.state !== running 이면 webAudioRebuild · webAudioKick · 무음 1프레임 펄스. <audio> 폴백은 풀 정리 후
+   fresh play(currentTime = 0, volume = 1) 로 확인음을 내고 전투 SFX 풀을 다시 워밍한다. */
+function resetAudioOnEnable() {
+  ensureAmbientAudioSession();
+  resetSfxAudioState();
+  if (hasWebAudio) {
+    if (!weba || !weba.ctx) webAudioInit();
+    if (weba && weba.ctx && weba.ctx.state !== 'running') webAudioRebuild('enable', true);
+    if (weba && weba.ctx) { webAudioKick(); webAudioPulse(); }
+  } else if (audioUnlocked) {
+    pauseAllSfxEls();
+    if (isCombatSfxOn()) warmCombatSfx();
+  }
 }
 
 /* ----- BGM: four looping instrumental tracks + 3 evolution prelude cues -----
@@ -8303,6 +8503,7 @@ function bgmSetElVol(k, a, v) {
 }
 function bgmTryPlayEl(k, a) {
   if (!a || a.__bgmInFlight) return;                      /* a play() promise is still settling → no second play() */
+  if (bgmWebOwns(k)) return;                              /* v7.31 — bgmWeb 이 소유한 트랙은 <audio> 로 절대 play() 하지 않는다 */
   if (!audioUnlocked) { bgm.autoplayBlocked = true; return; }   /* v7.24 — 첫 터치 전(타이틀)에는 <audio>.play() 시도 자체를 하지 않는다: 기본 오디오 세션으로 BGM 이 무음 스위치를 뚫고 새는 것을 막는다 */
   if (a.readyState < 2 && a.networkState === 2) return;   /* already loading/buffering → wait for canplay (resets lastTry) */
   var now = audioNow();
@@ -8369,14 +8570,17 @@ function updateBgm(dt) {
    iOS only lets an <audio> element start later from a timer / rAF if it was first played in a gesture. */
 function warmAudioEl(a, keep) {
   if (!a) return;
+  var nm = null; try { nm = a.getAttribute && a.getAttribute('data-bgm'); } catch (eN) {}
+  if (nm && typeof bgmWebOwns === 'function' && bgmWebOwns(nm)) return;   /* v7.31 — bgmWeb 소유 트랙의 <audio> twin 은 절대 play() 하지 않는다 */
   ensureAmbientAudioSession();   /* v7.24 — <audio>.play() 직전 항상 'ambient' */
   try {
     var vol = a.volume;
-    var nm = null; try { nm = a.getAttribute && a.getAttribute('data-bgm'); } catch (eN) {}
     try { a.volume = 0; } catch (e0) {}
     if (nm && bgm.vol) bgm.vol[nm] = 0;   /* v7.15 — keep the logical volume in sync so updateBgm fades the kept track back in */
+    var tokW = a.__srPlayTok || 0;
     var p = a.play();
     var after = function (ok) {
+      if ((a.__srPlayTok || 0) !== tokW) return;   /* v7.31 — 워밍 중 실제 재생이 시작됐으면 워밍 정리로 멈추지 않는다 */
       /* v7.13 — 뮤트 상태(!SETTINGS.sound)에서는 keep 여부와 무관하게 즉시 멈추고 제자리로 되돌린다 */
       if (keep && ok && SETTINGS.sound) return;      /* wanted BGM keeps playing; updateBgm fades it in */
       try { a.pause(); a.currentTime = 0; } catch (e1) {}
@@ -8423,6 +8627,7 @@ function unlockAudio() {
        as the automatic fallback for a track whose fetch/decode fails, so no <audio> warming here (it would
        download the same mp3 a second time). (file:// pages keep the plain <audio> path.) */
     bgmWebBoot(want);
+    webAudioPulse();   /* v7.31 — 첫 제스처에서 무음 1프레임 버퍼로 iOS 하드웨어 출력 버스를 깨운다 */
     return;
   }
   if (want && bgm.els[want]) { warmAudioEl(bgm.els[want], true); bgm.warmed[want] = 1; }
@@ -8434,6 +8639,7 @@ function unlockAudio() {
     if (bgmSrcHeavy(k)) bgm.warmHeavy.push(k); else bgm.warmCheap.push(bgm.els[k]);
   }
   bgm.lastWarmAt = audioNow();
+  if (webCtx) webAudioPulse();   /* v7.31 — file:// WebAudio 경로도 첫 제스처에서 무음 1프레임 펄스 */
 }
 /* v4.9 — called from the menu toggle tap (a user gesture) when 전투 효과음 is switched ON on the
    iPhone <audio> fallback: those pools were skipped at unlock, so warm them now so later rAF-driven
@@ -18017,6 +18223,8 @@ function renderMenuSheet() {
     : (!SETTINGS.sound ? '꺼짐 · 소리가 꺼져 있어요 (위 소리부터 켜기)'
     : (hasWebAudio ? '꺼짐 · 이 기기에서도 타격/피격음이 안 나요 — 눌러서 켜기 (BGM/연출음 유지)' : '꺼짐 · 부드러운 프레임 (BGM/연출음 유지)'));
   h += '<div class="menu-row"><div><div class="mr-main">전투 효과음</div><div class="mr-sub">' + combatSubM + '</div></div><button class="switch' + (combatOnM ? ' on' : '') + '" data-act="combatSfx" role="switch" aria-checked="' + (combatOnM ? 'true' : 'false') + '" aria-label="전투 효과음 켜기/끄기"></button></div>';
+  /* v7.31 — 오디오 진단 한 줄(작은 회색 텍스트): 경로 · ctx.state · SFX 준비 수(또는 <audio> 실패 수) · audioSession.type */
+  h += '<div class="note-line audio-diag" id="audioDiag">' + esc(audioDiagText()) + '</div>';
   h += '<button class="mode-btn soft" data-act="help">? 도움말 · 전투 기초 &amp; 해금 일정</button>';
   h += '<div class="sec-title">여정 관리</div>';
   h += '<button class="danger-btn' + (menuResetArmed ? ' armed' : '') + '" data-act="reset">' + (menuResetArmed ? '한 번 더 누르면 새 정령을 만나요' : '현재 여정 처음부터 다시 시작') + '</button>';
@@ -18031,26 +18239,37 @@ function onMenuAction(ev) {
   if (act === 'sound') {
     SETTINGS.sound = !SETTINGS.sound;
     saveSettings(); updateSoundBtn();
-    if (!SETTINGS.sound) pauseAllSfxEls();
+    /* v7.31 — OFF→ON 완전 리셋(ambient·재생성·펄스·대기열 초기화) / OFF는 풀 정지 + 대기열 정리 */
+    if (!SETTINGS.sound) { pauseAllSfxEls(); resetSfxAudioState(); }
+    else resetAudioOnEnable();
     updateBgm(0);
-    if (SETTINGS.sound) { if (hasWebAudio && audioUnlocked && weba) webAudioKick(); sfx('click'); }
+    if (SETTINGS.sound) sfx('click');
     renderMenuSheet();
   } else if (act === 'combatSfx') {
     var combatOnNow = setCombatSfx(!isCombatSfxOn());
-    if (combatOnNow) warmCombatSfx();
-    if (combatOnNow && hasWebAudio && weba) {
-      /* v7.17 — 켤 때 WebAudio SFX 엔진을 확실히 깨운다: 컨텍스트 resume + 아직 버퍼가 없는
-         전투 효과음은 즉시 동기 로드 + throttle 을 비우고 tap 확인음을 한 번 울려서 바로 들리게. */
-      webAudioKick();
-      for (var ck in COMBAT_SFX) {
-        if (!Object.prototype.hasOwnProperty.call(COMBAT_SFX, ck)) continue;
-        if (weba.bufs[ck] || weba.failed[ck]) continue;
-        webAudioDecode(ck);
-      }
-      webSfxLast.tap = undefined; sfxLast.tap = undefined;
-      sfx('tap');
-    } else {
+    if (!combatOnNow) {
       sfx('click');
+    } else {
+      /* v7.31 — 전투 효과음 ON 완전 리셋: ambient 재확인 · 대기열/스로틀 초기화 · ctx.state !== running 이면 재생성 */
+      ensureAmbientAudioSession();
+      resetSfxAudioState();
+      if (combatOnNow && hasWebAudio && weba) {
+        if (!weba.ctx || weba.ctx.state !== 'running') webAudioRebuild('combat-on', true);
+        webAudioKick();
+        for (var ck in COMBAT_SFX) {
+          if (!Object.prototype.hasOwnProperty.call(COMBAT_SFX, ck)) continue;
+          if (weba.bufs[ck] || weba.failed[ck]) continue;
+          webAudioDecode(ck);
+        }
+        webAudioPulse();
+        webSfxLast.tap = undefined; sfxLast.tap = undefined;
+        sfx('tap');
+      } else {
+        /* <audio> 폴백도 풀을 비우고 첫 제스처 fresh play(currentTime=0 · volume=1)로 확인음 */
+        pauseAllSfxEls();
+        warmCombatSfx();
+        sfx('tap');
+      }
     }
     renderMenuSheet();
   } else if (act === 'reset') {
@@ -18561,7 +18780,7 @@ function openEvolve(evo) {
   var rateEl = document.getElementById('evoRate');
   if (rateEl) {
     rateEl.hidden = evo.tier !== 1;
-    if (evo.tier === 1) rateEl.innerHTML = '등급 확률 · ' + tierRateHtml();
+    if (evo.tier === 1) rateEl.innerHTML = evoRateLineHtml('등급 확률');
   }
   var kickerEl = document.getElementById('evoKicker');
   if (kickerEl) kickerEl.textContent = evo.tier === 1 ? '어떤 속성 정령이 깨어날까요?' : '같은 속성의 상위 정령으로 진화해요!';
@@ -18581,6 +18800,18 @@ function tierRateHtml() {
     .replace('에픽 27%', '<span class="tr tr-rare">에픽 27%</span>')
     .replace('레전더리 3%', '<span class="tr tr-ultra">레전더리 3%</span>')
     .replace('시크릿 0.4%', '<span class="tr tr-secret">시크릿 0.4%</span>');
+}
+/* v7.31 — 확률 배지 레이아웃: 라벨은 자기 줄(rate-lab)로 두고, 칩들은 한 줄(rate-chips)에 모은다.
+   칩 뒤 구분점은 같은 nowrap 셀(tr-cell) 안에 넣어 줄바꿈이 셀 경계에서만 일어나게 해
+   "1차 진화 / 등급 확률 / ·" 처럼 구분점이 외톨이로 떨어지는 wrap 을 없앤다. textContent 는 기존과 동일. */
+function evoRateLineHtml(label) {
+  var chips = tierRateHtml().split(' · ');
+  var h = '<span class="rate-line"><span class="rate-lab">' + label + ' · </span><span class="rate-chips">';
+  for (var i = 0; i < chips.length; i++) {
+    h += '<span class="tr-cell">' + chips[i] + (i < chips.length - 1 ? ' · ' : '') + '</span>';
+  }
+  h += '</span></span>';
+  return h;
 }
 function openElementReveal(er) {
   /* v3.7 — 속성 변경권 사용: 두둥! mystery pulse → flash → new element spirit reveal.
@@ -18663,7 +18894,7 @@ function revealEvo(evo) {
   var rateRev = document.getElementById('evoRateReveal');
   if (rateRev) {
     rateRev.hidden = isTicket || evo.tier !== 1;
-    if (!isTicket && evo.tier === 1) rateRev.innerHTML = '1차 진화 등급 확률 · ' + tierRateHtml();
+    if (!isTicket && evo.tier === 1) rateRev.innerHTML = evoRateLineHtml('1차 진화 등급 확률');
   }
   el.evoUltra.hidden = isTicket || (evo.rarity !== 'ultra' && !isSecret);
   if (isSecret && el.evoUltra) el.evoUltra.textContent = '시크릿 각성!!';
@@ -19398,9 +19629,10 @@ function toggleSound() {
   SETTINGS.sound = !SETTINGS.sound;
   saveSettings();
   updateSoundBtn();
-  if (!SETTINGS.sound) pauseAllSfxEls();   /* v7.13 — 끈 순간 재생 중인 효과음도 멈춘다 */
+  if (!SETTINGS.sound) { pauseAllSfxEls(); resetSfxAudioState(); }   /* v7.13 — 끈 순간 재생 중인 효과음도 멈춘다 · v7.31 대기열/스로틀 리셋 */
+  else resetAudioOnEnable();                                          /* v7.31 — OFF→ON 완전 리셋: ambient · ctx !== running 이면 재생성 · 무음 1프레임 펄스 */
   updateBgm(0);   /* v4.2 — mute pauses BGM at once, unmute resumes the right track */
-  if (SETTINGS.sound) { if (hasWebAudio && audioUnlocked && weba) webAudioKick(); sfx('click'); }
+  if (SETTINGS.sound) sfx('click');
 }
 
 /* ------------------------------------------------------------ main loop */
@@ -20021,7 +20253,11 @@ G.__SR_UI__ = {
         queue: bgmWeb ? bgmWeb.queue.slice() : [], pre: bgmWeb ? Object.keys(bgmWeb.pre).filter(function (q) { return !!bgmWeb.pre[q]; }) : [],
         playing: bgmWeb ? Object.keys(bgmWeb.st).filter(function (q) { return bgmWeb.st[q] && bgmWeb.st[q].playing; }) : [],
         st: bgmWeb ? Object.keys(bgmWeb.st).reduce(function (o, q) { var z = bgmWeb.st[q]; o[q] = { playing: !!z.playing, vol: +(z.vol || 0).toFixed(3), offset: +(z.offset || 0).toFixed(2) }; return o; }, {}) : {} },
-      bgmRetryMs: BGM_RETRY_MS, bgmLastTry: bgm.lastTry, webSfxGap: WEB_SFX_MIN_GAP_MS, webSfxGain: WEB_SFX_GAIN };
+      webRetryMs: BGM_RETRY_MS, bgmLastTry: bgm.lastTry, webSfxGap: WEB_SFX_MIN_GAP_MS, webSfxGain: WEB_SFX_GAIN,
+      /* v7.31 — AudioContext 재생성·무음 1프레임 펄스·<audio> 실패 카운트(진단·테스트용) */
+      webRebuilds: weba ? (weba.rebuilds || 0) : 0, webPulses: weba ? (weba.pulses || 0) : 0, webId: weba ? (weba.id || 0) : 0,
+      webInterruptedSeen: weba ? (weba.interruptedSeen || 0) : 0, webLastReason: weba ? (weba.lastReason || '') : '',
+      sfxFail: (typeof sfxFail === 'number' ? sfxFail : 0), sfxFailLog: (typeof sfxFailLog !== 'undefined' ? sfxFailLog.slice() : []) };
   },
   /* v7.15 — test hooks: the <audio> BGM element + BGM retry bookkeeping (fallback path verification) */
   bgmElFor: function (k) { return bgm.els[k] || null; },
@@ -20034,6 +20270,12 @@ G.__SR_UI__ = {
   webBufInfo: function (kind) { var b = (weba && weba.bufs) ? weba.bufs[kind] : null; if (!b) return null; var d = b.getChannelData(0), pk = 0;
     for (var i = 0; i < d.length; i++) { var a = d[i] < 0 ? -d[i] : d[i]; if (a > pk) pk = a; }
     return { sr: b.sampleRate, frames: b.length, dur: +b.duration.toFixed(4), ch: b.numberOfChannels, peak: +pk.toFixed(4) }; },
+  /* v7.31 — 테스트 훅: 현재 ctx(상태 위조용) · kick/rebuild/pulse · 진단 텍스트 */
+  webCtx: function () { return (weba && weba.ctx) || null; },
+  webAudioTestKick: function () { return webAudioKick(); },
+  webAudioTestRebuild: function (reason) { return webAudioRebuild(reason || 'test'); },
+  webAudioTestPulse: function () { return webAudioPulse(); },
+  audioDiagText: function () { return audioDiagText(); },
   audioSessionType: function () { try { return (typeof navigator !== 'undefined' && navigator.audioSession) ? navigator.audioSession.type : null; } catch (e) { return null; } },
   updateBgm: updateBgm, unlockAudio: unlockAudio, bgmTrackFor: bgmTrackFor, playSfx: playSfxEl,
   /* v7.13 — 테스트용 WebAudio 일시정지/재개 훅 */ suspendWebAudio: function () { if (weba && weba.ctx && weba.ctx.suspend) return weba.ctx.suspend(); return null; },
