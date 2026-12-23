@@ -5134,7 +5134,8 @@ function gearStatBonus(gearEq) {
 /* ------------------------------------------------------------ state & save */
 var S = null;
 var SETTINGS = { sound: true, combatSfx: null };
-/* v7.3 — 자동 장착 제거: 새로 얻은 토템·장비는 항상 가방에 보관되고 플레이어가 직접 골라 장착한다.
+/* v7.3 — 자동 장착 UI/설정 제거(최강 버튼·토글 없음). v7.34 — 빈 칸 자동 장착:
+   빈 장비칸·빈 토템칸에는 처음 얻는 장비/토템이 우선 자동 장착되고, 이미 찬 칸이면 가방에 보관한다.
    (autoEquipBest / autoEquipGearBest 는 최적 조합 계산 헬퍼로만 남긴다.) */
 /* v4.9 — 전투 효과음 토글(타격/피격 등 고빈도 SFX). null/undefined = 기기 기본값:
    WebAudio가 있는 Safari/Chrome 웹 링크는 켜짐, iPhone Pickle 미니앱(<audio> fallback)은 꺼짐. */
@@ -5740,6 +5741,51 @@ function sortBagInPlace() {
     return totemScore(b) - totemScore(a);
   });
 }
+/* v7.34 — 토템 가방 화면(part5 renderTotemSheet)의 실제 표시 정렬과 같은 기준:
+   높은 등급 먼저(TOTEM_RAR_ORDER), 같은 등급은 수치(val) 높은 순. */
+function totemBagDisplaySort(a, b) {
+  var r = TOTEM_RAR_ORDER.indexOf(b.rarity) - TOTEM_RAR_ORDER.indexOf(a.rarity);
+  if (r !== 0) return r;
+  return (b.val || 0) - (a.val || 0);
+}
+/* v7.34 — 새 토템 획득 시 빈 토템칸 자동 장착: 열린 칸(0 .. slotsCount()-1) 중 첫 번째 빈 칸이
+   있으면 가방 대신 그 칸에 바로 장착한다. 열린 칸이 모두 차 있으면 false → 기존처럼 가방 보관.
+   도감 기록(recordTotemDex)은 장착/보관과 상관없이 항상 남긴다. */
+function autoEquipTotemIfEmpty(t) {
+  if (!S || !t) return false;
+  var slots = slotsCount(), i;
+  for (i = 0; i < slots; i++) {
+    if (!S.equipped[i]) {
+      S.equipped[i] = t;
+      recordTotemDex(t);
+      clampHp();
+      return true;
+    }
+  }
+  return false;
+}
+/* v7.34 — 토템 슬롯이 새로 열렸을 때(진화로 2→3·3→4칸, 3차 Lv.18에 4→5칸) 새 칸을 채운다:
+   보유 중인 토템(S.bag) 중 토템 가방 화면 맨 위(totemBagDisplaySort)를 하나씩 꺼내
+   새로 열린 슬롯(prevSlots .. slotsCount()-1)에 자동 장착한다. 가방이 비어 있으면 빈 칸을 그대로 둔다. */
+function autoFillUnlockedTotemSlots(prevSlots) {
+  if (!S) return 0;
+  var slots = slotsCount();
+  var from = (typeof prevSlots === 'number' && prevSlots >= 0) ? (prevSlots | 0) : 0;
+  if (from >= slots || !S.bag || !S.bag.length) return 0;
+  var filled = 0, i;
+  for (i = from; i < slots; i++) {
+    if (S.equipped[i]) continue;
+    if (!S.bag.length) break;
+    var top = S.bag.slice().sort(totemBagDisplaySort)[0];
+    var idx = S.bag.indexOf(top);
+    if (idx < 0) break;
+    S.bag.splice(idx, 1);
+    S.equipped[i] = top;
+    filled++;
+  }
+  if (filled) clampHp();
+  return filled;
+}
 
 /* ------------------------------------------------------------- equipment ops (v5.4) */
 function makeGearInst(key, sub) {
@@ -5856,9 +5902,24 @@ function sellGear(uid) {
   }
   return 0;
 }
+/* v7.34 — 새 장비 획득 시 빈 장비칸 자동 장착: 해당 장비의 슬롯(S.gearEq[slot])이 비어 있으면
+   가방 대신 바로 그 칸에 장착한다. 이미 차 있으면 false → 기존처럼 장비 가방에 보관.
+   도감 기록(recordGearDex)은 장착/보관과 상관없이 항상 남긴다. */
+function autoEquipGearIfEmpty(inst) {
+  if (!S || !inst) return false;
+  var d = GEAR_DEFS[inst.key];
+  if (!d || !d.slot) return false;
+  if (!S.gearEq || typeof S.gearEq !== 'object') S.gearEq = { weapon: null, helmet: null, armor: null, necklace: null, earring: null };
+  if (S.gearEq[d.slot]) return false;
+  S.gearEq[d.slot] = inst;
+  recordGearDex(inst.key);
+  clampHp();
+  return true;
+}
 function grantGearKey(key) {
   if (!S || !GEAR_DEFS[key]) return null;
   var inst = makeGearInst(key);
+  if (autoEquipGearIfEmpty(inst)) return inst;
   S.gearBag.push(inst);
   recordGearDex(key);
   return inst;
@@ -5927,11 +5988,15 @@ function gainXp(n, evoOut) {
       if (evoOut) evoOut.push(evo);
     }
   }
-  if (slotsCount() > slotsBefore) S.slotNotice = slotsCount();   /* 5th totem slot at Lv.18 */
+  if (slotsCount() > slotsBefore) {
+    S.slotNotice = slotsCount();   /* 5th totem slot at Lv.18 */
+    autoFillUnlockedTotemSlots(slotsBefore);   /* v7.34 — 새로 열린 토템 슬롯에 보유 중 맨 위 토템 자동 장착 */
+  }
 }
 function doEvolve() {
   var prevTier = S.tier;
   var prevElement = S.element;
+  var slotsBefore = slotsCount();
   S.tier = prevTier + 1;
   var element = S.element;
   if (S.tier === 1) {
@@ -5939,6 +6004,7 @@ function doEvolve() {
     S.element = element;
   }
   markSeen(S.tier, element);
+  if (slotsCount() > slotsBefore) autoFillUnlockedTotemSlots(slotsBefore);   /* v7.34 — 진화로 새로 열린 토템 슬롯 자동 장착 */
   var st = computeStats();
   S.hp = st.maxHp;
   S.mp = st.maxMp;
@@ -6160,14 +6226,18 @@ function grantChestReward(r) {
     if (out.overflowGold > 0) { S.gold = (S.gold || 0) + out.overflowGold; out.gold += out.overflowGold; }
   }
   if (r.type === 'gear' && r.gear && GEAR_DEFS[r.gear.key]) {
-    S.gearBag.push(r.gear);
-    recordGearDex(r.gear.key);
+    if (!autoEquipGearIfEmpty(r.gear)) {
+      S.gearBag.push(r.gear);
+      recordGearDex(r.gear.key);
+    }
     out.gearUid = r.gear.uid;
   } else if (r.type === 'totem' && r.totem) {
     S.totemsFound = (S.totemsFound || 0) + 1;
-    S.bag.push(r.totem);
-    recordTotemDex(r.totem);
-    sortBagInPlace();
+    if (!autoEquipTotemIfEmpty(r.totem)) {
+      S.bag.push(r.totem);
+      recordTotemDex(r.totem);
+      sortBagInPlace();
+    }
     out.totemId = r.totem.id;
   }
   return out;
@@ -6333,9 +6403,11 @@ function excavTap(idx) {
     if (rarity === 'common') rarity = 'rare';   /* v7.25 — 발굴 보상은 세트 토템 확정 (일반 등급 제외) */
     var t = makeTotemOfRarity(rarity, c.chapter, true);
     S.totemsFound += 1;
-    S.bag.push(t);
-    recordTotemDex(t);
-    sortBagInPlace();
+    if (!autoEquipTotemIfEmpty(t)) {
+      S.bag.push(t);
+      recordTotemDex(t);
+      sortBagInPlace();
+    }
     /* v5.4 — 토템발굴 완성 시 그림과 함께 장비 1개도 발굴한다  →  v7.32 발굴 보상은 세트 토템 1개 전용 (장비 지급 제거) */
     e.found = true; e.over = true; e.rewardId = t.id;
     S.excavClears[e.slot] = true;
@@ -6532,9 +6604,11 @@ function useTotemTicket(ticketKey) {
   var rarity = TOTEM_RAR_ORDER[weightedIndex(TOTEM_TICKET[key].w)];
   var t = makeTotemOfRarity(rarity, chapter, true);
   S.totemsFound += 1;
-  S.bag.push(t);
-  recordTotemDex(t);
-  sortBagInPlace();
+  if (!autoEquipTotemIfEmpty(t)) {
+    S.bag.push(t);
+    recordTotemDex(t);
+    sortBagInPlace();
+  }
   return t;
 }
 /* v5.4 — 장비 뽑기권: 무작위 장비 1개를 뽑아 장비 가방에 넣는다
@@ -6547,6 +6621,7 @@ function useGearTicket(ticketKey) {
   var gkey = rollGearKeyByRarity(rarity);
   var inst = makeGearInst(gkey);
   if (!inst) return null;
+  if (autoEquipGearIfEmpty(inst)) return inst;
   S.gearBag.push(inst);
   recordGearDex(gkey);
   return inst;
@@ -6650,8 +6725,10 @@ function buyShopGear(idx) {
   S.gold -= it.price;
   it.sold = true;
   var inst = makeGearInst(it.key, it.sub);
-  S.gearBag.push(inst);
-  recordGearDex(it.key);
+  if (!autoEquipGearIfEmpty(inst)) {
+    S.gearBag.push(inst);
+    recordGearDex(it.key);
+  }
   return { ok: true, gear: inst, def: GEAR_DEFS[it.key] };
 }
 function buyShopItem(idx) {
@@ -6662,10 +6739,12 @@ function buyShopItem(idx) {
   if ((S.gold || 0) < it.price) return { ok: false, reason: 'gold', price: it.price };
   S.gold -= it.price;
   it.sold = true;
-  S.bag.push(it.t);
-  recordTotemDex(it.t);
   S.totemsFound += 1;
-  sortBagInPlace();
+  if (!autoEquipTotemIfEmpty(it.t)) {
+    S.bag.push(it.t);
+    recordTotemDex(it.t);
+    sortBagInPlace();
+  }
   return { ok: true, totem: it.t };
 }
 function refreshShop() {
@@ -6994,9 +7073,11 @@ function applyCrossReward(sub, out) {
     var chap = clamp(Math.floor(S.node / STAGES_PER_CHAPTER) + 1, 2, CHAPTERS.length);
     var t = makeTotem(chap, false, true);   /* crossroads reward is always a set totem */
     S.totemsFound += 1;
-    S.bag.push(t);
-    recordTotemDex(t);
-    sortBagInPlace();
+    if (!autoEquipTotemIfEmpty(t)) {
+      S.bag.push(t);
+      recordTotemDex(t);
+      sortBagInPlace();
+    }
     out.totem = t;
   }
   if (sub.buff) {
@@ -7129,6 +7210,7 @@ G.__SR_CORE__ = {
   CROSS_EVENTS: CROSS_EVENTS, SPIRIT_VOICE: SPIRIT_VOICE, spiritVoice: spiritVoice, spiritLine: spiritLine, spiritEvoLine: spiritEvoLine, applyCrossChoice: applyCrossChoice, buffIsDebuff: buffIsDebuff, buffSummary: buffSummary, BUFF_MOD_LABEL: BUFF_MOD_LABEL, STAGE_REST: STAGE_REST, FINAL_REST: FINAL_REST, FINAL_REST_ATK_PCT: FINAL_REST_ATK_PCT, FINAL_REST_SKILL_PCT: FINAL_REST_SKILL_PCT, FINAL_REST_ASP_PCT: FINAL_REST_ASP_PCT, FINAL_REST_LINE: FINAL_REST_LINE, FINAL_REST_GUIDE: FINAL_REST_GUIDE, isFinalRestNode: isFinalRestNode, applyStageRestChoice: applyStageRestChoice, chapterStartNode: chapterStartNode, makeTotem: makeTotem, makeTotemOfRarity: makeTotemOfRarity, rollElement: rollElement,
   freshState: freshState, blankState: blankState, normalizeState: normalizeState, gainXp: gainXp, doEvolve: doEvolve,
   autoEquipBest: autoEquipBest, equipTotem: equipTotem, unequipTotem: unequipTotem, skillSlot: skillSlot, spiritName: spiritName,
+  autoEquipGearIfEmpty: autoEquipGearIfEmpty, autoEquipTotemIfEmpty: autoEquipTotemIfEmpty, autoFillUnlockedTotemSlots: autoFillUnlockedTotemSlots, totemBagDisplaySort: totemBagDisplaySort,
   displayName: displayName, spiritForm: spiritForm, skillCost: skillCost, aggregateSets: aggregateSets, slotsCount: slotsCount, equippedTotems: equippedTotems, equippedList: equippedList,
   mitigatedDamage: mitigatedDamage, totemName: totemName, totemStat: totemStat, heartTotemStats: heartTotemStats, totemPrice: totemPrice, totemSellPrice: totemSellPrice,
   equipValueOf: equipValueOf, totemScore: totemScore, findTotem: findTotem,
@@ -9517,11 +9599,13 @@ function rollTotemDrop(chapter, isBoss) {
   if (typeof totemUnlocked === 'function' && !totemUnlocked()) return null;
   var t = makeTotem(chapter, isBoss);
   S.totemsFound += 1;
-  S.bag.push(t);
-  recordTotemDex(t);
-  var equippedNow = false;
-  for (var q = 0; q < MAX_TOTEM_SLOTS; q++) if (S.equipped[q] && S.equipped[q].id === t.id) equippedNow = true;
-  sortBagInPlace();
+  /* v7.34 — 열린 토템칸 중 첫 빈 칸이 있으면 가방 대신 바로 자동 장착 */
+  var equippedNow = autoEquipTotemIfEmpty(t);
+  if (!equippedNow) {
+    S.bag.push(t);
+    recordTotemDex(t);
+    sortBagInPlace();
+  }
   showDropToast(t, equippedNow);
   sfx('drop');
   return t;
@@ -16090,7 +16174,7 @@ function showDropToast(t, equipped) {
   var sd = TOTEM_SETS[t.set];
   el.dropToast.innerHTML = '<span class="t-ico" style="color:' + rr.color + '">' + iconTotemType(t.type) + '</span>' +
     '<span class="t-main"><span class="t-name" style="color:' + rr.color + '">' + esc(totemName(t)) + '</span><br>' +
-    '<span class="t-sub">' + esc(totemStat(t)) + (sd ? ' · ' + esc(sd.tag) + ' 세트' : '') + ' · 가방에 보관</span></span>';
+    '<span class="t-sub">' + esc(totemStat(t)) + (sd ? ' · ' + esc(sd.tag) + ' 세트' : '') + (equipped ? ' · 자동 장착' : ' · 가방에 보관') + '</span></span>';
   el.dropToast.classList.add('show');
   dropToastState.t = 2.6; dropToastState.hold = false;
   syncDropToastLayout();
@@ -16102,7 +16186,7 @@ function showGearDropToast(inst, equipped) {
   var rr = GEAR_RAR[d.rarity], sd = d.set ? GEAR_SETS[d.set] : null;
   el.dropToast.innerHTML = '<span class="t-ico" style="color:' + rr.color + '">' + iconGearSlot(d.slot) + '</span>' +
     '<span class="t-main"><span class="t-name" style="color:' + rr.color + '">장비 획득 · ' + esc(d.name) + '</span><br>' +
-    '<span class="t-sub">' + rr.label + ' · ' + esc(gearSlotName(d.slot)) + ' · ' + esc(gearStatText(d, inst)) + (sd ? ' · ' + sd.icon + ' ' + esc(sd.tag) + ' 세트' : '') + ' · 장비 가방에 보관</span></span>';
+    '<span class="t-sub">' + rr.label + ' · ' + esc(gearSlotName(d.slot)) + ' · ' + esc(gearStatText(d, inst)) + (sd ? ' · ' + sd.icon + ' ' + esc(sd.tag) + ' 세트' : '') + (equipped ? ' · 자동 장착' : ' · 장비 가방에 보관') + '</span></span>';
   el.dropToast.classList.add('show');
   dropToastState.t = 3.0; dropToastState.hold = false;
   syncDropToastLayout();
@@ -16682,11 +16766,7 @@ function renderTotemSheet() {
   if (!S.bag.length) {
     h += '<div class="empty-box">가방이 비어 있어요.<br>몬스터를 사냥해 토템을 모아 보세요!</div>';
   } else {
-    var bag = S.bag.slice().sort(function (a, b) {
-      var r = TOTEM_RAR_ORDER.indexOf(b.rarity) - TOTEM_RAR_ORDER.indexOf(a.rarity);
-      if (r !== 0) return r;
-      return b.val - a.val;
-    });
+    var bag = S.bag.slice().sort(totemBagDisplaySort);
     for (i = 0; i < bag.length; i++) {
       h += totemRowHTML(bag[i], '<button class="pill-btn" data-act="equip" data-id="' + bag[i].id + '">장착</button>');
     }
@@ -16946,12 +17026,13 @@ function dungeonGearRangeLabel(slot) {
 function renderDungeonResult(dr) {
   var cfg = DUNG_CFG[dr.slot]; if (!cfg) return '';
   var nW = cfg.waves.length;
-  var h = '<div class="mode-card dung-result" data-dungres="1"><div class="mode-head"><span class="mode-name">💎 ' + esc(cfg.name) + ' 돌파!</span><span class="mode-tag done">돌파 완료</span></div>' +
-    '<div class="mode-desc">황금고블린을 쓰러뜨리고 <b>' + nW + '연전</b>을 모두 격파했어요! <b>돌파 기회 1회</b>를 사용했고, 획득한 장비는 장비 가방에 보관했어요.</div>' +
-    (dr.gold > 0 ? '<div class="hr-gold">금화 +' + dr.gold + '</div>' : '') +
-    '<div class="hr-gear-only">🗡️ 장비 던전 보상은 <b>장비뿐</b>! 금화는 🛡️ 보스토벌에서 얻어요.</div>';
   var gFound = dr.gearUid ? findGear(dr.gearUid) : null;
   var gd = gFound ? GEAR_DEFS[gFound.inst.key] : null;
+  var gAuto = !!(gFound && gFound.where === 'eq');
+  var h = '<div class="mode-card dung-result" data-dungres="1"><div class="mode-head"><span class="mode-name">💎 ' + esc(cfg.name) + ' 돌파!</span><span class="mode-tag done">돌파 완료</span></div>' +
+    '<div class="mode-desc">황금고블린을 쓰러뜨리고 <b>' + nW + '연전</b>을 모두 격파했어요! <b>돌파 기회 1회</b>를 사용했고, 획득한 장비는 ' + (gAuto ? '빈 칸에 바로 자동 장착했어요.' : '장비 가방에 보관했어요.') + '</div>' +
+    (dr.gold > 0 ? '<div class="hr-gold">금화 +' + dr.gold + '</div>' : '') +
+    '<div class="hr-gear-only">🗡️ 장비 던전 보상은 <b>장비뿐</b>! 금화는 🛡️ 보스토벌에서 얻어요.</div>';
   if (gd) {
     var grr = GEAR_RAR[gd.rarity], gsd = gd.set ? GEAR_SETS[gd.set] : null;
     h += '<div class="hr-gear" data-dunggear="1" style="--gc:' + grr.color + '"><span class="gear-ico" style="color:' + grr.color + '">' + iconGearSlot(gd.slot) + '</span>' +
@@ -17100,7 +17181,7 @@ function renderExcavResult(ex) {
     var rr = TOTEM_RAR[t.rarity], sd = t.set ? TOTEM_SETS[t.set] : null;
     h += '<div class="mode-head"><span class="mode-name" style="color:' + rr.color + '">' + esc(totemName(t)) + '</span><span class="mode-tag done">그림 완성!</span></div>' +
       '<div class="mode-desc">' + esc(totemStat(t)) + (sd ? ' · <b>' + esc(sd.name) + '</b>' : '') + ' — ' + rr.label + ' 등급 세트 토템을 발굴했어요!</div>' +
-      '<div class="mode-meta">교체 ' + ex.moves + '회 만에 완성! 획득한 토템은 가방에 보관했어요. 토템 탭에서 확인해 보세요.</div>';
+      '<div class="mode-meta">교체 ' + ex.moves + '회 만에 완성! 획득한 토템은 ' + (found && found.where === 'equipped' ? '빈 칸에 바로 자동 장착했어요.' : '가방에 보관했어요.') + ' 토템 탭에서 확인해 보세요.</div>';
   } else {
     h += '<div class="mode-head"><span class="mode-name">그림 완성!</span><span class="mode-tag done">발굴 완료</span></div>';
   }
@@ -17303,7 +17384,7 @@ function doTotemPull(ticketKey) {
   totemLast = { totem: t, ticketKey: tkey, equipped: eqNow };
   gearLast = null; gearLastTicket = ''; gachaLast = null;
   var tr = TOTEM_RAR[t.rarity];
-  shopFlash = (TOTEM_TICKET[tkey] ? TOTEM_TICKET[tkey].label : '토템 뽑기권') + ' 사용! <b style="color:' + tr.color + '">' + esc(totemName(t)) + '</b> (' + esc(totemStat(t)) + ') 획득' + ' — 가방에 보관했어요!';
+  shopFlash = (TOTEM_TICKET[tkey] ? TOTEM_TICKET[tkey].label : '토템 뽑기권') + ' 사용! <b style="color:' + tr.color + '">' + esc(totemName(t)) + '</b> (' + esc(totemStat(t)) + ') 획득' + (eqNow ? ' — 빈 칸에 바로 자동 장착했어요!' : ' — 가방에 보관했어요!');
   showTicketPick(t, eqNow, tkey);
   sfx('drop');
   saveState(); updateHud(); renderGachaSheet();
@@ -17441,13 +17522,13 @@ function chestResultHtml(r, g) {
     var found = findGear(r.gear.uid);
     if (gd) {
       var eqNow = !!(found && found.where === 'eq');
-      sub.push('<b style="color:' + grr.color + '">' + esc(gd.name) + '</b> · ' + grr.label + ' ' + esc(gearSlotName(gd.slot)) + '<br>' + esc(gearStatText(gd, r.gear)) + (gd.set && GEAR_SETS[gd.set] ? ' · ' + GEAR_SETS[gd.set].icon + ' ' + esc(GEAR_SETS[gd.set].tag) + ' 세트' : '') + ' · 🎒 장비 가방에 보관');
+      sub.push('<b style="color:' + grr.color + '">' + esc(gd.name) + '</b> · ' + grr.label + ' ' + esc(gearSlotName(gd.slot)) + '<br>' + esc(gearStatText(gd, r.gear)) + (gd.set && GEAR_SETS[gd.set] ? ' · ' + GEAR_SETS[gd.set].icon + ' ' + esc(GEAR_SETS[gd.set].tag) + ' 세트' : '') + (eqNow ? ' · ⚡ 자동 장착' : ' · 🎒 장비 가방에 보관'));
     }
   } else if (r.type === 'totem' && r.totem) {
     var t = r.totem, tr = TOTEM_RAR[t.rarity], sd = t.set ? TOTEM_SETS[t.set] : null;
     var eqT = false;
     for (i = 0; i < MAX_TOTEM_SLOTS; i++) if (S.equipped[i] && S.equipped[i].id === t.id) eqT = true;
-    sub.push('<b style="color:' + tr.color + '">' + esc(totemName(t)) + '</b> · ' + tr.label + '<br>' + esc(totemStat(t)) + (sd ? ' · ' + esc(sd.name) : '') + ' · 🎒 토템 가방에 보관');
+    sub.push('<b style="color:' + tr.color + '">' + esc(totemName(t)) + '</b> · ' + tr.label + '<br>' + esc(totemStat(t)) + (sd ? ' · ' + esc(sd.name) : '') + (eqT ? ' · ⚡ 자동 장착' : ' · 🎒 토템 가방에 보관'));
   } else {
     if (g && g.baseGold > 0) sub.push('금화 <b>+' + g.baseGold + '</b>');
     if (g && g.potions && g.potions.length) {
@@ -17629,11 +17710,7 @@ function shopBagSellHTML() {
   } else if (!S.bag.length) {
     h += '<div class="empty-box">팔 수 있는 여분 토템이 없어요.</div>';
   } else {
-    var bag = S.bag.slice().sort(function (a, b) {
-      var r = TOTEM_RAR_ORDER.indexOf(b.rarity) - TOTEM_RAR_ORDER.indexOf(a.rarity);
-      if (r !== 0) return r;
-      return b.val - a.val;
-    });
+    var bag = S.bag.slice().sort(totemBagDisplaySort);
     for (i = 0; i < bag.length; i++) {
       var bt = bag[i], brr = TOTEM_RAR[bt.rarity];
       h += '<div class="shop-item"><span class="totem-ico" style="color:' + brr.color + '">' + iconTotemType(bt.type) + '</span>' +
@@ -17719,7 +17796,7 @@ function showTicketPick(t, equipped, ticketKey) {
     '<div class="tp-name" style="color:' + rr.color + '">' + esc(totemName(t)) + '</div>' +
     (set ? '<div class="tp-set">' + esc(set.name) + ' · 2세트: ' + esc(set.two) + '</div>' : '') +
     '<div class="tp-stat">' + esc(totemStat(t)) + '</div>' +
-    '<div class="tp-eq">🎒 가방에 보관했어요</div>';
+    '<div class="tp-eq">' + (equipped ? '⚡ 바로 자동 장착했어요' : '🎒 가방에 보관했어요') + '</div>';
   el.ticketPick.hidden = false;
   clearTimeout(ticketPickTimer);
   ticketPickTimer = setTimeout(hideTicketPick, 4200);
@@ -17738,7 +17815,7 @@ function showGearPick(inst, equipped, ticketKey) {
     '<div class="tp-name" style="color:' + rr.color + '">' + esc(d.name) + '</div>' +
     (set ? '<div class="tp-set">' + set.icon + ' ' + esc(set.name) + ' · 2세트: ' + esc(set.two) + '</div>' : '') +
     '<div class="tp-stat">' + esc(gearStatText(d, inst)) + '</div>' +
-    '<div class="tp-eq">🎒 장비 가방에 보관했어요</div>';
+    '<div class="tp-eq">' + (equipped ? '⚡ 바로 자동 장착했어요' : '🎒 장비 가방에 보관했어요') + '</div>';
   el.ticketPick.hidden = false;
   clearTimeout(ticketPickTimer);
   ticketPickTimer = setTimeout(hideTicketPick, 4200);
@@ -17781,7 +17858,8 @@ function onShopAction(ev) {
     var res = buyShopItem(act.slice(4) | 0);
     if (res && res.ok) {
       var rr = TOTEM_RAR[res.totem.rarity];
-      shopFlash = '<b style="color:' + rr.color + '">' + esc(totemName(res.totem)) + '</b>을(를) 구매했어요! <b>' + esc(totemStat(res.totem)) + '</b> · 가방에 보관';
+      var tFoundNow = findTotem(res.totem.id);
+      shopFlash = '<b style="color:' + rr.color + '">' + esc(totemName(res.totem)) + '</b>을(를) 구매했어요! <b>' + esc(totemStat(res.totem)) + '</b> · ' + (tFoundNow && tFoundNow.where === 'equipped' ? '빈 칸에 바로 자동 장착' : '가방에 보관');
       sfx('equip');
     } else if (res && res.reason === 'gold') {
       shopFlash = '금화가 부족해요! (필요: ' + res.price + '금화)';
@@ -17807,7 +17885,7 @@ function onShopAction(ev) {
       var gd2 = GEAR_DEFS[ginst.key], grr2 = GEAR_RAR[gd2.rarity];
       var found2 = findGear(ginst.uid), eqNow2 = !!(found2 && found2.where === 'eq');
       var gcfg2 = GEAR_TICKET[gKey] || { label: '장비 뽑기권' };
-      shopFlash = gcfg2.label + ' 사용! <b style="color:' + grr2.color + '">' + esc(gd2.name) + '</b> (' + esc(gearSlotName(gd2.slot)) + ' · ' + esc(gearStatText(gd2, ginst)) + ') 획득' + ' — 장비 가방에 보관했어요!';
+      shopFlash = gcfg2.label + ' 사용! <b style="color:' + grr2.color + '">' + esc(gd2.name) + '</b> (' + esc(gearSlotName(gd2.slot)) + ' · ' + esc(gearStatText(gd2, ginst)) + ') 획득' + (eqNow2 ? ' — 빈 칸에 바로 자동 장착했어요!' : ' — 장비 가방에 보관했어요!');
       showGearPick(ginst, eqNow2, gKey);
       sfx('drop');
     }
@@ -17819,7 +17897,7 @@ function onShopAction(ev) {
       var tr = TOTEM_RAR[t.rarity], totEq = false;
       for (var qq = 0; qq < MAX_TOTEM_SLOTS; qq++) if (S.equipped[qq] && S.equipped[qq].id === t.id) totEq = true;
       var tcfg2 = TOTEM_TICKET[tKey] || { label: '토템 뽑기권' };
-      shopFlash = tcfg2.label + ' 사용! <b style="color:' + tr.color + '">' + esc(totemName(t)) + '</b> (' + esc(totemStat(t)) + ') 획득' + ' — 가방에 보관했어요!';
+      shopFlash = tcfg2.label + ' 사용! <b style="color:' + tr.color + '">' + esc(totemName(t)) + '</b> (' + esc(totemStat(t)) + ') 획득' + (totEq ? ' — 빈 칸에 바로 자동 장착했어요!' : ' — 가방에 보관했어요!');
       showTicketPick(t, totEq, tKey);
       sfx('drop');
     }
